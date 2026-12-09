@@ -1,51 +1,30 @@
-// ROYAL GIFT BOX SA - service worker
-// Safe strategy: app shell is cached for offline open; Supabase/API calls are never cached.
-const CACHE = "rgb-shell-v1";
-const SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./logo.png",
-  "./apple-touch-icon.png",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./favicon.ico"
-];
+const CACHE = "rgb-v1";
+const CORE = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
-  );
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 
-self.addEventListener("activate", (e) => {
+self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-
-  // Only handle our own files. Supabase, CDN, Google Translate etc. go straight to network.
-  if (url.origin !== self.location.origin) return;
-
-  // Network first (always fresh app), fall back to cache when offline.
+// Network-first for same-origin GET (so updates show up), cache as offline fallback.
+// Cross-origin requests (Supabase, images, etc.) are never touched.
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
+    fetch(r)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(r, copy));
         return res;
       })
-      .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
-      )
+      .catch(() => caches.match(r).then(m => m || caches.match("index.html")))
   );
 });
