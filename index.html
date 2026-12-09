@@ -6,6 +6,7 @@
 <title>ROYAL GIFT BOX SA</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#feee00">
+<meta name="description" content="Order gift boxes, flowers, cakes and custom gifts from Saudi Arabia to Bangladesh with fast delivery.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -339,5 +340,6 @@ $("#bnk").onclick=()=>{S.tab="cart";render();window.scrollTo(0,0)};
 $("#ab").onclick=async()=>{if(S.role){await loadOrders();S.tab="admin"}else if(S.user){await loadMy();S.tab="my"}else S.tab="login";render()};
 (async()=>{render();await Promise.all([loadProds(),loadDel()]);await loadRole();if(S.role)await loadOrders();else if(S.user)await loadMy();render();setInterval(async()=>{if(S.tab==="admin"&&S.atab==="orders"&&document.activeElement.id!=="oq"&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){await loadOrders();render()}},30000)})();
 </script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
