@@ -19,16 +19,19 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&family=Dancing+Script:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <button class="brand" onclick="go('home')" aria-label="Home">
-    <img src="logo.png" alt="ROYAL GIFT BOX SA logo">
-    <span class="brand-text"><strong>ROYAL <em>GIFT BOX</em> SA</strong><small>📍 Riyadh, Saudi Arabia ▾</small></span>
+    <img class="brand-icon" src="logo-icon.png" alt="ROYAL GIFT BOX SA logo">
+    <span class="brand-text"><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span><small id="brandLoc">📍 Riyadh, Saudi Arabia ▾</small></span>
   </button>
   <div class="top-actions">
+    <div class="lang-toggle" role="group" aria-label="Language / ভাষা">
+      <button id="langBn" onclick="setLang('bn')">বাংলা</button><button id="langEn" onclick="setLang('en')">EN</button>
+    </div>
     <button class="icon-btn" onclick="go('offers')" aria-label="Notifications">🔔<i class="dot"></i></button>
     <button class="icon-btn" onclick="go('myorders')" aria-label="My orders">👜<i class="count">2</i></button>
     <button class="role-chip" id="roleChip" onclick="go('profile')">Customer</button>
@@ -38,11 +41,11 @@
 <main id="app" class="app"></main>
 
 <nav class="bottom-nav" id="bottomNav">
-  <button data-nav="home" onclick="go('home')"><span>🏠</span>Home</button>
-  <button data-nav="catalog" onclick="go('catalog')"><span>▦</span>Catalog</button>
-  <button data-nav="offers" onclick="go('offers')"><span>🎁</span>Offer</button>
-  <a href="https://wa.me/966593481426?text=Assalamu%20alaikum%2C%20ami%20ROYAL%20GIFT%20BOX%20SA%20theke%20gift%20order%20korte%20chai" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
-  <button data-nav="profile" onclick="go('profile')"><span>👤</span>Profile</button>
+  <button data-nav="home" onclick="go('home')"><span>🏠</span><b class="nav-label" data-i18n="home">হোম</b></button>
+  <button data-nav="catalog" onclick="go('catalog')"><span>▦</span><b class="nav-label" data-i18n="catalog">ক্যাটালগ</b></button>
+  <button data-nav="offers" onclick="go('offers')"><span>🎁</span><b class="nav-label" data-i18n="offer">অফার</b></button>
+  <a href="https://wa.me/966593481426?text=Assalamu%20alaikum%2C%20ami%20ROYAL%20GIFT%20BOX%20SA%20theke%20gift%20order%20korte%20chai" target="_blank" rel="noopener"><span>💬</span><b class="nav-label">WhatsApp</b></a>
+  <button data-nav="profile" onclick="go('profile')"><span>👤</span><b class="nav-label" data-i18n="profile">প্রোফাইল</b></button>
 </nav>
 
 <div id="toast" class="toast" role="status"></div>
