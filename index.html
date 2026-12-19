@@ -18,16 +18,19 @@
 <meta property="og:description" content="Riyadh o Saudi Arabia-te surprise gift delivery. WhatsApp-e order korun.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512-v2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <button class="brand" onclick="go('home')" aria-label="Home">
     <img src="logo.png" alt="ROYAL GIFT BOX SA logo">
-    <span class="brand-text"><strong>ROYAL <em>GIFT BOX</em> SA</strong><small>📍 Riyadh, Saudi Arabia</small></span>
+    <span class="brand-text"><strong>ROYAL <em>GIFT BOX</em> SA</strong><small>📍 Riyadh, Saudi Arabia ▾</small></span>
   </button>
   <div class="top-actions">
-    <button class="icon-btn" onclick="go('chat')" aria-label="Help chat">💬</button>
+    <button class="icon-btn" onclick="go('offers')" aria-label="Notifications">🔔<i class="dot"></i></button>
+    <button class="icon-btn" onclick="go('myorders')" aria-label="My orders">👜<i class="count">2</i></button>
     <button class="role-chip" id="roleChip" onclick="go('profile')">Customer</button>
   </div>
 </header>
@@ -36,9 +39,9 @@
 
 <nav class="bottom-nav" id="bottomNav">
   <button data-nav="home" onclick="go('home')"><span>🏠</span>Home</button>
-  <button data-nav="catalog" onclick="go('catalog')"><span>🎁</span>Catalog</button>
-  <button data-nav="offers" onclick="go('offers')"><span>🏷️</span>Offer</button>
-  <a href="https://wa.me/966593481426?text=Assalamu%20alaikum%2C%20ami%20ROYAL%20GIFT%20BOX%20SA%20theke%20gift%20order%20korte%20chai" target="_blank" rel="noopener"><span>🟢</span>WhatsApp</a>
+  <button data-nav="catalog" onclick="go('catalog')"><span>▦</span>Catalog</button>
+  <button data-nav="offers" onclick="go('offers')"><span>🎁</span>Offer</button>
+  <a href="https://wa.me/966593481426?text=Assalamu%20alaikum%2C%20ami%20ROYAL%20GIFT%20BOX%20SA%20theke%20gift%20order%20korte%20chai" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
   <button data-nav="profile" onclick="go('profile')"><span>👤</span>Profile</button>
 </nav>
 

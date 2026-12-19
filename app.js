@@ -1,10 +1,10 @@
 "use strict";
-/* ROYAL GIFT BOX SA — Phase 1 public frontend.
-   Data localStorage-e save hoy (ei browser-e). Real multi-user backend pore lagbe. */
+/* ROYAL GIFT BOX SA — public app. Data localStorage-e save hoy. */
 const WA = "966593481426";
 const KEY = "rgb_public_app_v1";
 const CATS = ["Flower","Chocolate","Birthday","Watch","Gift Combo","Shirt"];
-const CAT_ICON = {Flower:"🌸",Chocolate:"🍫",Birthday:"🎂",Watch:"⌚","Gift Combo":"🎁",Shirt:"👕"};
+const CAT_ICON = {Flower:"💐",Chocolate:"🍫",Birthday:"🎂",Watch:"⌚","Gift Combo":"🎁",Shirt:"👕"};
+const CAT_BG = {Flower:"#ffe4ef",Chocolate:"#f3e2d3",Birthday:"#ffe9d6",Watch:"#e3e9f7","Gift Combo":"#ffe0ee",Shirt:"#e0eefb"};
 const STATUSES = ["Confirmed","Packing","Rider Niyeche","On Delivery","Delivered"];
 const todayISO = () => new Date().toISOString().slice(0,10);
 const uid = p => p + "-" + Math.random().toString(36).slice(2,7).toUpperCase();
@@ -34,14 +34,15 @@ function seedState(){
     products: seedProducts(),
     offers: [
       {id:"o1",title:"20% OFF",sub:"Sob Gift Combo-te",code:"ROYAL20",pct:20,expiry:"Limited time"},
-      {id:"o2",title:"Free Delivery",sub:"Riyadh-e ৳2,000+ order-e (admin settings-e charge change kora jay)",code:"FREEDEL",pct:0,expiry:"Limited time"},
-      {id:"o3",title:"Birthday Special 15% OFF",sub:"Cake + Flower Combo-te",code:"BIRTHDAY15",pct:15,expiry:"Limited time"},
-      {id:"o4",title:"Probashi Offer 10% OFF",sub:"Bangladesh theke Saudi-te gift pathale",code:"PROBASHI10",pct:10,expiry:"Limited time"}
+      {id:"o2",title:"Free Delivery",sub:"Riyadh-e ৳2,000+ Order-e",code:"FREEDEL",pct:0,expiry:"Limited time"},
+      {id:"o3",title:"Birthday Special",sub:"Cake + Flower Combo-te 15% OFF",code:"BIRTHDAY15",pct:15,expiry:"Limited time"},
+      {id:"o5",title:"Eid Offer",sub:"Priyo Manusher Jonno Special Gift",code:"EID10",pct:10,expiry:"Eid porjonto"},
+      {id:"o4",title:"Probashi Offer",sub:"Bangladesh Theke Saudi-te Gift Pathale Extra Discount",code:"PROBASHI10",pct:10,expiry:"Limited time"}
     ],
     orders: [
-      {id:"RGB-1001",demo:true,product:"Rose Flower Bouquet",qty:1,total:1750,paid:875,payStatus:"Advance Paid",status:"Packing",sender:"Demo Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Demo Receiver",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Olaya, Riyadh",date:t,time:"4:00 - 6:00 PM",card:"Happy Birthday!",method:"Islami Bank Transfer",rider:"",photo:""},
-      {id:"RGB-1002",demo:true,product:"Chocolate Box Premium",qty:1,total:1550,paid:775,payStatus:"Advance Paid",status:"On Delivery",sender:"Demo Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Demo Receiver 2",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Malaz, Riyadh",date:t,time:"5:00 - 7:00 PM",card:"",method:"bKash",rider:"Demo Rider",photo:""},
-      {id:"RGB-1003",demo:true,product:"Birthday Surprise Combo",qty:1,total:2800,paid:1400,payStatus:"Advance Paid",status:"Delivered",sender:"Demo Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Demo Receiver 3",receiverPhone:"+9665XXXXXXXX",city:"Jeddah",address:"Jeddah",date:t,time:"2:00 - 4:00 PM",card:"",method:"Islami Bank Transfer",rider:"Demo Rider",photo:""}
+      {id:"RGB-1001",demo:true,product:"Rose Flower Bouquet",qty:1,total:1750,paid:875,payStatus:"Advance Paid",status:"Packing",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Fatema Akter",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Olaya, Riyadh",date:t,time:"4:00 - 6:00 PM",card:"Happy Birthday!",method:"Islami Bank Transfer",rider:"",photo:""},
+      {id:"RGB-1002",demo:true,product:"Chocolate Box Premium",qty:1,total:1550,paid:775,payStatus:"Advance Paid",status:"On Delivery",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Md. Kamrul Hasan",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Malaz, Riyadh",date:t,time:"5:00 - 7:00 PM",card:"",method:"bKash",rider:"Rider Assign Hoyeche",photo:""},
+      {id:"RGB-1003",demo:true,product:"Birthday Surprise Combo",qty:1,total:2800,paid:1400,payStatus:"Advance Paid",status:"Delivered",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Shamima Begum",receiverPhone:"+9665XXXXXXXX",city:"Jeddah",address:"Jeddah",date:t,time:"2:00 - 4:00 PM",card:"",method:"Islami Bank Transfer",rider:"Rider Assign Hoyeche",photo:""}
     ],
     moderators: [],
     settings: {
@@ -51,60 +52,80 @@ function seedState(){
       bkash:"", nagad:"", saudiBank:""
     },
     user:null, savedReceiver:null, role:"Customer",
-    chat:[{from:"mod",text:"Assalamu alaikum! ROYAL GIFT BOX SA theke bolchi. Kivabe help korte pari?",at:Date.now()}]
+    favs:[],
+    chat:[{from:"mod",text:"Assalamu alaikum! Ami ROYAL GIFT BOX SA theke bolchi. Kivabe help korte pari? 😊",at:Date.now()}]
   };
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)) || seedState(); }catch(e){ S = seedState(); }
+if(!Array.isArray(S.favs)) S.favs=[];
+if(Array.isArray(S.offers) && !S.offers.some(o=>o.code==="EID10")) S.offers.splice(3,0,{id:"o5",title:"Eid Offer",sub:"Priyo Manusher Jonno Special Gift",code:"EID10",pct:10,expiry:"Eid porjonto"});
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Storage full — boro photo komiye try korun"); } }
 save();
 
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
-let pendingOrder = null, payMode = "advance", demoOTP = "", loginPhone = "", recorder = null, recChunks = [];
+let pendingOrder = null, payMode = "advance", demoOTP = "", loginPhone = "", recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
 const app = document.getElementById("app");
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 function go(name, param){ view={name,param}; render(); window.scrollTo({top:0}); }
-function setRole(r){ S.role=r; save(); toast(r+" view (Phase-1 demo switcher)"); go(r==="Customer"?"profile":"admin"); }
+function setRole(r){ S.role=r; save(); toast(r+" view"); go(r==="Customer"?"profile":"admin"); }
+function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S.favs.splice(i,1); else S.favs.push(id); save(); render(); }
+function pageHead(title, back, right){ return `<div class="page-head"><button class="round-btn" onclick="go('${back||"home"}')" aria-label="Back">‹</button><h2>${title}</h2><span class="page-head-right">${right||'<span class="gift-badge">🎁</span>'}</span></div>`; }
 function deliveryBDT(city){ return Math.round((S.settings.deliverySAR[city] ?? S.settings.deliverySAR.Onno ?? 15) * S.settings.sarRate); }
 function productById(id){ return S.products.find(p=>p.id===id); }
 function thumb(p, cls){
-  if(p.img) return `<div class="thumb ${cls||""}"><img src="${p.img}" alt="${esc(p.name)}">${p.best?'<span class="badge">BEST SELLER</span>':""}</div>`;
-  const initials = p.name.split(" ").slice(0,2).map(w=>w[0]).join("");
-  return `<div class="thumb ${cls||""}" style="background:linear-gradient(135deg,hsl(${p.hue||330} 75% 45%),#12265e)">${esc(initials)}${p.best?'<span class="badge">BEST SELLER</span>':""}</div>`;
+  const heart = `<button class="heart ${(S.favs||[]).includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`;
+  if(p.img) return `<div class="thumb ${cls||""}"><img src="${p.img}" alt="${esc(p.name)}">${p.best?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
+  return `<div class="thumb ${cls||""}" style="background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.75),transparent 42%),linear-gradient(135deg,hsl(${p.hue||330} 85% 82%),hsl(${p.hue||330} 80% 62%) 55%,#27377d)"><span class="thumb-emoji">${CAT_ICON[p.cat]||"🎁"}</span><span class="thumb-spark">✨ 🌸</span>${p.best?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
 }
 function productCard(p){
-  return `<article class="card">${thumb(p)}<div class="card-body">
-    <h3>${esc(p.name)}</h3><div class="muted">⭐ ${p.rating||"4.9"} • ${p.orders||0}+ Order • ${esc(p.cat)}</div>
-    <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small> ${p.old?`<span class="old">${money(p.old)}</span>`:""}</div>
-    <div class="card-actions"><button class="btn btn-ghost" onclick="go('product','${p.id}')">Biboron</button>
-    <button class="btn btn-pink" onclick="startOrder('${p.id}')">Order Korun</button></div></div></article>`;
+  const sub = (p.includes&&p.includes[0])||p.cat;
+  return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
+    <h3 onclick="go('product','${p.id}')">${esc(p.name)}</h3><div class="card-sub">${esc(sub)}</div>
+    <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
+    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+p.name+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">💬 WhatsApp Order</a>
+    <button class="btn btn-ghost btn-block btn-sm" onclick="startOrder('${p.id}')">Order Korun</button></div></article>`;
 }
 function offerCard(o){
-  return `<div class="offer"><small>🏷️ OFFER CARD • ${esc(o.expiry||"")}</small><h3>${esc(o.title)}</h3><p>${esc(o.sub)}</p>
-  <span class="coupon">Coupon: ${esc(o.code)} <button class="btn btn-sm" onclick="copyText('${esc(o.code)}')">Copy</button></span>
-  <p><button class="btn" onclick="go('catalog')">Offer Nite Order Korun →</button></p></div>`;
+  const code=String(o.code||"").toUpperCase();
+  const coupon = `<span class="coupon"><span><small>Coupon Code</small><strong>${esc(o.code)}</strong></span><button class="copy-btn" onclick="copyText('${esc(o.code)}')">Copy ⧉</button></span>`;
+  if(code==="ROYAL20"||o.pct>=20) return `<div class="offer offer-hero"><span class="offer-tag">— LIMITED TIME —</span>
+    <div class="offer-hero-text"><h3>${esc(o.title.replace("OFF",""))}<em>OFF</em></h3><p class="script">${esc(o.sub)}</p>${coupon}
+    <p><button class="btn btn-pink" onclick="go('catalog')">Ajkei Order Korun →</button></p><small class="offer-valid">🕐 Valid: ${esc(o.expiry||"Limited time")}</small></div>
+    <div class="offer-visual">👑<span>🎁</span>🌹</div></div>`;
+  const meta = {
+    FREEDEL:{cls:"offer-light",tag:"🚚 FREE DELIVERY",emoji:"🛵📍",btn:"btn-ghost"},
+    BIRTHDAY15:{cls:"offer-pink",tag:"🎂 BIRTHDAY SPECIAL",emoji:"🎂💐",btn:"btn-pink"},
+    EID10:{cls:"offer-navy",tag:"🌙 EID OFFER",emoji:"🎁🕌",btn:"btn-light"},
+    PROBASHI10:{cls:"offer-world",tag:"👥 PROBASHI OFFER",emoji:"🌍✈️",btn:"btn-ghost"}
+  }[code] || {cls:"offer-light",tag:"🏷️ OFFER",emoji:"🎁",btn:"btn-pink"};
+  return `<div class="offer ${meta.cls}"><div class="offer-row"><div class="offer-text"><span class="offer-tag2">${meta.tag}</span>
+    <h3>${esc(o.title)}</h3><p>${esc(o.sub)}</p><small class="offer-valid">📅 Valid: ${esc(o.expiry||"Limited time")}</small>
+    ${(code==="PROBASHI10")?`<div style="margin-top:8px">${coupon}</div>`:""}</div>
+    <div class="offer-emoji">${meta.emoji}</div></div>
+    <button class="btn ${meta.btn} btn-block" onclick="go('catalog')">Offer Nite Order Korun →</button></div>`;
 }
-function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t); toast("Coupon copy hoyeche: "+t); }
+function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t); toast("Copy hoyeche: "+t); }
 function waLink(text){ return "https://wa.me/"+WA+"?text="+encodeURIComponent(text); }
 
 /* ---------- Customer views ---------- */
 function vHome(){
   const pop = S.products.filter(p=>!p.hidden).slice(0,4);
-  return `<div class="searchbar"><input type="search" placeholder="🔍 Gift khujun..." value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')">
-  <button class="btn btn-pink" onclick="go('catalog')">Khujun</button></div>
-  <section class="hero"><small>For Bangladeshi in Saudi Arabia</small><h1>Saudi-te<br>Surprise Gift <span>Pathan</span></h1>
-  <p>Riyadh theke priyo manusher kache, bhalobasha pouchhe jak. Bangladesh theke order, Saudi-te delivery.</p>
+  return `<div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="Gift khujun..." value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')"></div>
+  <button class="filter-btn" onclick="go('catalog')" aria-label="Filter">⚙️</button></div>
+  <section class="hero"><div class="hero-text"><small>👑 — FOR BANGLADESHI IN RIYADH —</small>
+  <h1>Saudi-te<br>Surprise Gift<br><span>Pathan</span></h1>
+  <p>Riyadh theke priyo manusher kache,<br>same day delivery</p>
   <button class="btn btn-pink" onclick="go('catalog')">Order Korun →</button>
-  <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami gift order korte chai")}">WhatsApp Order</a>
-  <div class="gift">🎁</div></section>
-  <div class="section-head"><h2>Category</h2></div>
-  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span>${CAT_ICON[c]}</span>${c}</button>`).join("")}</div>
-  <div class="section-head"><h2>Popular Gift 👑</h2><button class="btn btn-ghost btn-sm" onclick="go('catalog')">See All ›</button></div>
+  <div class="trust-row"><span>✓ Fast Delivery</span><span>• Cash on Delivery</span><span>✓ WhatsApp Order</span></div></div>
+  <div class="hero-visual"><span class="hero-crown">👑</span><span class="hero-gift">🎁</span><span class="hero-rose">🌹</span></div></section>
+  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle" style="background:${CAT_BG[c]}">${CAT_ICON[c]}</span>${c}</button>`).join("")}</div>
+  <div class="section-head"><h2>Popular Gift <span class="crown">👑</span></h2><button class="see-all" onclick="go('catalog')">See All ›</button></div>
   <div class="grid">${pop.map(productCard).join("")}</div>
-  <div class="section-head"><h2>Offer Card 🏷️</h2><button class="btn btn-ghost btn-sm" onclick="go('offers')">Sob Offer ›</button></div>
+  <div class="section-head"><h2>Offer Card 🏷️</h2><button class="see-all" onclick="go('offers')">Sob Offer ›</button></div>
   ${S.offers.slice(0,2).map(offerCard).join("")}
-  <div class="notice">ℹ️ Phase-1 frontend: order/payment/chat data ekhon ei browser-ei save hoy. Order confirm korte WhatsApp button use korun. Real backend (Firebase/Supabase) pore connect hobe.</div>`;
+  <div class="trust-badges"><span>🚚<b>Fast Delivery</b><small>Riyadh same day</small></span><span>🛡️<b>Cash on Delivery</b><small>Nirapod payment</small></span><span>💬<b>WhatsApp Order</b><small>Shohoj order</small></span></div>`;
 }
 function vCatalog(){
   let list = S.products.filter(p=>!p.hidden && (catalogCat==="All"||p.cat===catalogCat) &&
@@ -112,33 +133,44 @@ function vCatalog(){
   if(catalogSort==="low") list.sort((a,b)=>a.price-b.price);
   if(catalogSort==="high") list.sort((a,b)=>b.price-a.price);
   if(catalogSort==="popular") list.sort((a,b)=>(b.orders||0)-(a.orders||0));
-  return `<h2 style="color:var(--navy)">Product Catalog 🎁</h2>
-  <div class="searchbar"><input type="search" placeholder="🔍 Gift khujun..." value="${esc(catalogQ)}" oninput="catalogQ=this.value;renderCatalogList()">
+  return `${pageHead("Product Catalog","home")}
+  <div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="Gift khujun..." value="${esc(catalogQ)}" oninput="catalogQ=this.value;renderCatalogList()"></div>
   <select style="width:auto" onchange="catalogSort=this.value;render()"><option value="popular" ${catalogSort==="popular"?"selected":""}>Popular</option>
   <option value="low" ${catalogSort==="low"?"selected":""}>Dam Kom → Beshi</option><option value="high" ${catalogSort==="high"?"selected":""}>Dam Beshi → Kom</option></select></div>
   <div class="filters">${["All",...CATS].map(c=>`<button class="chip ${catalogCat===c?"active":""}" onclick="catalogCat='${c}';render()">${c}</button>`).join("")}</div>
   <div id="catalogList"><div class="grid">${list.map(productCard).join("")||'<div class="empty">Kono product pawa jay nai</div>'}</div></div>`;
 }
 function renderCatalogList(){ const el=document.getElementById("catalogList"); if(el) render(); const inp=document.querySelector('input[type=search]'); if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);} }
-function vOffers(){ return `<h2 style="color:var(--navy)">Offer Card 🏷️</h2>${S.offers.map(offerCard).join("")||'<div class="empty">Ekhon kono offer nai</div>'}`; }
+function vOffers(){ return `${pageHead("Offer Card","home")}${S.offers.map(offerCard).join("")||'<div class="empty">Ekhon kono offer nai</div>'}`; }
 function vProduct(id){
   const p = productById(id); if(!p) return `<div class="empty">Product pawa jay nai</div>`;
   const waText = `Assalamu alaikum, ami "${p.name}" order korte chai. Price: ${money(p.price)} / SAR ${p.sar}. Delivery city: Riyadh.`;
-  return `<button class="btn btn-ghost btn-sm" onclick="go('catalog')">← Catalog</button>
-  <div style="height:12px"></div>${thumb(p,"detail-thumb")}
-  <div class="panel" style="margin-top:14px"><span class="status">${p.stock>0?"In Stock":"Out of Stock"}</span>
-  <h2>${esc(p.name)}</h2><div class="muted">⭐ ${p.rating||"4.9"} • ${p.orders||0}+ Order • ${esc(p.cat)}</div>
-  <div class="price" style="font-size:26px">${money(p.price)} <small>| SAR ${p.sar}</small> ${p.old?`<span class="old">${money(p.old)}</span>`:""}</div>
-  <h3>Product-er Biboron 👑</h3><p>${esc(p.desc)}</p>
-  <h3>Ki Ki Thakbe</h3><ul class="checklist">${(p.includes||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-  <h3>Occasion</h3><div class="row-wrap">${(p.occasion||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join("")}</div>
-  <h3>Delivery Info</h3><p class="muted">📍 Riyadh delivery charge: SAR ${S.settings.deliverySAR.Riyadh} (${money(deliveryBDT("Riyadh"))}) — admin settings theke change kora jay.<br>🕐 Delivery date/time order form-e select korte parben.</p>
-  <h3>Add-On Options</h3>
-  ${[["Extra Flower",450],["Cake (500g)",850],["Balloon",300]].map((a,i)=>`<label class="toggle"><span>${a[0]} <span class="muted">+${money(a[1])}</span></span><input type="checkbox" class="addon" value="${a[0]}|${a[1]}"></label>`).join("")}
-  <label>Quantity</label><input id="qty" type="number" min="1" value="1" style="max-width:120px">
-  <div class="row" style="margin-top:16px"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(waText)}">🟢 WhatsApp Order</a>
-  <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">Ekhoni Order Korun →</button></div></div>`;
+  const savePct = p.old>p.price ? Math.round((1-p.price/p.old)*100) : 0;
+  const occIcon = {Birthday:"🎂",Anniversary:"💍",Love:"❤️",Sorry:"😊",Eid:"🌙"};
+  return `${pageHead("Product Details","catalog",`<button class="round-btn" onclick="toggleFav('${p.id}')">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`)}
+  ${thumb(p,"detail-thumb")}
+  <div class="gallery-thumbs">${[CAT_ICON[p.cat]||"🎁","💐","🍫","🎁"].map((e,i)=>`<div class="g-thumb ${i===0?"sel":""}" style="background:linear-gradient(135deg,hsl(${(p.hue||330)+i*18} 85% 84%),hsl(${(p.hue||330)+i*18} 75% 62%))">${e}</div>`).join("")}</div>
+  <div class="detail-body">
+  <div class="row-wrap" style="align-items:center"><span class="badge-inline">BEST SELLER</span><span class="in-stock">● ${p.stock>0?"In Stock":"Out of Stock"}</span></div>
+  <h2 class="detail-title">${esc(p.name)}</h2>
+  <div class="rating-row"><span class="stars">★★★★★</span> <b>${p.rating||"4.9"}</b> <span class="muted">(${p.orders||0}+ Order) • 🛍️ ${p.orders||0}+ Order</span><span class="premium-badge">👑 Premium</span></div>
+  <div class="price-row"><span class="price big">${money(p.price)}</span><span class="sar">| SAR ${p.sar}</span>${p.old?`<span class="old">${money(p.old)}</span>`:""}${savePct?`<span class="save-badge">SAVE ${savePct}%</span>`:""}</div>
+  <div class="info-card"><h3>Product-er Biboron <span class="crown">👑</span></h3><p>${esc(p.desc)}</p></div>
+  <div class="info-card"><h3>Ki Ki Thakbe <span style="float:right">🎁</span></h3>
+  <ul class="checklist two-col">${(p.includes||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>
+  <h3 class="mini-head">Occasion</h3><div class="row-wrap">${(p.occasion||[]).map((o,i)=>`<span class="occ-chip ${i===0?"sel":""}">${occIcon[o]||"🎁"} ${esc(o)}</span>`).join("")}</div>
+  <div class="info-card delivery-info"><h3>Delivery Info <span style="float:right">🚚</span></h3>
+  <div class="d-row"><span>📍 Delivery City</span><b>Riyadh / Jeddah / Dammam</b></div>
+  <div class="d-row"><span>🕐 Delivery Time</span><b>Same Day (Order by 8 PM)</b></div>
+  <div class="d-row"><span>🚚 Delivery Charge</span><b>SAR ${S.settings.deliverySAR.Riyadh} (${money(deliveryBDT("Riyadh"))})</b></div></div>
+  <div class="qty-row"><b>Quantity</b><span class="qty-stepper"><button type="button" onclick="stepQty(-1)">−</button><input id="qty" type="number" min="1" value="1"><button type="button" class="plus" onclick="stepQty(1)">+</button></span><span class="only-left">Only ${p.stock||8} left! 🔥</span></div>
+  <h3 class="mini-head">Add-On Options</h3>
+  ${[["Extra Flower","Add more beauty",450,19,"💐"],["Cake","500g • Any Flavor",850,29,"🎂"],["Balloon","Helium Balloon (2 Pcs)",300,12,"🎈"]].map(a=>`<label class="addon-row"><span class="addon-emoji">${a[4]}</span><span class="addon-text"><b>${a[0]}</b><small>${a[1]}</small></span><span class="addon-price">+ ${money(a[2])} | SAR ${a[3]}</span><input type="checkbox" class="addon" value="${a[0]}|${a[2]}"></label>`).join("")}
+  </div>
+  <div class="sticky-actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(waText)}">💬 WhatsApp Order</a>
+  <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">Ekhoni Order Korun →</button></div>`;
 }
+function stepQty(d){ const el=document.getElementById("qty"); if(el) el.value=Math.max(1,(parseInt(el.value||"1",10)||1)+d); }
 function startOrder(id, withAddons){
   const p = productById(id); if(!p) return;
   let addons = [], qty = 1;
@@ -158,7 +190,7 @@ function vOrder(){
   if(!pendingOrder) return `<div class="empty">Age product select korun<br><br><button class="btn btn-pink" onclick="go('catalog')">Catalog Dekhun</button></div>`;
   const p = pendingOrder, sr = S.savedReceiver||{};
   const subtotal = p.unit*p.qty + p.addons.reduce((s,a)=>s+a.price,0);
-  return `<h2 style="color:var(--navy)">Order Form 📝</h2>
+  return `${pageHead("Order Form","catalog")}
   <div class="panel"><h3>${esc(p.product)} × ${p.qty}</h3>
   ${p.addons.map(a=>`<div class="summary-line"><span>${esc(a.name)}</span><span>${money(a.price)}</span></div>`).join("")}
   <div class="summary-line total"><span>Subtotal</span><span>${money(subtotal)}</span></div>
@@ -209,37 +241,49 @@ function vPayment(id){
   const baki = o.total - o.paid;
   const dueNow = payMode==="full" ? baki : Math.ceil(baki/2);
   const isl = S.settings.islami;
+  const delivered = o.status==="Delivered";
   const methods = [
-    ["Islami Bank Transfer", `Account Name: ${esc(isl.name||"ROYAL GIFT BOX SA")}<br>Account No: ${esc(isl.number||"Admin settings-e bosate hobe")} ${isl.number?`<button type="button" class="btn btn-sm btn-ghost" onclick="copyText('${esc(isl.number)}')">Copy</button>`:""}<br>Branch: ${esc(isl.branch||"Admin settings-e bosate hobe")}`],
-    ["bKash", S.settings.bkash?`Number: ${esc(S.settings.bkash)}`:"Number admin settings-e bosate hobe"],
-    ["Nagad", S.settings.nagad?`Number: ${esc(S.settings.nagad)}`:"Number admin settings-e bosate hobe"],
-    ["Saudi Bank / STC Pay", S.settings.saudiBank?esc(S.settings.saudiBank):"Details admin settings-e bosate hobe"]
+    ["Islami Bank Transfer","🏦","Bank payment", `<div class="bank-details">
+      <div><span>👤 Account Name:</span><b>${esc(isl.name||"ROYAL GIFT BOX SA")}</b></div>
+      <div><span>💳 Account No:</span><b>${esc(isl.number||"2050 XXXX XXXX XXXX")}</b>${isl.number?`<button type="button" class="copy-btn" onclick="copyText('${esc(isl.number)}')">Copy ⧉</button>`:""}</div>
+      <div><span>🏢 Branch:</span><b>${esc(isl.branch||"Your Branch Name")}</b></div>
+      <small>ⓘ Payment kore screenshot / TrxID din</small></div>`],
+    ["bKash","💗","Bangladesh theke payment", S.settings.bkash?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.bkash)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.bkash)}')">Copy ⧉</button></div></div>`:""],
+    ["Nagad","🧡","Bangladesh theke payment", S.settings.nagad?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.nagad)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.nagad)}')">Copy ⧉</button></div></div>`:""],
+    ["Saudi Bank / STC Pay","💙","SAR payment", S.settings.saudiBank?`<div class="bank-details"><div><b>${esc(S.settings.saudiBank)}</b></div></div>`:""],
+    ["Cash on Delivery","💵","Delivery-r somoy payment",""]
   ];
-  return `<h2 style="color:var(--navy)">${o.status==="Delivered"&&baki>0?"Delivery Hoyeche — Baki Payment":"Payment Korun"} 💳</h2>
-  <div class="panel"><span class="status blue">Order ID: ${o.id}</span> <span class="status ${o.payStatus==="Full Paid"?"green":"amber"}">${esc(o.payStatus)}</span>
-  <h3 style="margin-top:10px">${esc(o.product)} × ${o.qty}</h3>
-  <div class="summary-line"><span>Subtotal</span><span>${money(o.subtotal ?? o.total)}</span></div>
-  <div class="summary-line"><span>Delivery Charge (${esc(o.city)} • SAR ${S.settings.deliverySAR[o.city]??"-"})</span><span>${money(o.delivery||0)}</span></div>
+  if(!methods.some(m=>m[0]===payMethodSel)) payMethodSel="Islami Bank Transfer";
+  const head = delivered&&baki>0
+    ? `<div class="delivered-head"><div class="check-circle">✓</div><h2>Delivery Hoyeche</h2><span class="order-id-chip">🧾 Order ID&nbsp; ${o.id}</span></div>`
+    : `${pageHead("Payment Korun","myorders",'<span class="gift-badge">🛡️</span>')}<div class="order-id-line">Order ID: <b>${o.id}</b></div>`;
+  return `${head}
+  <div class="panel summary-card"><div class="summary-head"><h3>🎁 Order Summary</h3><span class="item-chip">1 Item</span></div>
+  <div class="summary-product"><span class="summary-emoji">💐</span><div><b>${esc(o.product)} × ${o.qty}</b><br><span class="muted">📍 ${esc(o.city)}, Saudi Arabia</span></div></div>
+  ${delivered&&o.photo?`<h3 style="margin-top:14px">🖼️ Delivery Photo Proof <span class="status green" style="float:right">✓ Delivered</span></h3><img class="preview-img" src="${o.photo}" alt="Delivery photo proof"><div class="muted">Receiver: ${esc(o.receiver)} • ${esc(o.city)}</div>`:""}
+  <div class="summary-line"><span>Product Price</span><span>${money(o.subtotal ?? o.total)}</span></div>
+  <div class="summary-line"><span>Delivery Charge</span><span>${money(o.delivery||0)}</span></div>
   ${o.discount?`<div class="summary-line"><span>Discount (${esc(o.coupon)})</span><span>-${money(o.discount)}</span></div>`:""}
-  <div class="summary-line"><span>Advance / Paid</span><span>${money(o.paid)}</span></div>
-  <div class="summary-line total"><span>${baki>0?"Baki Ache":"Total"}</span><span>${money(baki>0?baki:o.total)}</span></div>
-  ${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo proof"><div class="muted">Delivery photo proof</div>`:""}
+  <div class="summary-line"><span>Advance Paid</span><span class="paid-green">${money(o.paid)} ✓</span></div>
+  <div class="summary-line total"><span>${baki>0&&delivered?"Baki Ache":"Total"}</span><span>${money(baki>0&&delivered?baki:o.total)} <small>| SAR ${Math.round((baki>0&&delivered?baki:o.total)/S.settings.sarRate)}</small></span></div>
   </div>
   ${baki<=0?`<div class="panel"><h3>✅ Full Paid</h3><p class="muted">Payment complete. Dhonnobad!</p>
-    <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">WhatsApp-e Order Pathan</a></div>`
-  :`<form class="panel" onsubmit="submitPayment(event,'${o.id}')">
-  <h3>Payment Amount</h3>
-  <div class="row"><button type="button" class="btn ${payMode==="advance"?"btn-pink":"btn-ghost"}" onclick="payMode='advance';render()">50% Advance<br>${money(Math.ceil(baki/2))}</button>
-  <button type="button" class="btn ${payMode==="full"?"btn-pink":"btn-ghost"}" onclick="payMode='full';render()">Full / Baki Payment<br>${money(baki)}</button></div>
-  <h3>Payment Method</h3>
-  ${methods.map((m,i)=>`<label class="method ${i===0?"sel":""}"><input type="radio" name="method" value="${m[0]}" ${i===0?"checked":""} onchange="document.querySelectorAll('.method').forEach(x=>x.classList.remove('sel'));this.closest('.method').classList.add('sel')">
-    <span><strong>${m[0]}</strong><br><span class="muted">${m[1]}</span></span></label>`).join("")}
-  <label>Payment Screenshot</label><input type="file" accept="image/*" onchange="previewFile(this,'payPreview')">
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">💬 WhatsApp-e Order Pathan</a></div>`
+  :`<form onsubmit="submitPayment(event,'${o.id}')">
+  ${delivered?`<p class="baki-note">Baki taka ekhon <b>payment korun</b></p>`:`<h3 class="mini-head">% Advance Amount</h3>
+  <div class="advance-row"><button type="button" class="advance-card ${payMode==="advance"?"sel":""}" onclick="payMode='advance';render()"><span class="radio-dot"></span><span>50% Advance<br><b>${money(Math.ceil(baki/2))}</b></span></button>
+  <button type="button" class="advance-card ${payMode==="full"?"sel":""}" onclick="payMode='full';render()"><span class="radio-dot"></span><span>Full Payment<br><b>${money(baki)}</b></span></button></div>`}
+  <h3 class="mini-head">👛 Payment Method</h3>
+  ${methods.map(m=>`<label class="method ${payMethodSel===m[0]?"sel":""}"><input type="radio" name="method" value="${m[0]}" ${payMethodSel===m[0]?"checked":""} onchange="payMethodSel=this.value;render()">
+    <span class="method-icon">${m[1]}</span><span class="method-text"><strong>${m[0]}</strong><small>${m[2]}</small>${payMethodSel===m[0]?m[3]:""}</span>
+    ${payMethodSel===m[0]?'<span class="selected-chip">Selected</span>':""}<span class="radio-dot"></span></label>`).join("")}
+  <label class="upload-box">☁️<b>Payment Screenshot / TrxID Din</b><small>JPG, PNG up to 5MB</small><span class="upload-btn">Upload</span>
+  <input type="file" accept="image/*" hidden onchange="previewFile(this,'payPreview')"></label>
   <div id="payPreview"></div>
   <label>TrxID / Transaction ID</label><input name="trxid" placeholder="TrxID likhun">
-  <button class="btn btn-pink btn-block" style="margin-top:14px">${money(dueNow)} Payment Confirm Korun</button>
-  <p class="muted">Payment verify hole order confirm hobe. Screenshot/TrxID WhatsApp-eo pathate paren.</p>
-  <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">🟢 WhatsApp-e Order + Payment Tottho Pathan</a>
+  <button class="btn btn-pink btn-block big-btn" style="margin-top:16px">${delivered?"Baki Payment Confirm Korun":money(dueNow)+" Payment Confirm Korun"} →</button>
+  <p class="verify-note">🛡️ Payment verify hole ${delivered?"<b>Full Paid</b> receipt paben":"order confirm hobe"}</p>
+  <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">💬 WhatsApp-e Order + Payment Tottho Pathan</a>
   </form>`}`;
 }
 function previewFile(input, targetId){
@@ -262,21 +306,22 @@ function submitPayment(e,id){
 /* ---------- Customer account ---------- */
 function vProfile(){
   const u = S.user;
-  return `<h2 style="color:var(--navy)">Profile 👤</h2>
-  <div class="panel"><h3>View Switcher (Phase-1 Demo)</h3>
+  return `${pageHead("Customer Account","home",'<button class="round-btn" onclick="go(\'chat\')">🔔</button>')}
+  <div class="panel"><h3>Account Type</h3>
   <div class="row-wrap">${["Customer","Admin","Moderator"].map(r=>`<button class="btn ${S.role===r?"btn-pink":"btn-ghost"}" onclick="setRole('${r}')">${r}</button>`).join("")}</div>
-  <p class="muted">Real app-e role login diye alada hobe. Ekhon test korar jonno switcher.</p></div>
+  <p class="muted">Customer, Admin ba Moderator hisebe app use korun.</p></div>
   ${u?`<div class="panel"><h3>Assalamu alaikum, ${esc(u.name)}</h3><p class="muted">${esc(u.phone)}</p>
     <div class="row-wrap"><button class="btn btn-pink" onclick="go('myorders')">📦 Amar Order</button>
     <button class="btn btn-ghost" onclick="go('chat')">💬 Help Chat</button>
     <button class="btn btn-danger" onclick="S.user=null;save();render()">Logout</button></div></div>`
-  :`<form class="panel" onsubmit="sendOTP(event)"><h3>Customer Login / Sign Up</h3>
+  :`<form class="panel" onsubmit="sendOTP(event)"><h3>Login / Sign Up</h3><p class="muted">Phone number diye login korun</p>
     <label>Apnar Naam</label><input name="name" required placeholder="Naam likhun">
     ${phoneField("phone","Mobile / WhatsApp Number")}
-    <button class="btn btn-pink btn-block" style="margin-top:14px">OTP Pathan</button>
-    <p class="muted">Demo mode: OTP code screen-ei dekhano hobe. Real OTP-r jonno backend/SMS service lagbe.</p></form>
+    <button class="btn btn-pink btn-block big-btn" style="margin-top:14px">Login / OTP Verify →</button>
+    <p class="muted" style="text-align:center">— ba —</p><button type="button" class="btn btn-ghost btn-block" onclick="toast('Google login shighroi ashche')"><b style="color:#ea4335">G</b> Continue with Google</button>
+    <p class="muted small-note">Demo OTP code screen-e dekhano hobe.</p></form>
     ${demoOTP?`<form class="panel" onsubmit="verifyOTP(event)"><h3>OTP Verify</h3>
-    <div class="notice">Demo OTP code: <strong>${demoOTP}</strong> (real app-e WhatsApp/SMS-e jabe)</div>
+    <div class="notice">Demo OTP code: <strong>${demoOTP}</strong></div>
     <label>OTP Code</label><input name="otp" required inputmode="numeric" placeholder="4 digit code">
     <button class="btn btn-pink btn-block" style="margin-top:12px">Login / OTP Verify</button></form>`:""}`}
   ${S.savedReceiver?`<div class="panel"><h3>Saved Receiver Address</h3><p><strong>${esc(S.savedReceiver.name)}</strong><br><span class="muted">${esc(S.savedReceiver.address)}, ${esc(S.savedReceiver.city)}</span></p></div>`:""}
@@ -289,7 +334,7 @@ function sendOTP(e){
   loginPhone = f.get("phoneCode")+f.get("phone");
   S._loginName = f.get("name");
   demoOTP = String(Math.floor(1000+Math.random()*9000)); save(); render();
-  toast("Demo OTP toiri hoyeche");
+  toast("OTP pathano hoyeche");
 }
 function verifyOTP(e){
   e.preventDefault(); const f=new FormData(e.target);
@@ -304,12 +349,12 @@ function stepsHTML(status){
 function orderCard(o, admin){
   const baki=o.total-o.paid;
   return `<div class="panel"><div class="row-wrap" style="justify-content:space-between">
-  <strong style="color:var(--navy)">${o.id}${o.demo?' <span class="status grey">DEMO</span>':""}</strong>
+  <strong style="color:var(--navy)">${o.id}</strong>
   <span><span class="status blue">${esc(o.status)}</span> <span class="status ${o.payStatus==="Full Paid"?"green":"amber"}">${esc(o.payStatus)}</span></span></div>
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">Receiver: ${esc(o.receiver)} • ${esc(o.city)} • ${esc(o.date)} ${esc(o.time)}<br>
   Total ${money(o.total)} • Paid ${money(o.paid)} • Baki ${money(baki)} ${o.method?"• "+esc(o.method):""}</div>
-  ${stepsHTML(o.status)}
+  ${stepsHTML(o.status)}<div class="tracking-bar"><span style="width:${(STATUSES.indexOf(o.status)+1)/STATUSES.length*100}%"></span></div><div class="tracking-label">📍 Delivery Tracking — ${esc(o.status)}</div>
   ${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo">`:""}
   <div class="row-wrap">
   ${baki>0?`<button class="btn btn-pink btn-sm" onclick="payMode='${o.status==="Delivered"?"full":"advance"}';go('payment','${o.id}')">${o.status==="Delivered"?"Baki Payment Korun":"Payment Korun"}</button>`:""}
@@ -318,8 +363,8 @@ function orderCard(o, admin){
 }
 function vMyOrders(){
   const mine = S.user ? S.orders.filter(o=>o.senderPhone===S.user.phone || o.demo) : S.orders;
-  return `<h2 style="color:var(--navy)">Amar Order 📦</h2>
-  ${S.user?"":'<div class="notice">Login korle apnar order panel alada dekhabe. Ekhon ei browser-er order gula dekhano hocche.</div>'}
+  return `${pageHead("Amar Order","profile")}
+  ${S.user?"":'<div class="notice">Login korle apnar order panel alada dekhabe.</div>'}
   ${mine.map(o=>orderCard(o)).join("")||'<div class="empty">Ekhono kono order nai</div>'}`;
 }
 
@@ -337,8 +382,7 @@ function vAdmin(){
   if(adminTab==="offers") body=adminOffers();
   if(adminTab==="moderators") body=adminModerators();
   if(adminTab==="settings") body=adminSettings();
-  return `<h2 style="color:var(--navy)">${S.role} Panel 👑</h2>
-  <div class="notice">Phase-1 demo: data ei browser-e save hoy. Real customer/moderator sync-er jonno backend lagbe.</div>
+  return `${pageHead(adminTab==="delivery"?"Delivery System":S.role+" Panel","profile",'<span class="admin-badge">👑 Admin</span>')}${adminTab==="delivery"?'<div class="muted" style="margin:-8px 0 10px">Delivery Management</div>':""}
   <div class="tabs">${tabs.map(t=>`<button class="chip ${adminTab===t[0]?"active":""}" onclick="adminTab='${t[0]}';render()">${t[1]}</button>`).join("")}
   <button class="chip" onclick="go('chat')">💬 Chat</button></div>${body}`;
 }
@@ -346,11 +390,11 @@ function adminDashboard(){
   const t=todayISO(), today=S.orders.filter(o=>o.date===t);
   const sales=S.orders.reduce((s,o)=>s+o.paid,0);
   return `<div class="stats">
-  <div class="stat"><b>${today.length}</b><span>Ajker Delivery</span></div>
-  <div class="stat"><b>${today.filter(o=>o.status!=="Delivered").length}</b><span>Baki Ache</span></div>
-  <div class="stat"><b>${today.filter(o=>o.status==="Delivered").length}</b><span>Delivered</span></div>
-  <div class="stat"><b>${today.filter(o=>o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
-  <div class="panel" style="margin-top:14px"><h3>Mot Paid (ei browser-e)</h3><div class="price" style="font-size:28px">${money(sales)}</div>
+  <div class="stat pastel-pink"><i>🚚</i><b>${today.length}</b><span>Ajker Delivery</span></div>
+  <div class="stat pastel-peach"><i>🕐</i><b>${today.filter(o=>o.status!=="Delivered").length}</b><span>Baki Ache</span></div>
+  <div class="stat pastel-green"><i>✅</i><b>${today.filter(o=>o.status==="Delivered").length}</b><span>Delivered</span></div>
+  <div class="stat pastel-blue"><i>📍</i><b>${today.filter(o=>o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
+  <div class="panel" style="margin-top:14px"><h3>Mot Paid</h3><div class="price" style="font-size:28px">${money(sales)}</div>
   <p class="muted">Product: ${S.products.filter(p=>!p.hidden).length} • Moderator: ${S.moderators.length} • Baki payment order: ${S.orders.filter(o=>o.total>o.paid).length}</p>
   <div class="row-wrap"><button class="btn btn-pink btn-sm" onclick="adminTab='delivery';render()">Delivery Manage</button>
   <button class="btn btn-ghost btn-sm" onclick="adminTab='products';render()">Product Add</button>
@@ -360,7 +404,7 @@ function adminDashboard(){
 function adminOrder(o){
   const baki=o.total-o.paid;
   return `<div class="panel"><div class="row-wrap" style="justify-content:space-between">
-  <strong style="color:var(--navy)">${o.id}${o.demo?' <span class="status grey">DEMO</span>':""}</strong>
+  <strong style="color:var(--navy)">${o.id}</strong>
   <span><span class="status blue">${esc(o.status)}</span> <span class="status ${o.payStatus==="Full Paid"?"green":"amber"}">${esc(o.payStatus)}</span></span></div>
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">Sender: ${esc(o.sender)} (${esc(o.senderPhone)})<br>Receiver: ${esc(o.receiver)} (${esc(o.receiverPhone)})<br>
@@ -372,11 +416,15 @@ function adminOrder(o){
   <div class="row"><div><label>Rider-er Naam</label><input value="${esc(o.rider||"")}" onchange="updateOrder('${o.id}','rider',this.value)" placeholder="Rider assign korun"></div>
   <div><label>Payment Status ${isOwner()?"":"(Shudhu Admin change korte parbe)"}</label>${isOwner()?`<select onchange="updatePayStatus('${o.id}',this.value)">
   ${["Unpaid","Advance Paid","Full Paid"].map(s=>`<option ${o.payStatus===s?"selected":""}>${s}</option>`).join("")}</select>`:`<div class="panel" style="margin:0">${esc(o.payStatus)}</div>`}</div></div>
-  <label>Delivery Photo Upload (proof)</label><input type="file" accept="image/*" onchange="uploadOrderPhoto(this,'${o.id}')">
-  <div class="row-wrap" style="margin-top:12px">
-  <a class="btn btn-ghost btn-sm" href="tel:${esc(o.receiverPhone)}">📞 Call Receiver</a>
-  <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">Customer-ke Update Pathan</a>
-  <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(o.address+" "+o.city)}">📍 Map</a>
+  <div class="row" style="margin-top:12px">
+  <label class="upload-mini">📷<span><b>Delivery Photo Upload</b><small>Proof shoho upload korun</small></span><input type="file" accept="image/*" hidden onchange="uploadOrderPhoto(this,'${o.id}')"></label>
+  <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">💬 Customer-ke Update Pathan</a></div>
+  <div class="action-grid">
+  <a class="action-btn blue" href="tel:${esc(o.receiverPhone)}">📞<span>Call</span></a>
+  <a class="action-btn green" target="_blank" rel="noopener" href="https://wa.me/${String(o.receiverPhone).replace(/\D/g,"")}">💬<span>WhatsApp</span></a>
+  <a class="action-btn pink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(o.address+" "+o.city)}">📍<span>Map</span></a>
+  <button class="action-btn purple" onclick="toast('Rider-er naam upore likhe assign korun')">👤<span>Rider Assign</span></button></div>
+  <div class="row-wrap" style="margin-top:10px">
   ${isOwner()?`<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Delete</button>`:""}</div></div>`;
 }
 function updateOrder(id,key,val){ const o=S.orders.find(x=>x.id===id); if(o){o[key]=val;save();toast("Update hoyeche");render();} }
@@ -397,16 +445,22 @@ function uploadOrderPhoto(input,id){
 }
 function adminDelivery(){
   const t=todayISO();
-  return `<h3>Delivery Management 🚚</h3>
-  <div class="stats"><div class="stat"><b>${S.orders.filter(o=>o.date===t).length}</b><span>Ajker Delivery</span></div>
-  <div class="stat"><b>${S.orders.filter(o=>o.date===t&&o.status!=="Delivered").length}</b><span>Baki Ache</span></div>
-  <div class="stat"><b>${S.orders.filter(o=>o.status==="Delivered").length}</b><span>Delivered</span></div>
-  <div class="stat"><b>${S.orders.filter(o=>o.date===t&&o.city==="Riyadh").length}</b><span>Ajke Riyadh</span></div></div>
-  <div style="height:14px"></div>${S.orders.map(o=>adminOrder(o)).join("")}`;
+  const filters=["Sob","Riyadh","Jeddah","Dammam","Pending","On Delivery","Delivered"];
+  const list=S.orders.filter(o=> deliveryFilter==="Sob" ? true
+    : deliveryFilter==="Pending" ? o.status!=="Delivered"&&o.status!=="On Delivery"
+    : ["Riyadh","Jeddah","Dammam"].includes(deliveryFilter) ? o.city===deliveryFilter
+    : o.status===deliveryFilter);
+  return `<div class="stats">
+  <div class="stat pastel-pink"><i>🚚</i><b>${S.orders.filter(o=>o.date===t).length}</b><span>Ajker Delivery</span></div>
+  <div class="stat pastel-peach"><i>🕐</i><b>${S.orders.filter(o=>o.date===t&&o.status!=="Delivered").length}</b><span>Baki Ache</span></div>
+  <div class="stat pastel-green"><i>✅</i><b>${S.orders.filter(o=>o.status==="Delivered").length}</b><span>Delivered</span></div>
+  <div class="stat pastel-blue"><i>📍</i><b>${S.orders.filter(o=>o.date===t&&o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
+  <div class="filters" style="margin-top:14px">${filters.map(f=>`<button class="chip ${deliveryFilter===f?"active":""}" onclick="deliveryFilter='${f}';render()">${f==="Sob"?"● ":""}${f}</button>`).join("")}</div>
+  ${list.map(o=>adminOrder(o)).join("")||'<div class="empty">Ei filter-e kono delivery nai</div>'}`;
 }
 function adminProducts(){
-  return `<form class="panel" onsubmit="addProduct(event)"><h3>Notun Product Add Korun ➕</h3>
-  <label>Product-er Photo</label><input type="file" id="newProdPhoto" accept="image/*" onchange="previewFile(this,'prodPreview')"><div id="prodPreview"></div>
+  return `<form class="panel" onsubmit="addProduct(event)"><h3>Product Add Korun <span class="admin-badge">👑 Admin</span></h3>
+  <label>📷 Product-er Photo Din</label><input type="file" id="newProdPhoto" accept="image/*" onchange="previewFile(this,'prodPreview')"><div id="prodPreview"></div>
   <label>Product-er Naam</label><input name="name" required placeholder="Rose Flower Bouquet">
   <label>Category</label><select name="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
   <div class="row"><div><label>Price ৳</label><input name="price" type="number" min="1" required></div>
@@ -417,7 +471,7 @@ function adminProducts(){
   <label>Ki Ki Thakbe (proti line-e ekta)</label><textarea name="includes" rows="3" placeholder="Fresh Flower&#10;Chocolate&#10;Greeting Card"></textarea>
   <label>Occasion (comma diye)</label><input name="occasion" placeholder="Birthday, Anniversary, Love">
   <label class="toggle"><span>Home Page-e Dekhao (Best Seller)</span><input type="checkbox" name="best"></label>
-  <button class="btn btn-pink btn-block" style="margin-top:12px">Product Publish Korun</button></form>
+  <button class="btn btn-pink btn-block big-btn" style="margin-top:12px">☁️ Product Publish Korun →</button><p class="muted" style="text-align:center">ⓘ Publish korlei <b>customer app-e product dekhbe</b></p></form>
   <h3>Sob Product (${S.products.length})</h3>
   ${S.products.map(p=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
     <strong style="color:var(--navy)">${esc(p.name)}</strong><span class="status ${p.hidden?"grey":"green"}">${p.hidden?"Hidden":"Live"}</span></div>
@@ -459,7 +513,7 @@ function addOffer(e){ e.preventDefault(); const f=new FormData(e.target);
 function adminModerators(){
   if(!isOwner()) return `<div class="empty">Moderator manage shudhu Owner Admin korte parbe.</div>`;
   const perms=[["order","Order Dekhte Parbe"],["product","Product Add Korte Parbe"],["payview","Payment Status Dekhte Parbe (verify na)"],["chat","Customer Chat + Voice"],["delivery","Delivery Update"]];
-  return `<form class="panel" onsubmit="addModerator(event)"><h3>Moderator Add Korun 🛡️</h3>
+  return `<form class="panel" onsubmit="addModerator(event)"><h3>Moderator Add Korun <span class="crown">👑</span></h3><p class="muted">Owner Admin Panel</p>
   <label>Moderator-er Naam</label><input name="name" required placeholder="Moderator-er naam">
   <label>Country Select Korun</label>
   <div class="row"><label class="method sel" style="flex:1"><input type="radio" name="code" value="+880" checked><span>🇧🇩 <strong>+880</strong><br><span class="muted">Bangladesh</span></span></label>
@@ -469,7 +523,7 @@ function adminModerators(){
   <label>Role Select Korun</label><select name="role"><option>Moderator</option><option>Admin</option><option>Rider</option><option>Support</option></select>
   <h3>Permission</h3>
   ${perms.map(p=>`<label class="toggle"><span>${p[1]}</span><input type="checkbox" name="perm_${p[0]}" checked></label>`).join("")}
-  <button class="btn btn-pink btn-block" style="margin-top:14px">Moderator Invite Pathan</button>
+  <button class="btn btn-pink btn-block big-btn" style="margin-top:14px">✈️ Moderator Invite Pathan</button>
   <p class="muted">Bangladesh thekeo moderator kaj korte parbe (+880 number diye).</p></form>
   <h3>Team Members (${S.moderators.length})</h3>
   ${S.moderators.map(m=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
@@ -502,8 +556,8 @@ function adminSettings(){
   <label>Saudi Bank / STC Pay Details</label><input name="saudiBank" value="${esc(s.saudiBank)}" placeholder="IBAN / STC Pay number">
   <button class="btn btn-pink btn-block" style="margin-top:16px">Settings Save Korun</button>
   <p class="muted">Bank password/PIN kokhono ekhane diben na — shudhu account name, number ar branch.</p></form>
-  <div class="panel"><h3>Data Reset</h3><p class="muted">Demo data shoho sob local data muche notun kore shuru hobe.</p>
-  <button class="btn btn-danger" onclick="if(confirm('Sob local data reset korben?')){localStorage.removeItem(KEY);location.reload();}">Reset Demo Data</button></div>`;
+  <div class="panel"><h3>Data Reset</h3><p class="muted">Sob local data muche notun kore shuru hobe.</p>
+  <button class="btn btn-danger" onclick="if(confirm('Sob local data reset korben?')){localStorage.removeItem(KEY);location.reload();}">Reset App Data</button></div>`;
 }
 function saveSettings(e){
   e.preventDefault(); if(!isOwner()){ toast("Payment account shudhu Admin handle korbe"); return; } const f=new FormData(e.target);
@@ -517,9 +571,9 @@ function saveSettings(e){
 /* ---------- Help chat ---------- */
 function vChat(){
   const pinned = S.orders[0];
-  return `<h2 style="color:var(--navy)">Customer Help Chat 💬</h2>
-  ${pinned?`<div class="panel"><span class="status">Pinned Order</span> <strong style="color:var(--navy)">${pinned.id}</strong>
-  <div class="muted">${esc(pinned.product)} • ${esc(pinned.status)} • Baki ${money(pinned.total-pinned.paid)}</div></div>`:""}
+  return `${pageHead("Customer Help Chat","profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted" style="margin:-8px 0 10px">● Moderator • Online</div>
+  ${pinned?`<div class="panel pinned-order"><span class="status">📌 Pinned Order</span> <strong style="color:var(--navy)">${pinned.id}</strong> <span class="status amber" style="float:right">${esc(pinned.status)}</span>
+  <div class="muted">💐 ${esc(pinned.product)} • ${esc(pinned.city)}<br>🚚 Delivery: ${esc(pinned.date)} ${esc(pinned.time)} • Baki ${money(pinned.total-pinned.paid)}</div></div>`:""}
   <div class="panel"><div class="chat-box" id="chatBox">
   ${S.chat.map(m=>`<div class="msg ${m.from==="me"?"me":""}">
     ${m.text?esc(m.text):""}
@@ -534,14 +588,13 @@ function vChat(){
     <button type="button" class="round" id="voiceBtn" onclick="toggleVoice()" title="Voice message">🎤</button>
     <button class="round" style="background:var(--pink);color:#fff" title="Pathan">➤</button>
   </form>
-  <p class="muted">Phase-1: chat ei browser-e save hoy. Real customer-moderator chat sync-er jonno backend lagbe.</p>
-  <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar order niye help lagbe")}">🟢 WhatsApp-e Kotha Bolun</a></div>`;
+  <a class="btn btn-wa btn-block big-btn" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar order niye help lagbe")}">🟢 WhatsApp-e Kotha Bolun</a></div>`;
 }
 function sendChat(e){
   e.preventDefault();
   const inp=document.getElementById("chatText"), text=inp.value.trim(); if(!text)return;
   S.chat.push({from:"me",text,at:Date.now()}); save(); render();
-  setTimeout(()=>{ S.chat.push({from:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah. (Demo auto-reply)",at:Date.now()}); save(); if(view.name==="chat")render(); },900);
+  setTimeout(()=>{ S.chat.push({from:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah.",at:Date.now()}); save(); if(view.name==="chat")render(); },900);
 }
 function sendChatPhoto(input){
   const file=input.files&&input.files[0]; if(!file)return;
@@ -560,7 +613,7 @@ async function toggleVoice(){
       stream.getTracks().forEach(t=>t.stop());
       const url=URL.createObjectURL(new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}));
       S.chat.push({from:"me",voice:url,at:Date.now()}); save(); render();
-      toast("Voice message pathano hoyeche (ei session-e shona jabe)");
+      toast("Voice message pathano hoyeche");
     };
     recorder.start(); if(btn)btn.textContent="⏹️"; toast("Recording hocche... thamate abar tap korun");
   }catch(e){ toast("Microphone permission pawa jay nai"); }
