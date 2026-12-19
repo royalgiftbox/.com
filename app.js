@@ -70,7 +70,7 @@ const app = document.getElementById("app");
 /* ---------- Bangla / English language ---------- */
 let LANG = "bn";
 try{ LANG = localStorage.getItem("rgb_lang") || "bn"; }catch(e){}
-if(LANG!=="en") LANG="bn";
+if(!["bn","en","ar","hi"].includes(LANG)) LANG="bn";
 const T = {
 bn:{home:"হোম",catalog:"ক্যাটালগ",offer:"অফার",profile:"প্রোফাইল",search:"গিফট খুঁজুন...",filter:"ফিল্টার",
 heroKicker:"— রিয়াদে বাংলাদেশিদের জন্য —",hero1:"সৌদিতে",hero2:"সারপ্রাইজ গিফট",hero3:"পাঠান",
@@ -131,20 +131,106 @@ todayDelivery:"Today's Delivery",pending:"Pending",delivered:"Delivered",deliver
 stConfirmed:"Confirmed",stPacking:"Packing",stRider:"Rider Picked Up",stOnDelivery:"On Delivery",stDelivered:"Delivered",
 psUnpaid:"Unpaid",psAdvance:"Advance Paid",psFull:"Full Paid",
 trustFast:"Fast Delivery",trustFastSub:"Same day in Riyadh",trustCod:"Cash on Delivery",trustCodSub:"Safe payment",trustWa:"WhatsApp Order",trustWaSub:"Easy ordering",
-selectProduct:"Please select a product first",viewCatalog:"View Catalog",copied:"Copied",langName:"English"}
+selectProduct:"Please select a product first",viewCatalog:"View Catalog",copied:"Copied",langName:"English"},
+ar:{home:"الرئيسية",catalog:"الكتالوج",offer:"العروض",profile:"حسابي",search:"ابحث عن هدية...",filter:"تصفية",
+heroKicker:"— للبنغلاديشيين في الرياض —",hero1:"أرسل إلى السعودية",hero2:"هدية مفاجأة",hero3:"الآن",
+heroSub:"من الرياض إلى أحبائك،<br>توصيل في نفس اليوم",orderNow:"اطلب الآن",fast:"توصيل سريع",cod:"الدفع عند الاستلام",waOrder:"طلب واتساب",
+popular:"الهدايا الشائعة",seeAll:"عرض الكل",offerCard:"بطاقة العروض",allOffers:"كل العروض",coupon:"كود الخصم",copy:"نسخ",valid:"صالح حتى",
+orderToday:"اطلب اليوم",offerOrder:"اطلب للحصول على العرض",limited:"— لفترة محدودة —",
+catFlower:"زهور",catChocolate:"شوكولاتة",catBirthday:"عيد ميلاد",catWatch:"ساعات",catGiftCombo:"كومبو هدايا",catShirt:"قمصان",catAll:"الكل",
+productCatalog:"كتالوج المنتجات",sortPopular:"الأكثر شعبية",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",noProduct:"لا توجد منتجات",
+productDetails:"تفاصيل المنتج",bestSeller:"الأكثر مبيعًا",inStock:"متوفر",outStock:"نفد المخزون",premium:"بريميوم",desc:"وصف المنتج",
+includes:"ماذا يشمل",occasion:"المناسبة",deliveryInfo:"معلومات التوصيل",deliveryCity:"مدينة التوصيل",deliveryTime:"وقت التوصيل",sameDay:"نفس اليوم (اطلب قبل 8 مساءً)",deliveryCharge:"رسوم التوصيل",
+qty:"الكمية",onlyLeft:"تبقى",left:"فقط",addons:"إضافات اختيارية",orderForm:"نموذج الطلب",subtotal:"المجموع الفرعي",delNote:"ستضاف رسوم التوصيل حسب المدينة في صفحة الدفع.",
+senderInfo:"معلومات المرسل",senderName:"اسم المرسل",senderPhone:"هاتف / واتساب المرسل",receiverInfo:"معلومات المستلم",receiverName:"اسم المستلم",receiverPhone:"هاتف / واتساب المستلم",
+city:"مدينة التوصيل",address:"العنوان (منزل / مبنى / شارع / حي)",date:"تاريخ التوصيل",time:"وقت التوصيل",cardMsg:"رسالة البطاقة",cardPh:"اكتب رسالة لأحبائك...",
+couponLabel:"كود الخصم (إن وجد)",saveAddr:"حفظ عنوان المستلم",confirmPay:"تأكيد الطلب والذهاب للدفع",
+payment:"الدفع",orderSummary:"ملخص الطلب",item:"منتج",productPrice:"سعر المنتج",total:"الإجمالي",advancePaid:"المدفوع مقدمًا",baki:"المتبقي",
+advanceAmt:"مبلغ الدفعة المقدمة",halfAdvance:"50% مقدمًا",fullPay:"الدفع الكامل",payMethod:"طريقة الدفع",selected:"محدد",
+uploadShot:"أرسل لقطة الدفع / رقم العملية",upload:"رفع",trx:"رقم العملية",trxPh:"اكتب رقم العملية",confirmPayment:"تأكيد الدفع",
+bakiConfirm:"تأكيد دفع المتبقي",verifyNote:"سيتم تأكيد الطلب بعد التحقق من الدفع",verifyBaki:"ستحصل على إيصال <b>الدفع الكامل</b> بعد التحقق",
+waSend:"إرسال الطلب + الدفع عبر واتساب",fullPaid:"مدفوع بالكامل",fullPaidNote:"اكتمل الدفع. شكرًا لك!",waSendOrder:"إرسال الطلب عبر واتساب",
+deliveredTitle:"تم التوصيل",photoProof:"صورة إثبات التوصيل",bakiNote:"يرجى <b>دفع المبلغ المتبقي</b> الآن",receiver:"المستلم",
+bankPay:"دفع بنكي",bdPay:"الدفع من بنغلاديش",sarPay:"الدفع بالريال",codSub:"ادفع عند التوصيل",payShotNote:"ادفع وأرسل اللقطة / رقم العملية",
+account:"حساب العميل",accountType:"نوع الحساب",loginSignup:"تسجيل الدخول / إنشاء حساب",phoneLogin:"سجل برقم الهاتف",yourName:"اسمك",namePh:"اكتب اسمك",
+mobile:"رقم الجوال / واتساب",otpVerify:"دخول / تحقق OTP",or:"أو",google:"المتابعة مع Google",myOrders:"طلباتي",help:"مساعدة",helpChat:"محادثة المساعدة",
+savedAddr:"عنوان المستلم المحفوظ",logout:"تسجيل الخروج",greeting:"السلام عليكم",roleNote:"استخدم التطبيق كعميل أو مدير أو مشرف.",
+noOrder:"لا توجد طلبات بعد",loginNote:"سجل الدخول لرؤية لوحة طلباتك.",tracking:"تتبع التوصيل",paid:"مدفوع",bakiShort:"المتبقي",payNow:"ادفع الآن",bakiPayNow:"ادفع المتبقي",
+dashboard:"لوحة التحكم",orders:"الطلبات",delivery:"التوصيل",products:"المنتجات",offers:"العروض",moderator:"المشرفون",settings:"الإعدادات",chat:"المحادثة",
+todayDelivery:"توصيل اليوم",pending:"قيد الانتظار",delivered:"تم التوصيل",deliverySystem:"نظام التوصيل",deliveryMgmt:"إدارة التوصيل",
+stConfirmed:"تم التأكيد",stPacking:"التغليف",stRider:"استلم المندوب",stOnDelivery:"في الطريق",stDelivered:"تم التوصيل",
+psUnpaid:"غير مدفوع",psAdvance:"مدفوع مقدمًا",psFull:"مدفوع بالكامل",
+trustFast:"توصيل سريع",trustFastSub:"نفس اليوم في الرياض",trustCod:"الدفع عند الاستلام",trustCodSub:"دفع آمن",trustWa:"طلب واتساب",trustWaSub:"طلب سهل",
+selectProduct:"اختر منتجًا أولًا",viewCatalog:"عرض الكتالوج",copied:"تم النسخ",langName:"العربية"},
+hi:{home:"होम",catalog:"कैटलॉग",offer:"ऑफ़र",profile:"प्रोफ़ाइल",search:"गिफ़्ट खोजें...",filter:"फ़िल्टर",
+heroKicker:"— रियाद में बांग्लादेशियों के लिए —",hero1:"सऊदी में",hero2:"सरप्राइज़ गिफ़्ट",hero3:"भेजें",
+heroSub:"रियाद से आपके प्रियजन तक,<br>उसी दिन डिलीवरी",orderNow:"ऑर्डर करें",fast:"तेज़ डिलीवरी",cod:"कैश ऑन डिलीवरी",waOrder:"WhatsApp ऑर्डर",
+popular:"लोकप्रिय गिफ़्ट",seeAll:"सभी देखें",offerCard:"ऑफ़र कार्ड",allOffers:"सभी ऑफ़र",coupon:"कूपन कोड",copy:"कॉपी",valid:"वैध",
+orderToday:"आज ही ऑर्डर करें",offerOrder:"ऑफ़र के लिए ऑर्डर करें",limited:"— सीमित समय —",
+catFlower:"फूल",catChocolate:"चॉकलेट",catBirthday:"जन्मदिन",catWatch:"घड़ी",catGiftCombo:"गिफ़्ट कॉम्बो",catShirt:"शर्ट",catAll:"सभी",
+productCatalog:"प्रोडक्ट कैटलॉग",sortPopular:"लोकप्रिय",sortLow:"कीमत कम → ज़्यादा",sortHigh:"कीमत ज़्यादा → कम",noProduct:"कोई प्रोडक्ट नहीं मिला",
+productDetails:"प्रोडक्ट विवरण",bestSeller:"बेस्ट सेलर",inStock:"स्टॉक में है",outStock:"स्टॉक खत्म",premium:"प्रीमियम",desc:"प्रोडक्ट विवरण",
+includes:"क्या-क्या मिलेगा",occasion:"अवसर",deliveryInfo:"डिलीवरी जानकारी",deliveryCity:"डिलीवरी शहर",deliveryTime:"डिलीवरी समय",sameDay:"उसी दिन (रात 8 बजे से पहले ऑर्डर)",deliveryCharge:"डिलीवरी चार्ज",
+qty:"मात्रा",onlyLeft:"सिर्फ़",left:"बचे हैं",addons:"ऐड-ऑन विकल्प",orderForm:"ऑर्डर फ़ॉर्म",subtotal:"उप-योग",delNote:"डिलीवरी चार्ज शहर के अनुसार पेमेंट पेज पर जुड़ेगा।",
+senderInfo:"भेजने वाले की जानकारी",senderName:"भेजने वाले का नाम",senderPhone:"भेजने वाले का फ़ोन / WhatsApp",receiverInfo:"पाने वाले की जानकारी",receiverName:"पाने वाले का नाम",receiverPhone:"पाने वाले का फ़ोन / WhatsApp",
+city:"डिलीवरी शहर",address:"पता (घर / बिल्डिंग / सड़क / इलाक़ा)",date:"डिलीवरी तारीख़",time:"डिलीवरी समय",cardMsg:"कार्ड संदेश",cardPh:"प्रियजन के लिए संदेश लिखें...",
+couponLabel:"कूपन कोड (यदि हो)",saveAddr:"पाने वाले का पता सेव करें",confirmPay:"ऑर्डर कन्फ़र्म करके पेमेंट पर जाएँ",
+payment:"पेमेंट करें",orderSummary:"ऑर्डर सारांश",item:"आइटम",productPrice:"प्रोडक्ट कीमत",total:"कुल",advancePaid:"एडवांस भुगतान",baki:"बाकी है",
+advanceAmt:"एडवांस राशि",halfAdvance:"50% एडवांस",fullPay:"पूरा पेमेंट",payMethod:"पेमेंट माध्यम",selected:"चुना गया",
+uploadShot:"पेमेंट स्क्रीनशॉट / TrxID दें",upload:"अपलोड",trx:"TrxID / लेनदेन आईडी",trxPh:"TrxID लिखें",confirmPayment:"पेमेंट कन्फ़र्म करें",
+bakiConfirm:"बाकी पेमेंट कन्फ़र्म करें",verifyNote:"पेमेंट सत्यापन के बाद ऑर्डर कन्फ़र्म होगा",verifyBaki:"सत्यापन के बाद <b>पूरा भुगतान</b> रसीद मिलेगी",
+waSend:"WhatsApp पर ऑर्डर + पेमेंट भेजें",fullPaid:"पूरा भुगतान हो गया",fullPaidNote:"पेमेंट पूरा। धन्यवाद!",waSendOrder:"WhatsApp पर ऑर्डर भेजें",
+deliveredTitle:"डिलीवरी हो गई",photoProof:"डिलीवरी फ़ोटो प्रमाण",bakiNote:"बाकी राशि अभी <b>पेमेंट करें</b>",receiver:"पाने वाला",
+bankPay:"बैंक पेमेंट",bdPay:"बांग्लादेश से पेमेंट",sarPay:"SAR पेमेंट",codSub:"डिलीवरी के समय पेमेंट",payShotNote:"पेमेंट करके स्क्रीनशॉट / TrxID दें",
+account:"ग्राहक खाता",accountType:"खाता प्रकार",loginSignup:"लॉगिन / साइन अप",phoneLogin:"फ़ोन नंबर से लॉगिन करें",yourName:"आपका नाम",namePh:"नाम लिखें",
+mobile:"मोबाइल / WhatsApp नंबर",otpVerify:"लॉगिन / OTP सत्यापन",or:"या",google:"Google से जारी रखें",myOrders:"मेरे ऑर्डर",help:"सहायता",helpChat:"हेल्प चैट",
+savedAddr:"सेव किया पता",logout:"लॉगआउट",greeting:"अस्सलामु अलैकुम",roleNote:"ग्राहक, एडमिन या मॉडरेटर के रूप में ऐप उपयोग करें।",
+noOrder:"अभी कोई ऑर्डर नहीं",loginNote:"अपना ऑर्डर पैनल देखने के लिए लॉगिन करें।",tracking:"डिलीवरी ट्रैकिंग",paid:"भुगतान किया",bakiShort:"बाकी",payNow:"पेमेंट करें",bakiPayNow:"बाकी पेमेंट करें",
+dashboard:"डैशबोर्ड",orders:"ऑर्डर",delivery:"डिलीवरी",products:"प्रोडक्ट",offers:"ऑफ़र",moderator:"मॉडरेटर",settings:"सेटिंग्स",chat:"चैट",
+todayDelivery:"आज की डिलीवरी",pending:"बाकी है",delivered:"डिलीवर हो गया",deliverySystem:"डिलीवरी सिस्टम",deliveryMgmt:"डिलीवरी प्रबंधन",
+stConfirmed:"कन्फ़र्म",stPacking:"पैकिंग",stRider:"राइडर ने लिया",stOnDelivery:"डिलीवरी पर है",stDelivered:"डिलीवर हो गया",
+psUnpaid:"भुगतान बाकी",psAdvance:"एडवांस भुगतान",psFull:"पूरा भुगतान",
+trustFast:"तेज़ डिलीवरी",trustFastSub:"रियाद में उसी दिन",trustCod:"कैश ऑन डिलीवरी",trustCodSub:"सुरक्षित पेमेंट",trustWa:"WhatsApp ऑर्डर",trustWaSub:"आसान ऑर्डर",
+selectProduct:"पहले प्रोडक्ट चुनें",viewCatalog:"कैटलॉग देखें",copied:"कॉपी हो गया",langName:"हिन्दी"}
 };
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
 function payLabel(s){ return {"Unpaid":t("psUnpaid"),"Advance Paid":t("psAdvance"),"Full Paid":t("psFull")}[s]||s; }
-function setLang(l){ LANG=(l==="en")?"en":"bn"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} document.documentElement.lang=LANG; render(); }
+function setLang(l){ LANG=["bn","en","ar","hi"].includes(l)?l:"bn"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
 function applyChrome(){
   document.documentElement.lang=LANG;
+  document.documentElement.dir=(LANG==="ar")?"rtl":"ltr";
+  if(app) app.dir=(LANG==="ar")?"rtl":"ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t(el.dataset.i18n); });
-  const bn=document.getElementById("langBn"), en=document.getElementById("langEn");
-  if(bn) bn.classList.toggle("active",LANG==="bn");
-  if(en) en.classList.toggle("active",LANG==="en");
+  [["langBn","bn"],["langEn","en"],["langAr","ar"],["langHi","hi"]].forEach(([id,l])=>{ const el=document.getElementById(id); if(el) el.classList.toggle("active",LANG===l); });
 }
+
+/* ---------- Official-style brand logos (inline SVG, no hotlinks) ---------- */
+const WA_PATH = '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.93C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/>';
+const WA_ICON = '<span class="wa-badge"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">'+WA_PATH+'</svg></span>';
+function iconSvg(name, cls){
+  const P = {
+    sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+    bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>',
+    shield:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 11.5 2.2 2.2L15.5 9.4"/>',
+    truck:'<path d="M2.5 6h12v10h-12z"/><path d="M14.5 10h4l3 3.5V16h-7"/><circle cx="6.5" cy="18" r="1.9"/><circle cx="17.5" cy="18" r="1.9"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>',
+    crown:'<path d="M3 18h18M4 17l-1.2-9L8 12l4-6.5L16 12l5.2-4L20 17z"/>'
+  }[name]||"";
+  return '<svg class="'+(cls||"ui-svg")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P+'</svg>';
+}
+function brandBadge(method){
+  const m = String(method||"");
+  if(/bkash/i.test(m)) return '<span class="brand-badge bkash" title="bKash"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M34.5 7.5c-6.8 1.2-12.4 5.2-15.7 11.2L9 35.4c-.6 1.1.5 2.3 1.6 1.8l7.6-3.4c1-.5 1.5-1.6 1.2-2.7l-.7-2.4 5.7 3.6c1 .6 2.3.1 2.6-1l3-10.2c.3-1-.4-2-1.4-2.2l-4.2-.8 12.4-7.6c1.2-.7.8-2.5-.6-2.6l-1.7-.4zM16.8 28.6l-2.5 1.1 4.2-7.2 1 3.2-2.7 2.9z"/></svg><b>bKash</b></span>';
+  if(/nagad/i.test(m)) return '<span class="brand-badge nagad" title="Nagad নগদ"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M14 38V12.5c0-1.4 1.7-2.1 2.7-1.1L31 25.6V12.5c0-1.2 1-2.2 2.2-2.2h.6c1.2 0 2.2 1 2.2 2.2V38c0 1.4-1.7 2.1-2.7 1.1L19 24.9V38c0 1.2-1 2.2-2.2 2.2h-.6C15 40.2 14 39.2 14 38z"/><path fill="#fff" opacity=".85" d="M35.5 6.5c2.8 3.4 2.4 7.6-.8 10.6.4-3.6-.6-6.8-2.9-9.4 1.5.2 2.7-.2 3.7-1.2z"/></svg><b>Nagad</b></span>';
+  if(/islami/i.test(m)) return '<span class="brand-badge islami" title="Islami Bank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M24 6c1 4.8 4.2 7 8.5 8.4L40 17H8l7.5-2.6C19.8 13 23 10.8 24 6zm-13 14h4v13h-4zm8.5 0h4v13h-4zm8.5 0h4v13h-4zM8 36h32v4H8z"/></svg><b>Islami Bank</b></span>';
+  if(/stc|saudi/i.test(m)) return '<span class="brand-badge stcpay" title="stc pay"><b>stc<em>pay</em></b></span>';
+  if(/cash/i.test(m)) return '<span class="brand-badge cod" title="Cash on Delivery"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="14" width="38" height="21" rx="3" fill="#fff"/><circle cx="24" cy="24.5" r="6.5" fill="#1e9e57"/><text x="24" y="28.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">৳</text><circle cx="11" cy="20" r="2.2" fill="#1e9e57"/><circle cx="37" cy="29" r="2.2" fill="#1e9e57"/></svg><b>COD</b></span>';
+  if(/whatsapp/i.test(m)) return WA_ICON;
+  return '<span class="brand-badge generic">🎁</span>';
+}
+
 function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" alt="ROYAL GIFT BOX SA"><span class="brand-text"><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></span></span>`; }
 
 
@@ -165,7 +251,7 @@ function productCard(p){
   return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
     <h3 onclick="go('product','${p.id}')">${esc(p.name)}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
-    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+p.name+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">💬 ${t("waOrder")}</a>
+    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+p.name+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON} ${t("waOrder")}</a>
     <button class="btn btn-ghost btn-block btn-sm" onclick="startOrder('${p.id}')">${t("orderNow")}</button></div></article>`;
 }
 function offerCard(o){
@@ -194,7 +280,7 @@ function waLink(text){ return "https://wa.me/"+WA+"?text="+encodeURIComponent(te
 function vHome(){
   const pop = S.products.filter(p=>!p.hidden).slice(0,4);
   return `<div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')"></div>
-  <button class="filter-btn" onclick="go('catalog')" aria-label="${t("filter")}">⚙️</button></div>
+  <button class="filter-btn" onclick="go('catalog')" aria-label="${t("filter")}">${iconSvg("sliders","filter-svg")}</button></div>
   <section class="hero"><div class="hero-text"><small>👑 ${t("heroKicker")}</small>
   <h1>${t("hero1")}<br>${t("hero2")}<br><span>${t("hero3")}</span></h1>
   <p>${t("heroSub")}</p>
@@ -206,7 +292,7 @@ function vHome(){
   <div class="grid">${pop.map(productCard).join("")}</div>
   <div class="section-head"><h2>${t("offerCard")} 🏷️</h2><button class="see-all" onclick="go('offers')">${t("allOffers")} ›</button></div>
   ${S.offers.slice(0,2).map(offerCard).join("")}
-  <div class="trust-badges"><span>🚚<b>${t("trustFast")}</b><small>${t("trustFastSub")}</small></span><span>🛡️<b>${t("trustCod")}</b><small>${t("trustCodSub")}</small></span><span>💬<b>${t("trustWa")}</b><small>${t("trustWaSub")}</small></span></div>`;
+  <div class="trust-badges"><span>${iconSvg("truck","trust-svg")}<b>${t("trustFast")}</b><small>${t("trustFastSub")}</small></span><span>${iconSvg("shield","trust-svg")}<b>${t("trustCod")}</b><small>${t("trustCodSub")}</small></span><span>${WA_ICON}<b>${t("trustWa")}</b><small>${t("trustWaSub")}</small></span></div>`;
 }
 function vCatalog(){
   let list = S.products.filter(p=>!p.hidden && (catalogCat==="All"||p.cat===catalogCat) &&
@@ -248,7 +334,7 @@ function vProduct(id){
   <h3 class="mini-head">${t("addons")}</h3>
   ${[["Extra Flower","Add more beauty",450,19,"💐"],["Cake","500g • Any Flavor",850,29,"🎂"],["Balloon","Helium Balloon (2 Pcs)",300,12,"🎈"]].map(a=>`<label class="addon-row"><span class="addon-emoji">${a[4]}</span><span class="addon-text"><b>${a[0]}</b><small>${a[1]}</small></span><span class="addon-price">+ ${money(a[2])} | SAR ${a[3]}</span><input type="checkbox" class="addon" value="${a[0]}|${a[2]}"></label>`).join("")}
   </div>
-  <div class="sticky-actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(waText)}">💬 ${t("waOrder")}</a>
+  <div class="sticky-actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(waText)}">${WA_ICON} ${t("waOrder")}</a>
   <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div>`;
 }
 function stepQty(d){ const el=document.getElementById("qty"); if(el) el.value=Math.max(1,(parseInt(el.value||"1",10)||1)+d); }
@@ -324,15 +410,15 @@ function vPayment(id){
   const isl = S.settings.islami;
   const delivered = o.status==="Delivered";
   const methods = [
-    ["Islami Bank Transfer","🏦",t("bankPay"), `<div class="bank-details">
+    ["Islami Bank Transfer",brandBadge("Islami Bank"),t("bankPay"), `<div class="bank-details">
       <div><span>👤 Account Name:</span><b>${esc(isl.name||"ROYAL GIFT BOX SA")}</b></div>
       <div><span>💳 Account No:</span><b>${esc(isl.number||"2050 XXXX XXXX XXXX")}</b>${isl.number?`<button type="button" class="copy-btn" onclick="copyText('${esc(isl.number)}')">${t("copy")} ⧉</button>`:""}</div>
       <div><span>🏢 Branch:</span><b>${esc(isl.branch||"Your Branch Name")}</b></div>
       <small>ⓘ ${t("payShotNote")}</small></div>`],
-    ["bKash","💗",t("bdPay"), S.settings.bkash?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.bkash)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.bkash)}')">${t("copy")} ⧉</button></div></div>`:""],
-    ["Nagad","🧡",t("bdPay"), S.settings.nagad?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.nagad)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.nagad)}')">${t("copy")} ⧉</button></div></div>`:""],
-    ["Saudi Bank / STC Pay","💙",t("sarPay"), S.settings.saudiBank?`<div class="bank-details"><div><b>${esc(S.settings.saudiBank)}</b></div></div>`:""],
-    ["Cash on Delivery","💵",t("codSub"),""]
+    ["bKash",brandBadge("bKash"),t("bdPay"), S.settings.bkash?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.bkash)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.bkash)}')">${t("copy")} ⧉</button></div></div>`:""],
+    ["Nagad",brandBadge("Nagad"),t("bdPay"), S.settings.nagad?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.nagad)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.nagad)}')">${t("copy")} ⧉</button></div></div>`:""],
+    ["Saudi Bank / STC Pay",brandBadge("STC Pay"),t("sarPay"), S.settings.saudiBank?`<div class="bank-details"><div><b>${esc(S.settings.saudiBank)}</b></div></div>`:""],
+    ["Cash on Delivery",brandBadge("Cash on Delivery"),t("codSub"),""]
   ];
   if(!methods.some(m=>m[0]===payMethodSel)) payMethodSel="Islami Bank Transfer";
   const head = delivered&&baki>0
@@ -349,7 +435,7 @@ function vPayment(id){
   <div class="summary-line total"><span>${baki>0&&delivered?t("baki"):t("total")}</span><span>${money(baki>0&&delivered?baki:o.total)} <small>| SAR ${Math.round((baki>0&&delivered?baki:o.total)/S.settings.sarRate)}</small></span></div>
   </div>
   ${baki<=0?`<div class="panel"><h3>✅ ${t("fullPaid")}</h3><p class="muted">${t("fullPaidNote")}</p>
-    <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">💬 ${t("waSendOrder")}</a></div>`
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">${WA_ICON} ${t("waSendOrder")}</a></div>`
   :`<form onsubmit="submitPayment(event,'${o.id}')">
   ${delivered?`<p class="baki-note">${t("bakiNote")}</p>`:`<h3 class="mini-head">% ${t("advanceAmt")}</h3>
   <div class="advance-row"><button type="button" class="advance-card ${payMode==="advance"?"sel":""}" onclick="payMode='advance';render()"><span class="radio-dot"></span><span>${t("halfAdvance")}<br><b>${money(Math.ceil(baki/2))}</b></span></button>
@@ -364,7 +450,7 @@ function vPayment(id){
   <label>${t("trx")}</label><input name="trxid" placeholder="${t("trxPh")}">
   <button class="btn btn-pink btn-block big-btn" style="margin-top:16px">${delivered?t("bakiConfirm"):money(dueNow)+" "+t("confirmPayment")} →</button>
   <p class="verify-note">🛡️ ${delivered?t("verifyBaki"):t("verifyNote")}</p>
-  <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">💬 ${t("waSend")}</a>
+  <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">${WA_ICON} ${t("waSend")}</a>
   </form>`}`;
 }
 function previewFile(input, targetId){
@@ -393,7 +479,7 @@ function vProfile(){
   <p class="muted">${t("roleNote")}</p></div>
   ${u?`<div class="panel"><h3>${t("greeting")}, ${esc(u.name)}</h3><p class="muted">${esc(u.phone)}</p>
     <div class="row-wrap"><button class="btn btn-pink" onclick="go('myorders')">📦 ${t("myOrders")}</button>
-    <button class="btn btn-ghost" onclick="go('chat')">💬 ${t("helpChat")}</button>
+    <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} ${t("helpChat")}</button>
     <button class="btn btn-danger" onclick="S.user=null;save();render()">${t("logout")}</button></div></div>`
   :`<form class="panel" onsubmit="sendOTP(event)"><h3>${t("loginSignup")}</h3><p class="muted">${t("phoneLogin")}</p>
     <label>${t("yourName")}</label><input name="name" required placeholder="${t("namePh")}">
@@ -407,8 +493,8 @@ function vProfile(){
     <button class="btn btn-pink btn-block" style="margin-top:12px">${t("otpVerify")}</button></form>`:""}`}
   ${S.savedReceiver?`<div class="panel"><h3>${t("savedAddr")}</h3><p><strong>${esc(S.savedReceiver.name)}</strong><br><span class="muted">${esc(S.savedReceiver.address)}, ${esc(S.savedReceiver.city)}</span></p></div>`:""}
   <div class="panel"><h3>${t("help")}</h3><div class="row-wrap">
-  <button class="btn btn-ghost" onclick="go('chat')">💬 App-e Chat / Voice</button>
-  <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar help lagbe")}">🟢 WhatsApp Help</a></div></div>`;
+  <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} App-e Chat / Voice</button>
+  <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar help lagbe")}">${WA_ICON} WhatsApp Help</a></div></div>`;
 }
 function sendOTP(e){
   e.preventDefault(); const f=new FormData(e.target);
@@ -434,7 +520,7 @@ function orderCard(o, admin){
   <span><span class="status blue">${statusLabel(o.status)}</span> <span class="status ${o.payStatus==="Full Paid"?"green":"amber"}">${payLabel(o.payStatus)}</span></span></div>
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">${t("receiver")}: ${esc(o.receiver)} • ${esc(o.city)} • ${esc(o.date)} ${esc(o.time)}<br>
-  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.method?"• "+esc(o.method):""}</div>
+  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.method?brandBadge(o.method)+esc(o.method):""}</div>
   ${stepsHTML(o.status)}<div class="tracking-bar"><span style="width:${(STATUSES.indexOf(o.status)+1)/STATUSES.length*100}%"></span></div><div class="tracking-label">📍 ${t("tracking")} — ${statusLabel(o.status)}</div>
   ${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo">`:""}
   <div class="row-wrap">
@@ -463,15 +549,15 @@ function vAdmin(){
   if(adminTab==="offers") body=adminOffers();
   if(adminTab==="moderators") body=adminModerators();
   if(adminTab==="settings") body=adminSettings();
-  return `${pageHead(adminTab==="delivery"?t("deliverySystem"):S.role+" Panel","profile",'<span class="admin-badge">👑 Admin</span>')}${adminTab==="delivery"?'<div class="muted" style="margin:-8px 0 10px">'+t("deliveryMgmt")+'</div>':""}
+  return `${pageHead(adminTab==="delivery"?t("deliverySystem"):S.role+" Panel","profile",'<span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span>')}${adminTab==="delivery"?'<div class="muted" style="margin:-8px 0 10px">'+t("deliveryMgmt")+'</div>':""}
   <div class="tabs">${tabs.map(t=>`<button class="chip ${adminTab===t[0]?"active":""}" onclick="adminTab='${t[0]}';render()">${t[1]}</button>`).join("")}
-  <button class="chip" onclick="go('chat')">💬 ${t("chat")}</button></div>${body}`;
+  <button class="chip" onclick="go('chat')">${WA_ICON} ${t("chat")}</button></div>${body}`;
 }
 function adminDashboard(){
   const td=todayISO(), today=S.orders.filter(o=>o.date===td);
   const sales=S.orders.reduce((s,o)=>s+o.paid,0);
   return `<div class="stats">
-  <div class="stat pastel-pink"><i>🚚</i><b>${today.length}</b><span>${t("todayDelivery")}</span></div>
+  <div class="stat pastel-pink"><i>${iconSvg("truck","stat-svg")}</i><b>${today.length}</b><span>${t("todayDelivery")}</span></div>
   <div class="stat pastel-peach"><i>🕐</i><b>${today.filter(o=>o.status!=="Delivered").length}</b><span>${t("pending")}</span></div>
   <div class="stat pastel-green"><i>✅</i><b>${today.filter(o=>o.status==="Delivered").length}</b><span>${t("delivered")}</span></div>
   <div class="stat pastel-blue"><i>📍</i><b>${today.filter(o=>o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
@@ -490,7 +576,7 @@ function adminOrder(o){
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">Sender: ${esc(o.sender)} (${esc(o.senderPhone)})<br>${t("receiver")}: ${esc(o.receiver)} (${esc(o.receiverPhone)})<br>
   📍 ${esc(o.address)}, ${esc(o.city)} • ${esc(o.date)} ${esc(o.time)}<br>
-  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.trxid?"• TrxID: "+esc(o.trxid):""}</div>
+  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.method?brandBadge(o.method)+esc(o.method):""} ${o.trxid?"• TrxID: "+esc(o.trxid):""}</div>
   ${stepsHTML(o.status)}${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo">`:""}
   <label>Delivery Status</label><select onchange="updateOrder('${o.id}','status',this.value)">
   ${STATUSES.map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${statusLabel(s)}</option>`).join("")}</select>
@@ -499,12 +585,12 @@ function adminOrder(o){
   ${["Unpaid","Advance Paid","Full Paid"].map(s=>`<option value="${s}" ${o.payStatus===s?"selected":""}>${payLabel(s)}</option>`).join("")}</select>`:`<div class="panel" style="margin:0">${payLabel(o.payStatus)}</div>`}</div></div>
   <div class="row" style="margin-top:12px">
   <label class="upload-mini">📷<span><b>Delivery Photo Upload</b><small>Proof shoho upload korun</small></span><input type="file" accept="image/*" hidden onchange="uploadOrderPhoto(this,'${o.id}')"></label>
-  <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">💬 Customer-ke Update Pathan</a></div>
+  <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">${WA_ICON} Customer-ke Update Pathan</a></div>
   <div class="action-grid">
   <a class="action-btn blue" href="tel:${esc(o.receiverPhone)}">📞<span>Call</span></a>
-  <a class="action-btn green" target="_blank" rel="noopener" href="https://wa.me/${String(o.receiverPhone).replace(/\D/g,"")}">💬<span>WhatsApp</span></a>
+  <a class="action-btn green" target="_blank" rel="noopener" href="https://wa.me/${String(o.receiverPhone).replace(/\D/g,"")}">${WA_ICON}<span>WhatsApp</span></a>
   <a class="action-btn pink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(o.address+" "+o.city)}">📍<span>Map</span></a>
-  <button class="action-btn purple" onclick="toast('Rider-er naam upore likhe assign korun')">👤<span>Rider Assign</span></button></div>
+  <button class="action-btn purple" onclick="toast('Rider-er naam upore likhe assign korun')">${iconSvg("truck","action-svg")}<span>Rider Assign</span></button></div>
   <div class="row-wrap" style="margin-top:10px">
   ${isOwner()?`<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Delete</button>`:""}</div></div>`;
 }
@@ -532,7 +618,7 @@ function adminDelivery(){
     : ["Riyadh","Jeddah","Dammam"].includes(deliveryFilter) ? o.city===deliveryFilter
     : o.status===deliveryFilter);
   return `<div class="stats">
-  <div class="stat pastel-pink"><i>🚚</i><b>${S.orders.filter(o=>o.date===td).length}</b><span>${t("todayDelivery")}</span></div>
+  <div class="stat pastel-pink"><i>${iconSvg("truck","stat-svg")}</i><b>${S.orders.filter(o=>o.date===td).length}</b><span>${t("todayDelivery")}</span></div>
   <div class="stat pastel-peach"><i>🕐</i><b>${S.orders.filter(o=>o.date===td&&o.status!=="Delivered").length}</b><span>${t("pending")}</span></div>
   <div class="stat pastel-green"><i>✅</i><b>${S.orders.filter(o=>o.status==="Delivered").length}</b><span>${t("delivered")}</span></div>
   <div class="stat pastel-blue"><i>📍</i><b>${S.orders.filter(o=>o.date===td&&o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
@@ -540,7 +626,7 @@ function adminDelivery(){
   ${list.map(o=>adminOrder(o)).join("")||'<div class="empty">Ei filter-e kono delivery nai</div>'}`;
 }
 function adminProducts(){
-  return `<form class="panel" onsubmit="addProduct(event)"><h3>Product Add Korun <span class="admin-badge">👑 Admin</span></h3>
+  return `<form class="panel" onsubmit="addProduct(event)"><h3>Product Add Korun <span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span></h3>
   <label>📷 Product-er Photo Din</label><input type="file" id="newProdPhoto" accept="image/*" onchange="previewFile(this,'prodPreview')"><div id="prodPreview"></div>
   <label>Product-er Naam</label><input name="name" required placeholder="Rose Flower Bouquet">
   <label>Category</label><select name="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
@@ -594,7 +680,7 @@ function addOffer(e){ e.preventDefault(); const f=new FormData(e.target);
 function adminModerators(){
   if(!isOwner()) return `<div class="empty">Moderator manage shudhu Owner Admin korte parbe.</div>`;
   const perms=[["order","Order Dekhte Parbe"],["product","Product Add Korte Parbe"],["payview","Payment Status Dekhte Parbe (verify na)"],["chat","Customer Chat + Voice"],["delivery","Delivery Update"]];
-  return `<form class="panel" onsubmit="addModerator(event)"><h3>Moderator Add Korun <span class="crown">👑</span></h3><p class="muted">Owner Admin Panel</p>
+  return `<form class="panel" onsubmit="addModerator(event)"><h3>${iconSvg("shield","head-svg")} Moderator Add Korun <span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span></h3><p class="muted">Owner Admin Panel</p>
   <label>Moderator-er Naam</label><input name="name" required placeholder="Moderator-er naam">
   <label>Country Select Korun</label>
   <div class="row"><label class="method sel" style="flex:1"><input type="radio" name="code" value="+880" checked><span>🇧🇩 <strong>+880</strong><br><span class="muted">Bangladesh</span></span></label>
@@ -624,17 +710,17 @@ function removeModerator(id){ if(!isOwner()){ toast("Shudhu Admin moderator remo
 function adminSettings(){
   if(!isOwner()) return `<div class="empty">Islami Bank, bKash, Nagad shoho sob payment account shudhu Owner Admin handle korbe. Moderator settings dekhte/change korte parbe na.</div>`;
   const s=S.settings;
-  return `<form class="panel" onsubmit="saveSettings(event)"><h3>Delivery Charge Settings 🚚</h3>
+  return `<form class="panel" onsubmit="saveSettings(event)"><h3>Delivery Charge Settings ${iconSvg("truck","head-svg")}</h3>
   ${Object.keys(s.deliverySAR).map(c=>`<label>${c} Delivery Charge (SAR)</label><input name="del_${c}" type="number" min="0" value="${s.deliverySAR[c]}">`).join("")}
   <label>1 SAR = Koto Taka (approx)</label><input name="sarRate" type="number" step="0.1" min="1" value="${s.sarRate}">
-  <h3>Islami Bank Account 🏦 (Shudhu Admin)</h3><p class="muted">Islami Bank, bKash, Nagad, Saudi Bank/STC Pay — sob payment account shudhu Owner Admin add/change korbe. Moderator egula dekhte/change korte parbe na; customer shudhu payment korar somoy details dekhbe.</p>
+  <h3>${brandBadge("Islami Bank")} Islami Bank Account (Shudhu Admin)</h3><p class="muted">Islami Bank, bKash, Nagad, Saudi Bank/STC Pay — sob payment account shudhu Owner Admin add/change korbe. Moderator egula dekhte/change korte parbe na; customer shudhu payment korar somoy details dekhbe.</p>
   <label>Account Name</label><input name="islName" value="${esc(s.islami.name)}">
   <label>Account Number</label><input name="islNumber" value="${esc(s.islami.number)}" placeholder="Asol account number bosan">
   <label>Branch</label><input name="islBranch" value="${esc(s.islami.branch)}" placeholder="Branch-er naam">
   <h3>Onno Payment</h3>
-  <label>bKash Number</label><input name="bkash" value="${esc(s.bkash)}" placeholder="bKash number">
-  <label>Nagad Number</label><input name="nagad" value="${esc(s.nagad)}" placeholder="Nagad number">
-  <label>Saudi Bank / STC Pay Details</label><input name="saudiBank" value="${esc(s.saudiBank)}" placeholder="IBAN / STC Pay number">
+  <label>${brandBadge("bKash")} bKash Number</label><input name="bkash" value="${esc(s.bkash)}" placeholder="bKash number">
+  <label>${brandBadge("Nagad")} Nagad Number</label><input name="nagad" value="${esc(s.nagad)}" placeholder="Nagad number">
+  <label>${brandBadge("STC Pay")} Saudi Bank / STC Pay Details</label><input name="saudiBank" value="${esc(s.saudiBank)}" placeholder="IBAN / STC Pay number">
   <button class="btn btn-pink btn-block" style="margin-top:16px">Settings Save Korun</button>
   <p class="muted">Bank password/PIN kokhono ekhane diben na — shudhu account name, number ar branch.</p></form>
   <div class="panel"><h3>Data Reset</h3><p class="muted">Sob local data muche notun kore shuru hobe.</p>
@@ -669,7 +755,7 @@ function vChat(){
     <button type="button" class="round" id="voiceBtn" onclick="toggleVoice()" title="Voice message">🎤</button>
     <button class="round" style="background:var(--pink);color:#fff" title="Pathan">➤</button>
   </form>
-  <a class="btn btn-wa btn-block big-btn" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar order niye help lagbe")}">🟢 WhatsApp-e Kotha Bolun</a></div>`;
+  <a class="btn btn-wa btn-block big-btn" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar order niye help lagbe")}">${WA_ICON} WhatsApp-e Kotha Bolun</a></div>`;
 }
 function sendChat(e){
   e.preventDefault();

@@ -305,3 +305,40 @@ h2,h3,.section-head h2,.page-head h2,.detail-title,.offer h3,.panel h3{font-fami
   .lang-toggle button{padding:5px 8px;font-size:11.5px}
 }
 @media(max-width:400px){.brand-text small{display:none}.icon-btn{width:35px;height:35px}}
+
+/* Official-style brand badges + SVG icons + 4 languages */
+.brand-badge{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:4px 8px 4px 4px;color:#fff;font-weight:800;font-size:12px;line-height:1;vertical-align:middle;box-shadow:0 4px 12px rgba(20,38,94,.18)}
+.brand-badge svg{width:30px;height:30px;flex:0 0 auto}
+.brand-badge b{font-style:normal;letter-spacing:.2px}
+.brand-badge.bkash{background:#e2136e}
+.brand-badge.nagad{background:linear-gradient(135deg,#f6921e,#ee4023)}
+.brand-badge.islami{background:#009444}
+.brand-badge.stcpay{background:linear-gradient(135deg,#4f008c,#1b1464);padding:9px 11px;font-size:15px}
+.brand-badge.stcpay em{font-style:normal;font-weight:500;margin-left:3px}
+.brand-badge.cod{background:#1e9e57}
+.brand-badge.generic{background:var(--pink-soft)}
+.method-icon{background:transparent!important;width:auto;height:auto}
+.method .brand-badge svg{width:38px;height:38px}
+.method .brand-badge{font-size:13px;border-radius:14px}
+.wa-badge{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#25d366;align-items:center;justify-content:center;vertical-align:-6px;box-shadow:0 3px 9px rgba(37,211,102,.45);flex:0 0 auto}
+.wa-badge svg{width:16px;height:16px}
+.btn-wa .wa-badge{background:#fff}
+.btn-wa .wa-badge svg{filter:invert(52%) sepia(72%) saturate(548%) hue-rotate(86deg)}
+.wa-nav{width:30px;height:30px}.wa-nav svg{width:20px;height:20px}
+.nav-svg,.top-svg{width:23px;height:23px}
+.top-svg{color:var(--navy)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center}
+.bottom-nav span{display:flex;align-items:center;justify-content:center;min-height:30px}
+.filter-svg{width:26px;height:26px}
+.filter-btn{display:inline-flex;align-items:center;justify-content:center}
+.ui-svg,.head-svg{width:20px;height:20px;vertical-align:-4px;color:var(--pink)}
+.badge-svg{width:15px;height:15px;vertical-align:-2px}
+.admin-badge{display:inline-flex;align-items:center;gap:4px}
+.trust-svg{width:26px;height:26px;color:var(--pink)}
+.stat-svg{width:26px;height:26px;color:#e91e7f}
+.action-svg{width:22px;height:22px}
+.lang-toggle button{padding:6px 8px}
+[dir="rtl"] .bottom-nav,[dir="rtl"] .topbar{direction:rtl}
+[dir="rtl"] body,html[dir="rtl"] body{font-family:"Noto Naskh Arabic","Hind Siliguri",sans-serif}
+html[lang="hi"] body{font-family:"Hind","Hind Siliguri",sans-serif}
+@media(max-width:480px){.lang-toggle button{padding:5px 6px;font-size:11px}.brand-text small{display:none}}
