@@ -4,6 +4,7 @@ const WA = "966593481426";
 const KEY = "rgb_public_app_v1";
 const CATS = ["Flower","Chocolate","Birthday","Watch","Gift Combo","Shirt"];
 const CAT_ICON = {Flower:"💐",Chocolate:"🍫",Birthday:"🎂",Watch:"⌚","Gift Combo":"🎁",Shirt:"👕"};
+const CAT_IMG = {Flower:"cat-flower.jpg",Chocolate:"cat-chocolate.jpg",Birthday:"cat-birthday.jpg",Watch:"cat-watch.jpg","Gift Combo":"cat-combo.jpg",Shirt:"cat-shirt.jpg"};
 const CAT_BG = {Flower:"#ffe4ef",Chocolate:"#f3e2d3",Birthday:"#ffe9d6",Watch:"#e3e9f7","Gift Combo":"#ffe0ee",Shirt:"#e0eefb"};
 const STATUSES = ["Confirmed","Packing","Rider Niyeche","On Delivery","Delivered"];
 const todayISO = () => new Date().toISOString().slice(0,10);
@@ -14,9 +15,9 @@ const money = n => "৳" + Number(n||0).toLocaleString("en-US");
 function seedProducts(){
   const rows = [
     ["Rose Flower Bouquet","Flower",1450,59,1850,"12 ta premium red rose, fresh baby's breath shoho sundor wrap. Priyo manusher jonno perfect surprise.",["Fresh Rose Bouquet (12 Pcs)","Premium Wrap","Greeting Card"],["Birthday","Anniversary","Love"],320],
-    ["Chocolate Box Premium","Chocolate",1250,49,1600,"Imported chocolate-er premium box, misti muhurter jonno.",["Premium Chocolate (16 Pcs)","Royal Gift Box Packing","Greeting Card"],["Birthday","Love","Eid"],300],
-    ["Birthday Surprise Combo","Birthday",2450,99,3200,"Cake, flower ar gift box ek sathe — birthday surprise-er jonno best combo.",["Birthday Cake","Fresh Flower","Gift Box","Greeting Card"],["Birthday"],350],
-    ["Luxury Watch Gift","Watch",3850,139,4600,"Elegant watch premium gift box packing-e. Baba/bhai/husband-er jonno.",["Luxury Watch","Premium Gift Box","Greeting Card"],["Birthday","Anniversary","Eid"],330],
+    ["Chocolate Box","Chocolate",1250,49,1600,"Imported chocolate-er premium box, misti muhurter jonno.",["Premium Chocolate (16 Pcs)","Royal Gift Box Packing","Greeting Card"],["Birthday","Love","Eid"],300],
+    ["Birthday Combo","Birthday",2450,89,3200,"Cake, flower ar gift box ek sathe — birthday surprise-er jonno best combo.",["Birthday Cake","Fresh Flower","Gift Box","Greeting Card"],["Birthday"],350],
+    ["Luxury Watch","Watch",3850,139,4600,"Elegant watch premium gift box packing-e. Baba/bhai/husband-er jonno.",["Luxury Watch","Premium Gift Box","Greeting Card"],["Birthday","Anniversary","Eid"],330],
     ["Royal Surprise Gift Combo","Gift Combo",2450,99,3200,"Priyo manusher jonno premium surprise gift. Sundor packing, fresh flower ar misti chocolate diye sajano.",["Fresh Rose Bouquet","Premium Chocolate Box","Greeting Card","Royal Gift Box Packing"],["Birthday","Anniversary","Love","Sorry","Eid"],340],
     ["Premium Shirt Gift","Shirt",1650,65,2100,"Smart premium shirt sundor gift packing-e.",["Premium Shirt","Gift Packing","Greeting Card"],["Birthday","Eid"],310],
     ["Pink Rose Special","Flower",1750,69,2200,"Pink rose-er soft romantic bouquet.",["Pink Rose (12 Pcs)","Premium Wrap","Greeting Card"],["Anniversary","Love","Sorry"],325],
@@ -26,7 +27,9 @@ function seedProducts(){
     ["Classic Watch + Wallet","Watch",4250,159,5100,"Watch ar wallet combo, premium look.",["Classic Watch","Wallet","Gift Box"],["Birthday","Eid"],350],
     ["Birthday Cake + Balloon","Birthday",1850,75,2350,"Cake ar balloon diye birthday celebration sajan.",["Birthday Cake","Balloon Set","Greeting Card"],["Birthday"],305]
   ];
-  return rows.map((r,i)=>({id:"p"+(i+1),name:r[0],cat:r[1],price:r[2],sar:r[3],old:r[4],desc:r[5],includes:r[6],occasion:r[7],hue:r[8],img:"",stock:20,hidden:false,best:i<4,rating:(4.7+(i%3)*0.1).toFixed(1),orders:80+i*13}));
+  const SUBS=["12 Red Roses • Premium Wrap","16 Pcs • Imported Choco","Cake + Gift + Card","Elegant • Gift Box Packing"];
+  const IMGS=["prod-rose.jpg","prod-chocolate.jpg","prod-birthday.jpg","prod-watch.jpg"];
+  return rows.map((r,i)=>({id:"p"+(i+1),name:r[0],sub:SUBS[i]||"",cat:r[1],price:r[2],sar:r[3],old:r[4],desc:r[5],includes:r[6],occasion:r[7],hue:r[8],img:IMGS[i]||"",stock:20,hidden:false,best:i<4,rating:(4.7+(i%3)*0.1).toFixed(1),orders:80+i*13}));
 }
 function seedState(){
   const t = todayISO();
@@ -49,7 +52,8 @@ function seedState(){
       deliverySAR:{Riyadh:15,Jeddah:25,Dammam:25,Khobar:25,Makkah:25,Madinah:25,Onno:35},
       sarRate:24.5,
       islami:{name:"ROYAL GIFT BOX SA",number:"",branch:""},
-      bkash:"", nagad:"", saudiBank:""
+      bkash:"", nagad:"", saudiBank:"",
+      supabase:{url:"",anonKey:""}
     },
     user:null, savedReceiver:null, role:"Customer",
     favs:[],
@@ -59,20 +63,31 @@ function seedState(){
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)) || seedState(); }catch(e){ S = seedState(); }
 if(!Array.isArray(S.favs)) S.favs=[];
+if(!Array.isArray(S.moderators)) S.moderators=[];
+S.settings = S.settings || {};
+if(!S.settings.supabase) S.settings.supabase = {url:"",anonKey:""};
+if(!S.backend) S.backend = {lastSync:"",lastResult:"",counts:{}};
+S.moderators.forEach(m=>{ if(!m.email) m.email=""; if(!m.status) m.status="active"; if(!m.perms) m.perms={}; if(!m.login) m.login="WhatsApp OTP"; });
+/* First-screen mockup migration: real cropped photos + exact names/prices */
+(function(){const M={p1:["Rose Flower Bouquet",1450,59,"12 Red Roses • Premium Wrap","prod-rose.jpg"],p2:["Chocolate Box",1250,49,"16 Pcs • Imported Choco","prod-chocolate.jpg"],p3:["Birthday Combo",2450,89,"Cake + Gift + Card","prod-birthday.jpg"],p4:["Luxury Watch",3850,139,"Elegant • Gift Box Packing","prod-watch.jpg"]};
+const OLD=["Rose Flower Bouquet","Chocolate Box Premium","Birthday Surprise Combo","Luxury Watch Gift","Chocolate Box","Birthday Combo","Luxury Watch"];
+(S.products||[]).forEach(pr=>{const m=M[pr.id];if(m&&OLD.includes(pr.name)){pr.name=m[0];pr.price=m[1];pr.sar=m[2];pr.sub=m[3];if(!pr.img)pr.img=m[4];}});})();
 if(Array.isArray(S.offers) && !S.offers.some(o=>o.code==="EID10")) S.offers.splice(3,0,{id:"o5",title:"Eid Offer",sub:"Priyo Manusher Jonno Special Gift",code:"EID10",pct:10,expiry:"Eid porjonto"});
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Storage full — boro photo komiye try korun"); } }
 save();
 
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
+let filters = {occasion:"All", price:"all", inStock:false, best:false};
+let draftFilters = null, filterOpen = false;
 let pendingOrder = null, payMode = "advance", demoOTP = "", loginPhone = "", recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
 const app = document.getElementById("app");
 
 /* ---------- Bangla / English language ---------- */
 let LANG = "bn";
 try{ LANG = localStorage.getItem("rgb_lang") || "bn"; }catch(e){}
-if(!["bn","en","ar","hi"].includes(LANG)) LANG="bn";
+if(!["bn","en"].includes(LANG)){ LANG="bn"; try{localStorage.setItem("rgb_lang","bn");}catch(e){} }
 const T = {
-bn:{home:"হোম",catalog:"ক্যাটালগ",offer:"অফার",profile:"প্রোফাইল",search:"গিফট খুঁজুন...",filter:"ফিল্টার",
+bn:{home:"হোম",navOrder:"অর্ডার",catalog:"ক্যাটালগ",offer:"অফার",profile:"প্রোফাইল",search:"গিফট খুঁজুন...",filter:"ফিল্টার",
 heroKicker:"— রিয়াদে বাংলাদেশিদের জন্য —",hero1:"সৌদিতে",hero2:"সারপ্রাইজ গিফট",hero3:"পাঠান",
 heroSub:"রিয়াদ থেকে প্রিয় মানুষের কাছে,<br>একই দিনে ডেলিভারি",orderNow:"অর্ডার করুন",fast:"দ্রুত ডেলিভারি",cod:"ক্যাশ অন ডেলিভারি",waOrder:"WhatsApp অর্ডার",
 popular:"জনপ্রিয় গিফট",seeAll:"সব দেখুন",offerCard:"অফার কার্ড",allOffers:"সব অফার",coupon:"কুপন কোড",copy:"কপি",valid:"মেয়াদ",
@@ -102,7 +117,7 @@ stConfirmed:"নিশ্চিত",stPacking:"প্যাকিং",stRider:"�
 psUnpaid:"অপরিশোধিত",psAdvance:"অগ্রিম পরিশোধিত",psFull:"সম্পূর্ণ পরিশোধিত",
 trustFast:"দ্রুত ডেলিভারি",trustFastSub:"রিয়াদে একই দিনে",trustCod:"ক্যাশ অন ডেলিভারি",trustCodSub:"নিরাপদ পেমেন্ট",trustWa:"WhatsApp অর্ডার",trustWaSub:"সহজ অর্ডার",
 selectProduct:"আগে প্রোডাক্ট সিলেক্ট করুন",viewCatalog:"ক্যাটালগ দেখুন",copied:"কপি হয়েছে",langName:"বাংলা"},
-en:{home:"Home",catalog:"Catalog",offer:"Offer",profile:"Profile",search:"Search gifts...",filter:"Filter",
+en:{home:"Home",navOrder:"Order",catalog:"Catalog",offer:"Offer",profile:"Profile",search:"Search gifts...",filter:"Filter",
 heroKicker:"— FOR BANGLADESHI IN RIYADH —",hero1:"Saudi-te",hero2:"Surprise Gift",hero3:"Pathan",
 heroSub:"From Riyadh to your loved one,<br>same day delivery",orderNow:"Order Now",fast:"Fast Delivery",cod:"Cash on Delivery",waOrder:"WhatsApp Order",
 popular:"Popular Gift",seeAll:"See All",offerCard:"Offer Card",allOffers:"All Offers",coupon:"Coupon Code",copy:"Copy",valid:"Valid",
@@ -131,79 +146,44 @@ todayDelivery:"Today's Delivery",pending:"Pending",delivered:"Delivered",deliver
 stConfirmed:"Confirmed",stPacking:"Packing",stRider:"Rider Picked Up",stOnDelivery:"On Delivery",stDelivered:"Delivered",
 psUnpaid:"Unpaid",psAdvance:"Advance Paid",psFull:"Full Paid",
 trustFast:"Fast Delivery",trustFastSub:"Same day in Riyadh",trustCod:"Cash on Delivery",trustCodSub:"Safe payment",trustWa:"WhatsApp Order",trustWaSub:"Easy ordering",
-selectProduct:"Please select a product first",viewCatalog:"View Catalog",copied:"Copied",langName:"English"},
-ar:{home:"الرئيسية",catalog:"الكتالوج",offer:"العروض",profile:"حسابي",search:"ابحث عن هدية...",filter:"تصفية",
-heroKicker:"— للبنغلاديشيين في الرياض —",hero1:"أرسل إلى السعودية",hero2:"هدية مفاجأة",hero3:"الآن",
-heroSub:"من الرياض إلى أحبائك،<br>توصيل في نفس اليوم",orderNow:"اطلب الآن",fast:"توصيل سريع",cod:"الدفع عند الاستلام",waOrder:"طلب واتساب",
-popular:"الهدايا الشائعة",seeAll:"عرض الكل",offerCard:"بطاقة العروض",allOffers:"كل العروض",coupon:"كود الخصم",copy:"نسخ",valid:"صالح حتى",
-orderToday:"اطلب اليوم",offerOrder:"اطلب للحصول على العرض",limited:"— لفترة محدودة —",
-catFlower:"زهور",catChocolate:"شوكولاتة",catBirthday:"عيد ميلاد",catWatch:"ساعات",catGiftCombo:"كومبو هدايا",catShirt:"قمصان",catAll:"الكل",
-productCatalog:"كتالوج المنتجات",sortPopular:"الأكثر شعبية",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",noProduct:"لا توجد منتجات",
-productDetails:"تفاصيل المنتج",bestSeller:"الأكثر مبيعًا",inStock:"متوفر",outStock:"نفد المخزون",premium:"بريميوم",desc:"وصف المنتج",
-includes:"ماذا يشمل",occasion:"المناسبة",deliveryInfo:"معلومات التوصيل",deliveryCity:"مدينة التوصيل",deliveryTime:"وقت التوصيل",sameDay:"نفس اليوم (اطلب قبل 8 مساءً)",deliveryCharge:"رسوم التوصيل",
-qty:"الكمية",onlyLeft:"تبقى",left:"فقط",addons:"إضافات اختيارية",orderForm:"نموذج الطلب",subtotal:"المجموع الفرعي",delNote:"ستضاف رسوم التوصيل حسب المدينة في صفحة الدفع.",
-senderInfo:"معلومات المرسل",senderName:"اسم المرسل",senderPhone:"هاتف / واتساب المرسل",receiverInfo:"معلومات المستلم",receiverName:"اسم المستلم",receiverPhone:"هاتف / واتساب المستلم",
-city:"مدينة التوصيل",address:"العنوان (منزل / مبنى / شارع / حي)",date:"تاريخ التوصيل",time:"وقت التوصيل",cardMsg:"رسالة البطاقة",cardPh:"اكتب رسالة لأحبائك...",
-couponLabel:"كود الخصم (إن وجد)",saveAddr:"حفظ عنوان المستلم",confirmPay:"تأكيد الطلب والذهاب للدفع",
-payment:"الدفع",orderSummary:"ملخص الطلب",item:"منتج",productPrice:"سعر المنتج",total:"الإجمالي",advancePaid:"المدفوع مقدمًا",baki:"المتبقي",
-advanceAmt:"مبلغ الدفعة المقدمة",halfAdvance:"50% مقدمًا",fullPay:"الدفع الكامل",payMethod:"طريقة الدفع",selected:"محدد",
-uploadShot:"أرسل لقطة الدفع / رقم العملية",upload:"رفع",trx:"رقم العملية",trxPh:"اكتب رقم العملية",confirmPayment:"تأكيد الدفع",
-bakiConfirm:"تأكيد دفع المتبقي",verifyNote:"سيتم تأكيد الطلب بعد التحقق من الدفع",verifyBaki:"ستحصل على إيصال <b>الدفع الكامل</b> بعد التحقق",
-waSend:"إرسال الطلب + الدفع عبر واتساب",fullPaid:"مدفوع بالكامل",fullPaidNote:"اكتمل الدفع. شكرًا لك!",waSendOrder:"إرسال الطلب عبر واتساب",
-deliveredTitle:"تم التوصيل",photoProof:"صورة إثبات التوصيل",bakiNote:"يرجى <b>دفع المبلغ المتبقي</b> الآن",receiver:"المستلم",
-bankPay:"دفع بنكي",bdPay:"الدفع من بنغلاديش",sarPay:"الدفع بالريال",codSub:"ادفع عند التوصيل",payShotNote:"ادفع وأرسل اللقطة / رقم العملية",
-account:"حساب العميل",accountType:"نوع الحساب",loginSignup:"تسجيل الدخول / إنشاء حساب",phoneLogin:"سجل برقم الهاتف",yourName:"اسمك",namePh:"اكتب اسمك",
-mobile:"رقم الجوال / واتساب",otpVerify:"دخول / تحقق OTP",or:"أو",google:"المتابعة مع Google",myOrders:"طلباتي",help:"مساعدة",helpChat:"محادثة المساعدة",
-savedAddr:"عنوان المستلم المحفوظ",logout:"تسجيل الخروج",greeting:"السلام عليكم",roleNote:"استخدم التطبيق كعميل أو مدير أو مشرف.",
-noOrder:"لا توجد طلبات بعد",loginNote:"سجل الدخول لرؤية لوحة طلباتك.",tracking:"تتبع التوصيل",paid:"مدفوع",bakiShort:"المتبقي",payNow:"ادفع الآن",bakiPayNow:"ادفع المتبقي",
-dashboard:"لوحة التحكم",orders:"الطلبات",delivery:"التوصيل",products:"المنتجات",offers:"العروض",moderator:"المشرفون",settings:"الإعدادات",chat:"المحادثة",
-todayDelivery:"توصيل اليوم",pending:"قيد الانتظار",delivered:"تم التوصيل",deliverySystem:"نظام التوصيل",deliveryMgmt:"إدارة التوصيل",
-stConfirmed:"تم التأكيد",stPacking:"التغليف",stRider:"استلم المندوب",stOnDelivery:"في الطريق",stDelivered:"تم التوصيل",
-psUnpaid:"غير مدفوع",psAdvance:"مدفوع مقدمًا",psFull:"مدفوع بالكامل",
-trustFast:"توصيل سريع",trustFastSub:"نفس اليوم في الرياض",trustCod:"الدفع عند الاستلام",trustCodSub:"دفع آمن",trustWa:"طلب واتساب",trustWaSub:"طلب سهل",
-selectProduct:"اختر منتجًا أولًا",viewCatalog:"عرض الكتالوج",copied:"تم النسخ",langName:"العربية"},
-hi:{home:"होम",catalog:"कैटलॉग",offer:"ऑफ़र",profile:"प्रोफ़ाइल",search:"गिफ़्ट खोजें...",filter:"फ़िल्टर",
-heroKicker:"— रियाद में बांग्लादेशियों के लिए —",hero1:"सऊदी में",hero2:"सरप्राइज़ गिफ़्ट",hero3:"भेजें",
-heroSub:"रियाद से आपके प्रियजन तक,<br>उसी दिन डिलीवरी",orderNow:"ऑर्डर करें",fast:"तेज़ डिलीवरी",cod:"कैश ऑन डिलीवरी",waOrder:"WhatsApp ऑर्डर",
-popular:"लोकप्रिय गिफ़्ट",seeAll:"सभी देखें",offerCard:"ऑफ़र कार्ड",allOffers:"सभी ऑफ़र",coupon:"कूपन कोड",copy:"कॉपी",valid:"वैध",
-orderToday:"आज ही ऑर्डर करें",offerOrder:"ऑफ़र के लिए ऑर्डर करें",limited:"— सीमित समय —",
-catFlower:"फूल",catChocolate:"चॉकलेट",catBirthday:"जन्मदिन",catWatch:"घड़ी",catGiftCombo:"गिफ़्ट कॉम्बो",catShirt:"शर्ट",catAll:"सभी",
-productCatalog:"प्रोडक्ट कैटलॉग",sortPopular:"लोकप्रिय",sortLow:"कीमत कम → ज़्यादा",sortHigh:"कीमत ज़्यादा → कम",noProduct:"कोई प्रोडक्ट नहीं मिला",
-productDetails:"प्रोडक्ट विवरण",bestSeller:"बेस्ट सेलर",inStock:"स्टॉक में है",outStock:"स्टॉक खत्म",premium:"प्रीमियम",desc:"प्रोडक्ट विवरण",
-includes:"क्या-क्या मिलेगा",occasion:"अवसर",deliveryInfo:"डिलीवरी जानकारी",deliveryCity:"डिलीवरी शहर",deliveryTime:"डिलीवरी समय",sameDay:"उसी दिन (रात 8 बजे से पहले ऑर्डर)",deliveryCharge:"डिलीवरी चार्ज",
-qty:"मात्रा",onlyLeft:"सिर्फ़",left:"बचे हैं",addons:"ऐड-ऑन विकल्प",orderForm:"ऑर्डर फ़ॉर्म",subtotal:"उप-योग",delNote:"डिलीवरी चार्ज शहर के अनुसार पेमेंट पेज पर जुड़ेगा।",
-senderInfo:"भेजने वाले की जानकारी",senderName:"भेजने वाले का नाम",senderPhone:"भेजने वाले का फ़ोन / WhatsApp",receiverInfo:"पाने वाले की जानकारी",receiverName:"पाने वाले का नाम",receiverPhone:"पाने वाले का फ़ोन / WhatsApp",
-city:"डिलीवरी शहर",address:"पता (घर / बिल्डिंग / सड़क / इलाक़ा)",date:"डिलीवरी तारीख़",time:"डिलीवरी समय",cardMsg:"कार्ड संदेश",cardPh:"प्रियजन के लिए संदेश लिखें...",
-couponLabel:"कूपन कोड (यदि हो)",saveAddr:"पाने वाले का पता सेव करें",confirmPay:"ऑर्डर कन्फ़र्म करके पेमेंट पर जाएँ",
-payment:"पेमेंट करें",orderSummary:"ऑर्डर सारांश",item:"आइटम",productPrice:"प्रोडक्ट कीमत",total:"कुल",advancePaid:"एडवांस भुगतान",baki:"बाकी है",
-advanceAmt:"एडवांस राशि",halfAdvance:"50% एडवांस",fullPay:"पूरा पेमेंट",payMethod:"पेमेंट माध्यम",selected:"चुना गया",
-uploadShot:"पेमेंट स्क्रीनशॉट / TrxID दें",upload:"अपलोड",trx:"TrxID / लेनदेन आईडी",trxPh:"TrxID लिखें",confirmPayment:"पेमेंट कन्फ़र्म करें",
-bakiConfirm:"बाकी पेमेंट कन्फ़र्म करें",verifyNote:"पेमेंट सत्यापन के बाद ऑर्डर कन्फ़र्म होगा",verifyBaki:"सत्यापन के बाद <b>पूरा भुगतान</b> रसीद मिलेगी",
-waSend:"WhatsApp पर ऑर्डर + पेमेंट भेजें",fullPaid:"पूरा भुगतान हो गया",fullPaidNote:"पेमेंट पूरा। धन्यवाद!",waSendOrder:"WhatsApp पर ऑर्डर भेजें",
-deliveredTitle:"डिलीवरी हो गई",photoProof:"डिलीवरी फ़ोटो प्रमाण",bakiNote:"बाकी राशि अभी <b>पेमेंट करें</b>",receiver:"पाने वाला",
-bankPay:"बैंक पेमेंट",bdPay:"बांग्लादेश से पेमेंट",sarPay:"SAR पेमेंट",codSub:"डिलीवरी के समय पेमेंट",payShotNote:"पेमेंट करके स्क्रीनशॉट / TrxID दें",
-account:"ग्राहक खाता",accountType:"खाता प्रकार",loginSignup:"लॉगिन / साइन अप",phoneLogin:"फ़ोन नंबर से लॉगिन करें",yourName:"आपका नाम",namePh:"नाम लिखें",
-mobile:"मोबाइल / WhatsApp नंबर",otpVerify:"लॉगिन / OTP सत्यापन",or:"या",google:"Google से जारी रखें",myOrders:"मेरे ऑर्डर",help:"सहायता",helpChat:"हेल्प चैट",
-savedAddr:"सेव किया पता",logout:"लॉगआउट",greeting:"अस्सलामु अलैकुम",roleNote:"ग्राहक, एडमिन या मॉडरेटर के रूप में ऐप उपयोग करें।",
-noOrder:"अभी कोई ऑर्डर नहीं",loginNote:"अपना ऑर्डर पैनल देखने के लिए लॉगिन करें।",tracking:"डिलीवरी ट्रैकिंग",paid:"भुगतान किया",bakiShort:"बाकी",payNow:"पेमेंट करें",bakiPayNow:"बाकी पेमेंट करें",
-dashboard:"डैशबोर्ड",orders:"ऑर्डर",delivery:"डिलीवरी",products:"प्रोडक्ट",offers:"ऑफ़र",moderator:"मॉडरेटर",settings:"सेटिंग्स",chat:"चैट",
-todayDelivery:"आज की डिलीवरी",pending:"बाकी है",delivered:"डिलीवर हो गया",deliverySystem:"डिलीवरी सिस्टम",deliveryMgmt:"डिलीवरी प्रबंधन",
-stConfirmed:"कन्फ़र्म",stPacking:"पैकिंग",stRider:"राइडर ने लिया",stOnDelivery:"डिलीवरी पर है",stDelivered:"डिलीवर हो गया",
-psUnpaid:"भुगतान बाकी",psAdvance:"एडवांस भुगतान",psFull:"पूरा भुगतान",
-trustFast:"तेज़ डिलीवरी",trustFastSub:"रियाद में उसी दिन",trustCod:"कैश ऑन डिलीवरी",trustCodSub:"सुरक्षित पेमेंट",trustWa:"WhatsApp ऑर्डर",trustWaSub:"आसान ऑर्डर",
-selectProduct:"पहले प्रोडक्ट चुनें",viewCatalog:"कैटलॉग देखें",copied:"कॉपी हो गया",langName:"हिन्दी"}
+selectProduct:"Please select a product first",viewCatalog:"View Catalog",copied:"Copied",langName:"English"}
 };
+
+Object.assign(T.bn,{filterTitle:"ফিল্টার",category:"ক্যাটাগরি",occasionF:"উপলক্ষ",priceRange:"দামের রেঞ্জ",priceAll:"সব দাম",
+priceUnder:"৳1,500 এর নিচে",priceMid:"৳1,500 – 2,500",priceOver:"৳2,500 এর বেশি",sortBy:"সাজান",inStockOnly:"শুধু স্টকে আছে",
+bestOnly:"শুধু বেস্ট সেলার",reset:"রিসেট",showResults:"ফলাফল দেখুন",results:"টি প্রোডাক্ট",clearAll:"সব মুছুন",
+occBirthday:"জন্মদিন",occAnniversary:"বিবাহবার্ষিকী",occLove:"ভালোবাসা",occEid:"ঈদ",occSorry:"সরি",
+team:"টিম / স্টাফ",teamAdd:"টিম মেম্বার যোগ করুন",staffName:"নাম",staffEmail:"ইমেইল (Supabase লগইনের জন্য)",
+staffRole:"রোল",staffStatus:"স্ট্যাটাস",active:"সক্রিয়",inactive:"নিষ্ক্রিয়",remove:"সরান",teamMembers:"টিম মেম্বার",
+supabaseTitle:"Supabase কানেকশন",supabaseNote:"আপনার existing Supabase project connect করা আছে — real product live load হবে। Order/Staff/Payment backend-এর জন্য ছোট add-on SQL একবার run করতে হবে।",
+sbUrl:"Supabase Project URL",sbAnon:"Supabase anon / public key",sbSave:"Supabase সেভ করুন",sbSync:"Supabase থেকে Sync করুন",
+sbConnected:"Supabase সেভ করা আছে",sbNotConnected:"Supabase এখনো connect করা হয়নি",sbOwnerLogin:"Owner Supabase লগইন (sync-এর জন্য)",
+sbSignIn:"Supabase-এ লগইন করুন",sbSignedIn:"Supabase লগইন করা আছে",sbWarn:"service_role key কখনো অ্যাপে দেবেন না — শুধু anon/public key দিন।",
+backendSync:"ব্যাকএন্ড Sync (Supabase)",backendPull:"Supabase থেকে Pull করুন",backendPush:"Local Offer Push করুন",backendConnected:"Backend connect করা আছে",backendNotConnected:"Backend connect করা হয়নি — Admin → Team থেকে URL + anon key বসান",backendSignedIn:"Supabase লগইন করা আছে",backendNotSignedIn:"Supabase লগইন করা নেই (sync-এর জন্য লগইন করুন)",backendLast:"শেষ sync",backendNever:"এখনো sync হয়নি",
+backendAddonNote:"✅ Existing products live-connect হয়েছে। Order/Staff/Payment backend-এর জন্য supabase-setup.sql (safe add-on) একবার run করে Owner Auth login করুন — existing products/orders/staff/settings table-এ হাত পড়বে না।",payOwnerOnly:"পেমেন্ট অ্যাকাউন্ট (Islami Bank, bKash, Nagad, STC Pay) শুধু Owner Admin-ই handle করবে — Admin/Moderator/Staff কেউ Settings দেখতে বা পেমেন্ট স্ট্যাটাস বদলাতে পারবে না।"});
+Object.assign(T.en,{filterTitle:"Filters",category:"Category",occasionF:"Occasion",priceRange:"Price Range",priceAll:"All Prices",
+priceUnder:"Under ৳1,500",priceMid:"৳1,500 – 2,500",priceOver:"Over ৳2,500",sortBy:"Sort By",inStockOnly:"In stock only",
+bestOnly:"Best seller only",reset:"Reset",showResults:"Show Results",results:"products",clearAll:"Clear all",
+occBirthday:"Birthday",occAnniversary:"Anniversary",occLove:"Love",occEid:"Eid",occSorry:"Sorry",
+team:"Team / Staff",teamAdd:"Add Team Member",staffName:"Name",staffEmail:"Email (for Supabase login)",
+staffRole:"Role",staffStatus:"Status",active:"Active",inactive:"Inactive",remove:"Remove",teamMembers:"Team Members",
+supabaseTitle:"Supabase Connection",supabaseNote:"Your existing Supabase project is connected — real products load live. Order/Staff/Payment backend needs the small add-on SQL run once.",
+sbUrl:"Supabase Project URL",sbAnon:"Supabase anon / public key",sbSave:"Save Supabase",sbSync:"Sync from Supabase",
+sbConnected:"Supabase saved",sbNotConnected:"Supabase not connected yet",sbOwnerLogin:"Owner Supabase login (for sync)",
+sbSignIn:"Sign in to Supabase",sbSignedIn:"Signed in to Supabase",sbWarn:"Never put the service_role key in the app — anon/public key only.",
+backendSync:"Backend Sync (Supabase)",backendPull:"Pull from Supabase",backendPush:"Push Local Offers",backendConnected:"Backend connected",backendNotConnected:"Backend not connected — add URL + anon key in Admin → Team",backendSignedIn:"Signed in to Supabase",backendNotSignedIn:"Not signed in to Supabase (sign in to sync)",backendLast:"Last sync",backendNever:"No sync yet",
+backendAddonNote:"✅ Existing products are live-connected. For Order/Staff/Payment backend, run supabase-setup.sql (safe add-on) once and sign in as Owner — existing products/orders/staff/settings tables are untouched.",payOwnerOnly:"Payment accounts (Islami Bank, bKash, Nagad, STC Pay) are handled by the Owner Admin only — Admin/Moderator/Staff cannot see Settings or change payment status."});
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
 function payLabel(s){ return {"Unpaid":t("psUnpaid"),"Advance Paid":t("psAdvance"),"Full Paid":t("psFull")}[s]||s; }
-function setLang(l){ LANG=["bn","en","ar","hi"].includes(l)?l:"bn"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
+function setLang(l){ LANG=["bn","en"].includes(l)?l:"bn"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
 function applyChrome(){
   document.documentElement.lang=LANG;
-  document.documentElement.dir=(LANG==="ar")?"rtl":"ltr";
-  if(app) app.dir=(LANG==="ar")?"rtl":"ltr";
+  document.documentElement.dir="ltr";
+  if(app) app.dir="ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t(el.dataset.i18n); });
-  [["langBn","bn"],["langEn","en"],["langAr","ar"],["langHi","hi"]].forEach(([id,l])=>{ const el=document.getElementById(id); if(el) el.classList.toggle("active",LANG===l); });
+  [["langBn","bn"],["langEn","en"]].forEach(([id,l])=>{ const el=document.getElementById(id); if(el) el.classList.toggle("active",LANG===l); });
 }
 
 /* ---------- Official-style brand logos (inline SVG, no hotlinks) ---------- */
@@ -241,18 +221,18 @@ function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S
 function pageHead(title, back, right){ return `<div class="page-head"><button class="round-btn" onclick="go('${back||"home"}')" aria-label="Back">‹</button><h2>${title}</h2><span class="page-head-right">${right||'<span class="gift-badge">🎁</span>'}</span></div>`; }
 function deliveryBDT(city){ return Math.round((S.settings.deliverySAR[city] ?? S.settings.deliverySAR.Onno ?? 15) * S.settings.sarRate); }
 function productById(id){ return S.products.find(p=>p.id===id); }
+function productName(p){ if(!p) return ""; return LANG==="bn" ? (p.nameBn||p.name||p.nameEn||"") : (p.nameEn||p.name||p.nameBn||""); }
 function thumb(p, cls){
   const heart = `<button class="heart ${(S.favs||[]).includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`;
-  if(p.img) return `<div class="thumb ${cls||""}"><img src="${p.img}" alt="${esc(p.name)}">${p.best?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
-  return `<div class="thumb ${cls||""}" style="background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.75),transparent 42%),linear-gradient(135deg,hsl(${p.hue||330} 85% 82%),hsl(${p.hue||330} 80% 62%) 55%,#27377d)"><span class="thumb-emoji">${CAT_ICON[p.cat]||"🎁"}</span><span class="thumb-spark">✨ 🌸</span>${p.best?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
+  if(p.img) return `<div class="thumb ${cls||""}"><img src="${p.img}" alt="${esc(productName(p))}">${(p.best&&cls)?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
+  return `<div class="thumb ${cls||""}" style="background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.75),transparent 42%),linear-gradient(135deg,hsl(${p.hue||330} 85% 82%),hsl(${p.hue||330} 80% 62%) 55%,#27377d)"><span class="thumb-emoji">${CAT_ICON[p.cat]||"🎁"}</span><span class="thumb-spark">✨ 🌸</span>${(p.best&&cls)?'<span class="badge">BEST SELLER</span>':""}${heart}</div>`;
 }
 function productCard(p){
-  const sub = (p.includes&&p.includes[0])||p.cat;
+  const sub = p.sub||(p.includes&&p.includes[0])||p.cat;
   return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
-    <h3 onclick="go('product','${p.id}')">${esc(p.name)}</h3><div class="card-sub">${esc(sub)}</div>
+    <h3 onclick="go('product','${p.id}')">${esc(productName(p))}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
-    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+p.name+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON} ${t("waOrder")}</a>
-    <button class="btn btn-ghost btn-block btn-sm" onclick="startOrder('${p.id}')">${t("orderNow")}</button></div></article>`;
+    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON} ${t("waOrder")}</a></div></article>`;
 }
 function offerCard(o){
   const code=String(o.code||"").toUpperCase();
@@ -276,18 +256,121 @@ function offerCard(o){
 function copyText(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt); toast(t("copied")+": "+txt); }
 function waLink(text){ return "https://wa.me/"+WA+"?text="+encodeURIComponent(text); }
 
+
+/* ---------- Product filters (mockup-style bottom sheet) ---------- */
+const OCCASIONS = ["Birthday","Anniversary","Love","Eid","Sorry"];
+const OCC_ICON = {Birthday:"🎂",Anniversary:"💍",Love:"❤️",Eid:"🌙",Sorry:"😊"};
+function occLabel(o){ return o==="All" ? t("catAll") : t("occ"+o); }
+function priceLabel(v){ return {all:t("priceAll"),under:t("priceUnder"),mid:t("priceMid"),over:t("priceOver")}[v]||v; }
+function sortLabel(v){ return {popular:t("sortPopular"),low:t("sortLow"),high:t("sortHigh")}[v]||v; }
+function filteredProducts(f){
+  f = f || {cat:catalogCat, occasion:filters.occasion, price:filters.price,
+            inStock:filters.inStock, best:filters.best, sort:catalogSort, q:catalogQ};
+  const q = String(f.q||"").toLowerCase();
+  let list = S.products.filter(p=>!p.hidden
+    && (f.cat==="All" || p.cat===f.cat)
+    && (f.occasion==="All" || !(p.occasion||[]).length || (p.occasion||[]).includes(f.occasion)) /* backend product-e occasion data na thakle sob occasion-e match */
+    && (f.price==="all" || (f.price==="under"&&p.price<1500) || (f.price==="mid"&&p.price>=1500&&p.price<=2500) || (f.price==="over"&&p.price>2500))
+    && (!f.inStock || (p.stock||0)>0)
+    && (!f.best || p.best)
+    && ((p.name||"")+" "+(p.nameBn||"")+" "+(p.nameEn||"")+" "+p.cat+" "+(p.desc||"")+" "+(p.occasion||[]).join(" ")).toLowerCase().includes(q));
+  if(f.sort==="low") list.sort((a,b)=>a.price-b.price);
+  else if(f.sort==="high") list.sort((a,b)=>b.price-a.price);
+  else list.sort((a,b)=>(b.orders||0)-(a.orders||0));
+  return list;
+}
+function activeFilterCount(){
+  return (catalogCat!=="All") + (filters.occasion!=="All") + (filters.price!=="all")
+       + (filters.inStock?1:0) + (filters.best?1:0) + (catalogSort!=="popular");
+}
+function filterBtnHTML(){
+  const n = activeFilterCount();
+  return `<button class="filter-btn" onclick="openFilters()" aria-label="${t("filter")}">${iconSvg("sliders","filter-svg")}${n?`<i class="filter-badge">${n}</i>`:""}</button>`;
+}
+function openFilters(){
+  draftFilters = {cat:catalogCat, occasion:filters.occasion, price:filters.price,
+                  inStock:filters.inStock, best:filters.best, sort:catalogSort, q:catalogQ};
+  filterOpen = true; renderFilterSheet();
+}
+function closeFilters(){ filterOpen=false; draftFilters=null; renderFilterSheet(); }
+function draftSet(k,v){ if(draftFilters){ draftFilters[k]=v; renderFilterSheet(); } }
+function draftToggle(k){ if(draftFilters){ draftFilters[k]=!draftFilters[k]; renderFilterSheet(); } }
+function resetDraft(){
+  draftFilters = {cat:"All", occasion:"All", price:"all", inStock:false, best:false, sort:"popular", q:catalogQ};
+  renderFilterSheet();
+}
+function applyFilters(){
+  if(!draftFilters) return;
+  catalogCat = draftFilters.cat; catalogSort = draftFilters.sort;
+  filters = {occasion:draftFilters.occasion, price:draftFilters.price,
+             inStock:draftFilters.inStock, best:draftFilters.best};
+  filterOpen=false; draftFilters=null; renderFilterSheet();
+  go("catalog");
+}
+function clearFilter(k){
+  if(k==="cat") catalogCat="All";
+  else if(k==="occasion") filters.occasion="All";
+  else if(k==="price") filters.price="all";
+  else if(k==="inStock") filters.inStock=false;
+  else if(k==="best") filters.best=false;
+  else if(k==="sort") catalogSort="popular";
+  render();
+}
+function clearAllFilters(){
+  catalogCat="All"; catalogSort="popular";
+  filters={occasion:"All",price:"all",inStock:false,best:false};
+  render();
+}
+function activeChipsHTML(){
+  const chips=[];
+  if(catalogCat!=="All") chips.push([catLabel(catalogCat),"cat"]);
+  if(filters.occasion!=="All") chips.push([occLabel(filters.occasion),"occasion"]);
+  if(filters.price!=="all") chips.push([priceLabel(filters.price),"price"]);
+  if(filters.inStock) chips.push([t("inStockOnly"),"inStock"]);
+  if(filters.best) chips.push([t("bestOnly"),"best"]);
+  if(catalogSort!=="popular") chips.push([sortLabel(catalogSort),"sort"]);
+  if(!chips.length) return "";
+  return `<div class="active-filters">${chips.map(c=>`<button class="active-chip" onclick="clearFilter('${c[1]}')">${esc(c[0])} <b>✕</b></button>`).join("")}
+  <button class="clear-all" onclick="clearAllFilters()">${t("clearAll")}</button></div>`;
+}
+function renderFilterSheet(){
+  const host = document.getElementById("filterSheet"); if(!host) return;
+  if(!filterOpen || !draftFilters){ host.innerHTML=""; document.body.style.overflow=""; return; }
+  const d = draftFilters, count = filteredProducts(d).length;
+  const chip = (group,val,label,icon)=>`<button type="button" class="f-chip ${d[group]===val?"active":""}" onclick="draftSet('${group}','${val}')">${icon||""}${label}</button>`;
+  host.innerHTML = `<div class="sheet-overlay" onclick="closeFilters()">
+  <div class="sheet" role="dialog" aria-label="${t("filterTitle")}" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>${iconSvg("sliders","head-svg")} ${t("filterTitle")}</h3>
+    <button class="round-btn" onclick="closeFilters()" aria-label="Close">✕</button></div>
+    <h4 class="f-head">${t("category")}</h4>
+    <div class="f-cats">
+      <button type="button" class="f-cat ${d.cat==="All"?"active":""}" onclick="draftSet('cat','All')"><span class="f-cat-circle">🎁</span>${t("catAll")}</button>
+      ${CATS.map(c=>`<button type="button" class="f-cat ${d.cat===c?"active":""}" onclick="draftSet('cat','${c}')"><span class="f-cat-circle"><img src="${CAT_IMG[c]}" alt="${c}"></span>${catLabel(c)}</button>`).join("")}
+    </div>
+    <h4 class="f-head">${t("occasionF")}</h4>
+    <div class="f-chips">${chip("occasion","All",t("catAll"))}${OCCASIONS.map(o=>chip("occasion",o,occLabel(o),OCC_ICON[o]+" ")).join("")}</div>
+    <h4 class="f-head">${t("priceRange")}</h4>
+    <div class="f-chips">${["all","under","mid","over"].map(v=>chip("price",v,priceLabel(v))).join("")}</div>
+    <h4 class="f-head">${t("sortBy")}</h4>
+    <div class="f-chips">${["popular","low","high"].map(v=>chip("sort",v,sortLabel(v))).join("")}</div>
+    <label class="toggle f-toggle"><span>✅ ${t("inStockOnly")}</span><input type="checkbox" ${d.inStock?"checked":""} onchange="draftToggle('inStock')"></label>
+    <label class="toggle f-toggle"><span>👑 ${t("bestOnly")}</span><input type="checkbox" ${d.best?"checked":""} onchange="draftToggle('best')"></label>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-ghost" onclick="resetDraft()">${t("reset")}</button>
+      <button type="button" class="btn btn-pink" onclick="applyFilters()">${t("showResults")} (${count} ${t("results")})</button>
+    </div>
+  </div></div>`;
+  document.body.style.overflow="hidden";
+}
+
 /* ---------- Customer views ---------- */
 function vHome(){
   const pop = S.products.filter(p=>!p.hidden).slice(0,4);
   return `<div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')"></div>
-  <button class="filter-btn" onclick="go('catalog')" aria-label="${t("filter")}">${iconSvg("sliders","filter-svg")}</button></div>
-  <section class="hero"><div class="hero-text"><small>👑 ${t("heroKicker")}</small>
-  <h1>${t("hero1")}<br>${t("hero2")}<br><span>${t("hero3")}</span></h1>
-  <p>${t("heroSub")}</p>
-  <button class="btn btn-pink" onclick="go('catalog')">${t("orderNow")} →</button>
-  <div class="trust-row"><span>✓ ${t("fast")}</span><span>• ${t("cod")}</span><span>✓ ${t("waOrder")}</span></div></div>
-  <div class="hero-visual"><span class="hero-crown">👑</span><span class="hero-gift">🎁</span><span class="hero-rose">🌹</span></div></section>
-  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle" style="background:${CAT_BG[c]}">${CAT_ICON[c]}</span>${catLabel(c)}</button>`).join("")}</div>
+  ${filterBtnHTML()}</div>
+  <section class="hero-img" onclick="go('catalog')" role="button" aria-label="${t("orderNow")}"><img src="hero.jpg" alt="Saudi-te Surprise Gift Pathan — ROYAL GIFT BOX SA"></section>
+  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle"><img src="${CAT_IMG[c]}" alt="${c}"></span>${catLabel(c)}</button>`).join("")}</div>
   <div class="section-head"><h2>${t("popular")} <span class="crown">👑</span></h2><button class="see-all" onclick="go('catalog')">${t("seeAll")} ›</button></div>
   <div class="grid">${pop.map(productCard).join("")}</div>
   <div class="section-head"><h2>${t("offerCard")} 🏷️</h2><button class="see-all" onclick="go('offers')">${t("allOffers")} ›</button></div>
@@ -295,23 +378,20 @@ function vHome(){
   <div class="trust-badges"><span>${iconSvg("truck","trust-svg")}<b>${t("trustFast")}</b><small>${t("trustFastSub")}</small></span><span>${iconSvg("shield","trust-svg")}<b>${t("trustCod")}</b><small>${t("trustCodSub")}</small></span><span>${WA_ICON}<b>${t("trustWa")}</b><small>${t("trustWaSub")}</small></span></div>`;
 }
 function vCatalog(){
-  let list = S.products.filter(p=>!p.hidden && (catalogCat==="All"||p.cat===catalogCat) &&
-    (p.name+" "+p.cat+" "+p.desc).toLowerCase().includes(catalogQ.toLowerCase()));
-  if(catalogSort==="low") list.sort((a,b)=>a.price-b.price);
-  if(catalogSort==="high") list.sort((a,b)=>b.price-a.price);
-  if(catalogSort==="popular") list.sort((a,b)=>(b.orders||0)-(a.orders||0));
+  const list = filteredProducts();
   return `${pageHead(t("productCatalog"),"home")}
   <div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value;renderCatalogList()"></div>
-  <select style="width:auto" onchange="catalogSort=this.value;render()"><option value="popular" ${catalogSort==="popular"?"selected":""}>${t("sortPopular")}</option>
-  <option value="low" ${catalogSort==="low"?"selected":""}>${t("sortLow")}</option><option value="high" ${catalogSort==="high"?"selected":""}>${t("sortHigh")}</option></select></div>
+  ${filterBtnHTML()}</div>
   <div class="filters">${["All",...CATS].map(c=>`<button class="chip ${catalogCat===c?"active":""}" onclick="catalogCat='${c}';render()">${c==="All"?t("catAll"):catLabel(c)}</button>`).join("")}</div>
+  ${activeChipsHTML()}
+  <p class="muted result-count">${list.length} ${t("results")}</p>
   <div id="catalogList"><div class="grid">${list.map(productCard).join("")||'<div class="empty">'+t("noProduct")+'</div>'}</div></div>`;
 }
 function renderCatalogList(){ const el=document.getElementById("catalogList"); if(el) render(); const inp=document.querySelector('input[type=search]'); if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);} }
 function vOffers(){ return `${pageHead(t("offerCard"),"home")}${S.offers.map(offerCard).join("")||'<div class="empty">Ekhon kono offer nai</div>'}`; }
 function vProduct(id){
   const p = productById(id); if(!p) return `<div class="empty">Product pawa jay nai</div>`;
-  const waText = `Assalamu alaikum, ami "${p.name}" order korte chai. Price: ${money(p.price)} / SAR ${p.sar}. Delivery city: Riyadh.`;
+  const waText = `Assalamu alaikum, ami "${productName(p)}" order korte chai. Price: ${money(p.price)} / SAR ${p.sar}. Delivery city: Riyadh.`;
   const savePct = p.old>p.price ? Math.round((1-p.price/p.old)*100) : 0;
   const occIcon = {Birthday:"🎂",Anniversary:"💍",Love:"❤️",Sorry:"😊",Eid:"🌙"};
   return `${pageHead(t("productDetails"),"catalog",`<button class="round-btn" onclick="toggleFav('${p.id}')">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`)}
@@ -319,13 +399,13 @@ function vProduct(id){
   <div class="gallery-thumbs">${[CAT_ICON[p.cat]||"🎁","💐","🍫","🎁"].map((e,i)=>`<div class="g-thumb ${i===0?"sel":""}" style="background:linear-gradient(135deg,hsl(${(p.hue||330)+i*18} 85% 84%),hsl(${(p.hue||330)+i*18} 75% 62%))">${e}</div>`).join("")}</div>
   <div class="detail-body">
   <div class="row-wrap" style="align-items:center"><span class="badge-inline">${t("bestSeller")}</span><span class="in-stock">● ${p.stock>0?t("inStock"):t("outStock")}</span></div>
-  <h2 class="detail-title">${esc(p.name)}</h2>
+  <h2 class="detail-title">${esc(productName(p))}</h2>
   <div class="rating-row"><span class="stars">★★★★★</span> <b>${p.rating||"4.9"}</b> <span class="muted">(${p.orders||0}+ Order) • 🛍️ ${p.orders||0}+ Order</span><span class="premium-badge">👑 ${t("premium")}</span></div>
   <div class="price-row"><span class="price big">${money(p.price)}</span><span class="sar">| SAR ${p.sar}</span>${p.old?`<span class="old">${money(p.old)}</span>`:""}${savePct?`<span class="save-badge">SAVE ${savePct}%</span>`:""}</div>
   <div class="info-card"><h3>${t("desc")} <span class="crown">👑</span></h3><p>${esc(p.desc)}</p></div>
-  <div class="info-card"><h3>${t("includes")} <span style="float:right">🎁</span></h3>
-  <ul class="checklist two-col">${(p.includes||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>
-  <h3 class="mini-head">${t("occasion")}</h3><div class="row-wrap">${(p.occasion||[]).map((o,i)=>`<span class="occ-chip ${i===0?"sel":""}">${occIcon[o]||"🎁"} ${esc(o)}</span>`).join("")}</div>
+  ${(p.includes||[]).length?`<div class="info-card"><h3>${t("includes")} <span style="float:right">🎁</span></h3>
+  <ul class="checklist two-col">${(p.includes||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`:""}
+  ${(p.occasion||[]).length?`<h3 class="mini-head">${t("occasion")}</h3><div class="row-wrap">${(p.occasion||[]).map((o,i)=>`<span class="occ-chip ${i===0?"sel":""}">${occIcon[o]||"🎁"} ${esc(o)}</span>`).join("")}</div>`:""}
   <div class="info-card delivery-info"><h3>${t("deliveryInfo")} <span style="float:right">🚚</span></h3>
   <div class="d-row"><span>📍 ${t("deliveryCity")}</span><b>Riyadh / Jeddah / Dammam</b></div>
   <div class="d-row"><span>🕐 ${t("deliveryTime")}</span><b>${t("sameDay")}</b></div>
@@ -345,7 +425,7 @@ function startOrder(id, withAddons){
     qty = Math.max(1, parseInt(document.getElementById("qty")?.value||"1",10)||1);
     addons = [...document.querySelectorAll(".addon:checked")].map(c=>{const [n,v]=c.value.split("|");return{name:n,price:+v};});
   }
-  pendingOrder = {productId:id, product:p.name, qty, addons, unit:p.price, sar:p.sar};
+  pendingOrder = {productId:id, product:productName(p), qty, addons, unit:p.price, sar:p.sar};
   go("order");
 }
 function phoneField(prefix,label,val){
@@ -397,6 +477,7 @@ function submitOrder(e){
   save(); pendingOrder=null; payMode="advance";
   toast("Order toiri hoyeche: "+order.id);
   go("payment", order.id);
+  sbInsertOrder(order); /* backend-e best-effort save, fail holeo WhatsApp flow cholbe */
 }
 function orderSummaryText(o){
   return `Assalamu alaikum, amar order ${o.id}\nProduct: ${o.product} x${o.qty}\nReceiver: ${o.receiver} (${o.receiverPhone})\nCity: ${o.city}\nAddress: ${o.address}\nDelivery: ${o.date} ${o.time}\nTotal: ${money(o.total)}\nPaid: ${money(o.paid)} | Baki: ${money(o.total-o.paid)}\nPayment: ${o.method||"-"}\nCard: ${o.card||"-"}`;
@@ -468,6 +549,7 @@ function submitPayment(e,id){
   o.payStatus = o.paid>=o.total ? "Full Paid" : "Advance Paid";
   save(); toast("Payment record hoyeche: "+money(amount)+" ("+o.payStatus+")");
   go("myorders");
+  if(isOwner()) sbSyncOrderPayment(o); /* paid/pay_status backend-e shudhu Owner/Admin */
 }
 
 /* ---------- Customer account ---------- */
@@ -538,7 +620,7 @@ function vMyOrders(){
 /* ---------- Admin / Moderator ---------- */
 function isOwner(){ return S.role==="Admin"; }
 function vAdmin(){
-  const allTabs=[["dashboard",t("dashboard")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("moderator")],["settings",t("settings")]];
+  const allTabs=[["dashboard",t("dashboard")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("team")],["settings",t("settings")]];
   const tabs=allTabs.filter(t=>isOwner()||!["moderators","settings"].includes(t[0]));
   if(!isOwner()&&["moderators","settings"].includes(adminTab)) adminTab="dashboard";
   let body="";
@@ -562,10 +644,11 @@ function adminDashboard(){
   <div class="stat pastel-green"><i>✅</i><b>${today.filter(o=>o.status==="Delivered").length}</b><span>${t("delivered")}</span></div>
   <div class="stat pastel-blue"><i>📍</i><b>${today.filter(o=>o.city==="Riyadh").length}</b><span>Riyadh</span></div></div>
   <div class="panel" style="margin-top:14px"><h3>Mot Paid</h3><div class="price" style="font-size:28px">${money(sales)}</div>
-  <p class="muted">Product: ${S.products.filter(p=>!p.hidden).length} • Moderator: ${S.moderators.length} • Baki payment order: ${S.orders.filter(o=>o.total>o.paid).length}</p>
+  <p class="muted">Product: ${S.products.filter(p=>!p.hidden).length} • ${t("teamMembers")}: ${S.moderators.length} • Baki payment order: ${S.orders.filter(o=>o.total>o.paid).length}</p>
   <div class="row-wrap"><button class="btn btn-pink btn-sm" onclick="adminTab='delivery';render()">Delivery Manage</button>
   <button class="btn btn-ghost btn-sm" onclick="adminTab='products';render()">Product Add</button>
-  ${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="adminTab='moderators';render()">Moderator Add</button>`:""}</div></div>
+  ${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="adminTab='moderators';render()">${t("teamAdd")}</button>`:""}</div></div>
+  ${backendPanelHTML()}
   <h3>Ajker Delivery List</h3>${today.map(o=>adminOrder(o)).join("")||'<div class="empty">Ajke delivery nai</div>'}`;
 }
 function adminOrder(o){
@@ -594,7 +677,7 @@ function adminOrder(o){
   <div class="row-wrap" style="margin-top:10px">
   ${isOwner()?`<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Delete</button>`:""}</div></div>`;
 }
-function updateOrder(id,key,val){ const o=S.orders.find(x=>x.id===id); if(o){o[key]=val;save();toast("Update hoyeche");render();} }
+function updateOrder(id,key,val){ const o=S.orders.find(x=>x.id===id); if(o){o[key]=val;save();toast("Update hoyeche");render(); sbSyncOrderFields(o,{[key==="status"?"status":"rider"]:val});} }
 function updatePayStatus(id,val){
   if(!isOwner()){ toast("Payment shudhu Admin handle korbe"); render(); return; }
   const o=S.orders.find(x=>x.id===id); if(!o) return;
@@ -602,12 +685,12 @@ function updatePayStatus(id,val){
   if(val==="Full Paid") o.paid=o.total;
   if(val==="Unpaid") o.paid=0;
   if(val==="Advance Paid" && (o.paid<=0||o.paid>=o.total)) o.paid=Math.ceil(o.total/2);
-  save(); toast("Payment status: "+val); render();
+  save(); toast("Payment status: "+val); render(); sbSyncOrderPayment(o);
 }
-function deleteOrder(id){ if(!isOwner()){ toast("Shudhu Admin delete korte parbe"); return; } if(confirm("Order delete korben?")){S.orders=S.orders.filter(o=>o.id!==id);save();render();} }
+function deleteOrder(id){ if(!isOwner()){ toast("Shudhu Admin delete korte parbe"); return; } if(confirm("Order delete korben?")){const o=S.orders.find(x=>x.id===id);S.orders=S.orders.filter(o=>o.id!==id);save();render(); if(o) sbDeleteOrder(o);} }
 function uploadOrderPhoto(input,id){
   const file=input.files&&input.files[0]; if(!file)return;
-  const r=new FileReader(); r.onload=()=>{const o=S.orders.find(x=>x.id===id); if(o){o.photo=r.result;save();toast("Delivery photo upload hoyeche");render();}};
+  const r=new FileReader(); r.onload=()=>{const o=S.orders.find(x=>x.id===id); if(o){o.photo=r.result;save();toast("Delivery photo upload hoyeche");render();}}; /* photo data local-ei thake, backend-e URL lagbe (Storage) */
   r.readAsDataURL(file);
 }
 function adminDelivery(){
@@ -641,7 +724,7 @@ function adminProducts(){
   <button class="btn btn-pink btn-block big-btn" style="margin-top:12px">☁️ Product Publish Korun →</button><p class="muted" style="text-align:center">ⓘ Publish korlei <b>customer app-e product dekhbe</b></p></form>
   <h3>Sob Product (${S.products.length})</h3>
   ${S.products.map(p=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
-    <strong style="color:var(--navy)">${esc(p.name)}</strong><span class="status ${p.hidden?"grey":"green"}">${p.hidden?"Hidden":"Live"}</span></div>
+    <strong style="color:var(--navy)">${esc(productName(p))}</strong><span class="status ${p.hidden?"grey":"green"}">${p.hidden?"Hidden":"Live"}</span></div>
     <div class="muted">${esc(p.cat)} • ${money(p.price)} / SAR ${p.sar} • Stock ${p.stock}</div>
     <div class="row"><div><label>Price ৳</label><input type="number" value="${p.price}" onchange="editProduct('${p.id}','price',+this.value)"></div>
     <div><label>Price SAR</label><input type="number" value="${p.sar}" onchange="editProduct('${p.id}','sar',+this.value)"></div>
@@ -653,15 +736,15 @@ function adminProducts(){
 function addProduct(e){
   e.preventDefault(); const f=new FormData(e.target);
   const photo=document.getElementById("newProdPhoto");
-  S.products.unshift({id:uid("p"),name:f.get("name"),cat:f.get("cat"),price:+f.get("price"),sar:+f.get("sar"),
+  S.products.unshift({id:uid("p"),name:f.get("name"),nameBn:f.get("name"),nameEn:f.get("name"),cat:f.get("cat"),price:+f.get("price"),sar:+f.get("sar"),
     old:+f.get("old")||0,stock:+f.get("stock")||0,desc:f.get("desc"),
     includes:String(f.get("includes")||"").split("\n").map(s=>s.trim()).filter(Boolean),
     occasion:String(f.get("occasion")||"").split(",").map(s=>s.trim()).filter(Boolean),
     img:photo?.dataset?.data||"",hue:330,best:!!f.get("best"),hidden:false,rating:"5.0",orders:0});
-  save(); toast("Product publish hoyeche"); render();
+  save(); toast("Product publish hoyeche"); render(); sbSyncProduct(S.products[0]);
 }
-function editProduct(id,key,val){ const p=productById(id); if(p){p[key]=val;save();toast("Product update hoyeche");render();} }
-function deleteProduct(id){ if(confirm("Product delete korben?")){S.products=S.products.filter(p=>p.id!==id);save();render();} }
+function editProduct(id,key,val){ const p=productById(id); if(p){p[key]=val; if(key==="price") p.sar=Math.max(1,Math.round(val/(S.settings.sarRate||24.5))); save();toast("Product update hoyeche");render(); sbSyncProduct(p);} }
+function deleteProduct(id){ if(confirm("Product delete korben?")){const p=productById(id);S.products=S.products.filter(p=>p.id!==id);save();render(); if(p) sbDeleteProduct(p);} }
 function adminOffers(){
   return `<form class="panel" onsubmit="addOffer(event)"><h3>Notun Offer Card Add Korun 🏷️</h3>
   <label>Offer Title</label><input name="title" required placeholder="20% OFF">
@@ -672,41 +755,512 @@ function adminOffers(){
   <button class="btn btn-pink btn-block" style="margin-top:12px">Offer Publish Korun</button></form>
   ${S.offers.map(o=>`<div class="panel"><strong style="color:var(--navy)">${esc(o.title)}</strong>
   <div class="muted">${esc(o.sub)} • Code: ${esc(o.code)} • ${o.pct}% • ${esc(o.expiry||"")}</div>
-  <button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="S.offers=S.offers.filter(x=>x.id!=='${o.id}');save();render()">Delete Offer</button></div>`).join("")}`;
+  <button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="deleteOffer('${o.id}')">Delete Offer</button></div>`).join("")}`;
 }
 function addOffer(e){ e.preventDefault(); const f=new FormData(e.target);
   S.offers.unshift({id:uid("o"),title:f.get("title"),sub:f.get("sub"),code:String(f.get("code")).toUpperCase(),pct:+f.get("pct")||0,expiry:f.get("expiry")});
-  save(); toast("Offer publish hoyeche"); render(); }
+  save(); toast("Offer publish hoyeche"); render(); sbSyncOffer(S.offers[0]); }
+function deleteOffer(id){ const o=S.offers.find(x=>x.id===id); S.offers=S.offers.filter(x=>x.id!==id); save(); render(); if(o) sbDeleteOffer(o); }
+/* ---------- Team / Staff (Admin, Moderator, Staff) + Supabase ---------- */
+const STAFF_ROLES = ["Admin","Moderator","Staff","Rider","Support"];
+function supabaseCfg(){
+  const fileCfg = (typeof window!=="undefined" && window.RGB_SUPABASE) || {};
+  const local = (S.settings && S.settings.supabase) || {};
+  return {url: local.url || fileCfg.url || "", anonKey: local.anonKey || fileCfg.anonKey || ""};
+}
+function supabaseReady(){ const c=supabaseCfg(); return !!(c.url && c.anonKey); }
+function sbToken(){ try{ return sessionStorage.getItem("rgb_sb_token")||""; }catch(e){ return ""; } }
+function isServiceRoleKey(key){
+  try{
+    const part = String(key).split(".")[1]; if(!part) return /service_role/i.test(key) || /^sb_secret_/i.test(String(key));
+    const payload = JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+    return payload.role === "service_role";
+  }catch(e){ return /service_role/i.test(String(key)) || /^sb_secret_/i.test(String(key)); }
+}
+async function sbFetch(path, opts){
+  const c = supabaseCfg();
+  const useAnon = opts && opts.anon;
+  const res = await fetch(c.url.replace(/\/+$/,"") + path, Object.assign({}, opts, {
+    headers: Object.assign({
+      "apikey": c.anonKey,
+      "Accept-Profile": "public",
+      "Content-Profile": "public",
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    }, (function(){ const tok = useAnon ? "" : sbToken();
+      const bearer = tok || (/^eyJ/.test(c.anonKey) ? c.anonKey : "");
+      return bearer ? {"Authorization": "Bearer " + bearer} : {}; })(),
+    (opts && opts.headers) || {})
+  }));
+  const text = await res.text();
+  let data = null; try{ data = text ? JSON.parse(text) : null; }catch(e){}
+  if(!res.ok) throw new Error((data && (data.message||data.msg||data.error_description||data.hint)) || ("HTTP "+res.status));
+  return data;
+}
+function staffPayload(m){
+  return {name:m.name, email:(m.email||"").toLowerCase()||null, phone:m.phone,
+          role:String(m.role||"moderator").toLowerCase(), permissions:m.perms||{},
+          status:m.status||"active"};
+}
+async function sbInsertStaff(m){
+  const rows = await sbFetch("/rest/v1/staff_members", {method:"POST", body:JSON.stringify(staffPayload(m))});
+  if(rows && rows[0] && rows[0].id) m.supabaseId = rows[0].id;
+}
+async function sbUpdateStaff(m){
+  if(!m.supabaseId) return;
+  await sbFetch("/rest/v1/staff_members?id=eq."+encodeURIComponent(m.supabaseId),
+                {method:"PATCH", body:JSON.stringify(staffPayload(m))});
+}
+async function sbDeleteStaff(m){
+  if(m.supabaseId) await sbFetch("/rest/v1/staff_members?id=eq."+encodeURIComponent(m.supabaseId), {method:"DELETE"});
+  else if(m.email) await sbFetch("/rest/v1/staff_members?email=eq."+encodeURIComponent(m.email.toLowerCase()), {method:"DELETE"});
+}
+function saveSupabase(e){
+  e.preventDefault(); if(!isOwner()){ toast("Shudhu Owner Admin Supabase connect korte parbe"); return; }
+  const f = new FormData(e.target);
+  const url = String(f.get("sbUrl")||"").trim(), anonKey = String(f.get("sbAnon")||"").trim();
+  if(url && !/^https:\/\//i.test(url)){ toast("Project URL https:// diye shuru hote hobe"); return; }
+  if(anonKey && isServiceRoleKey(anonKey)){ toast("⚠️ Eta service_role key — app-e deya jabe na! anon/public key din"); return; }
+  S.settings.supabase = {url:url, anonKey:anonKey}; save();
+  toast(url&&anonKey ? "Supabase save hoyeche — ekhon Owner login kore Sync korun" : "Supabase clear hoyeche");
+  render(); if(url&&anonKey) loadBackendCatalog(true);
+}
+async function supabaseSignIn(e){
+  e.preventDefault(); if(S.role==="Customer"){ toast("Staff/Admin view theke login korun"); return; }
+  if(!supabaseReady()){ toast("Age Project URL + anon key save korun"); return; }
+  const f = new FormData(e.target);
+  try{
+    const data = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST",
+      body:JSON.stringify({email:String(f.get("sbEmail")||"").trim(), password:String(f.get("sbPass")||"")})});
+    if(!data || !data.access_token) throw new Error("Login hoy nai");
+    try{ sessionStorage.setItem("rgb_sb_token", data.access_token);
+         sessionStorage.setItem("rgb_sb_email", String(f.get("sbEmail")||"").trim()); }catch(err){}
+    toast("✅ Supabase login hoyeche — ekhon Sync korun"); render();
+  }catch(err){ toast("Supabase login fail: "+err.message); }
+}
+function supabaseSignOut(){
+  try{ sessionStorage.removeItem("rgb_sb_token"); sessionStorage.removeItem("rgb_sb_email"); }catch(e){}
+  toast("Supabase logout hoyeche"); render();
+}
+async function syncStaffFromSupabase(){
+  if(!isOwner()) return;
+  if(!supabaseReady()){ toast("Age Supabase Project URL + anon key save korun"); return; }
+  try{
+    const rows = await sbFetch("/rest/v1/staff_members?select=*&order=created_at.desc", {method:"GET"});
+    (rows||[]).forEach(r=>{
+      const role = STAFF_ROLES.find(x=>x.toLowerCase()===String(r.role||"").toLowerCase()) || "Staff";
+      const local = S.moderators.find(m=>m.supabaseId===r.id || (r.email && (m.email||"").toLowerCase()===String(r.email).toLowerCase()));
+      const rec = {name:r.name||"", email:r.email||"", phone:r.phone||"", role:role,
+                   status:r.status||"active", perms:r.permissions||{}, supabaseId:r.id};
+      if(local) Object.assign(local, rec);
+      else S.moderators.push(Object.assign({id:uid("m"), login:"Email Login"}, rec));
+    });
+    save(); toast("✅ Supabase theke "+(rows||[]).length+" jon team member sync hoyeche"); render();
+  }catch(err){
+    toast("Supabase sync fail: "+err.message+" — Owner login + SQL/RLS check korun");
+  }
+}
+/* ---------- Full Supabase backend sync (products/offers/orders/settings/chat) ----------
+   Supabase connect na thakle sob local-ei cholbe. Connect thakle:
+   product/offer/settings public read, customer order insert, staff sync,
+   payment account + paid/pay_status shudhu Owner/Admin. Fail hole toast + local data thakbe. */
+function backendNote(result, counts){
+  S.backend = S.backend || {lastSync:"",lastResult:"",counts:{}};
+  S.backend.lastSync = new Date().toISOString();
+  S.backend.lastResult = result;
+  if(counts) S.backend.counts = Object.assign({}, S.backend.counts, counts);
+  save();
+}
+/* Existing Supabase products table (Mahmud-er real 30 product):
+   cat codes flower/choco/bday/watch/combo/shirt, name_bn/name_en,
+   price + prices{SA,...}, image_url. cost column kokhono select/display na. */
+const CAT_DB_TO_APP = {flower:"Flower",choco:"Chocolate",bday:"Birthday",watch:"Watch",combo:"Gift Combo",shirt:"Shirt"};
+const CAT_APP_TO_DB = {Flower:"flower",Chocolate:"choco",Birthday:"bday",Watch:"watch","Gift Combo":"combo",Shirt:"shirt"};
+const PRODUCT_COLS = "id,cat,icon,name_bn,name_en,price,active,created_at,image_url,images,sizes,colors,stock,description,old_price,prices,combo_items,category,image";
+function productPayload(p){
+  const price = +p.price||0;
+  const payload = {name_bn:p.nameBn||p.name||"", name_en:p.nameEn||p.name||"",
+    cat:CAT_APP_TO_DB[p.cat]||"combo", price:price, old_price:+p.old||0,
+    description:p.desc||"",
+    image_url:(p.img && !String(p.img).startsWith("data:")) ? p.img : "",
+    stock:+p.stock||0, active:!p.hidden,
+    prices:Object.assign({}, p.prices||{}, {SA:price})};
+  if(!p.supabaseId) payload.combo_items = p.includes||[];
+  return payload; /* cost kokhono pathano hoy na */
+}
+function rowToProduct(r, i){
+  const cat = CAT_DB_TO_APP[String(r.cat||"").toLowerCase()] || "Gift Combo";
+  const price = +((r.prices && r.prices.SA) || r.price) || 0;
+  const combo = Array.isArray(r.combo_items)
+    ? r.combo_items.map(x=> typeof x==="string" ? x : (x && (x.name||x.title||x.label)) || "").filter(Boolean) : [];
+  const img = r.image_url || r.image || (Array.isArray(r.images) && r.images[0]) || "";
+  return {id:r.id, supabaseId:r.id, backend:true,
+    name:r.name_bn||r.name_en||"", nameBn:r.name_bn||"", nameEn:r.name_en||"",
+    sub:"", cat:cat, price:price,
+    sar:Math.max(1, Math.round(price/(S.settings.sarRate||24.5))), /* approx */
+    old:+r.old_price||0, desc:r.description||"", includes:combo,
+    occasion: cat==="Birthday" ? ["Birthday"] : [], /* occasion data nai: filter-e sob match */
+    prices:r.prices||{}, img:typeof img==="string"?img:"",
+    hue:{Flower:330,Chocolate:25,Birthday:35,Watch:220,"Gift Combo":330,Shirt:205}[cat]||330,
+    stock:r.stock==null?20:+r.stock, hidden:r.active===false,
+    best:(i||0)<4, rating:"5.0", orders:0};
+}
+function offerPayload(o){
+  return {title:o.title, sub:o.sub||"", code:String(o.code||"").toUpperCase(),
+    pct:+o.pct||0, expiry:o.expiry||"", active:o.active!==false};
+}
+function rowToOffer(r){
+  const local = S.offers.find(o=>String(o.code||"").toUpperCase()===String(r.code||"").toUpperCase());
+  return {id:(local&&local.id)||("o-"+String(r.code||"").toLowerCase()), supabaseId:r.id,
+    title:r.title, sub:r.sub||"", code:r.code, pct:+r.pct||0, expiry:r.expiry||"", active:r.active!==false};
+}
+function orderPayload(o){
+  return {order_code:o.id, customer_name:o.sender||"", customer_phone:o.senderPhone||"",
+    receiver_name:o.receiver||"", receiver_phone:o.receiverPhone||"",
+    receiver_city:o.city||"", receiver_address:o.address||"",
+    delivery_date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:null,
+    delivery_time:o.time||"", card_message:o.card||"",
+    items:[{product:o.product, qty:o.qty||1, addons:o.addons||[]}],
+    qty:o.qty||1, subtotal:o.subtotal==null?o.total:o.subtotal,
+    delivery_charge:o.delivery||0, discount:o.discount||0, coupon:o.coupon||"",
+    total:o.total||0, paid:o.paid||0, pay_status:o.payStatus||"Unpaid",
+    status:o.status||"Confirmed", payment_method:o.method||"", trxid:o.trxid||"",
+    rider:o.rider||""};
+}
+function rowToOrder(r){
+  const local = S.orders.find(o=>o.id===r.order_code);
+  const item = (Array.isArray(r.items)&&r.items[0])||{};
+  return Object.assign({}, local||{}, {id:r.order_code, supabaseId:r.id, demo:false,
+    product:item.product||(local&&local.product)||"Gift", qty:r.qty||item.qty||1,
+    addons:item.addons||(local&&local.addons)||[],
+    subtotal:+r.subtotal||0, delivery:+r.delivery_charge||0, discount:+r.discount||0,
+    coupon:r.coupon||"", total:+r.total||0, paid:+r.paid||0,
+    payStatus:r.pay_status||"Unpaid", status:r.status||"Confirmed",
+    sender:r.customer_name||"", senderPhone:r.customer_phone||"",
+    receiver:r.receiver_name||"", receiverPhone:r.receiver_phone||"",
+    city:r.receiver_city||"", address:r.receiver_address||"",
+    date:r.delivery_date||"", time:r.delivery_time||"", card:r.card_message||"",
+    method:r.payment_method||"", trxid:r.trxid||"", rider:r.rider||"",
+    photo:r.delivery_photo_url||(local&&local.photo)||""});
+}
+async function loadBackendCatalog(manual){
+  if(!supabaseReady()) return false;
+  try{
+    const [products, offers, settings] = await Promise.all([
+      sbFetch("/rest/v1/products?select="+PRODUCT_COLS+"&active=eq.true&order=created_at.asc", {method:"GET", anon:true}),
+      sbFetch("/rest/v1/offers?select=*&active=eq.true&order=created_at.asc", {method:"GET", anon:true}).catch(()=>[]), /* add-on SQL na run hole offers table nai */
+      sbFetch("/rest/v1/app_settings?select=*", {method:"GET", anon:true}).catch(()=>[])
+    ]);
+    let changed = false;
+    if(Array.isArray(products) && products.length){ S.products = products.map(rowToProduct); changed = true; } /* save() diye localStorage cache */
+    if(Array.isArray(offers) && offers.length){ S.offers = offers.map(rowToOffer); changed = true; }
+    (settings||[]).forEach(r=>{
+      if(r.key==="delivery" && r.value && typeof r.value==="object"){ S.settings.deliverySAR = Object.assign({}, S.settings.deliverySAR, r.value); changed = true; }
+      if(r.key==="sar_rate" && +r.value>0){ S.settings.sarRate = +r.value; changed = true; }
+    });
+    backendNote("Existing products live pull ok", {products:(products||[]).length, offers:(offers||[]).length}); save();
+    if(changed) render();
+    if(manual) toast("✅ Supabase theke "+(products||[]).length+" real product load hoyeche");
+    return true;
+  }catch(err){
+    backendNote("Catalog pull fail: "+err.message);
+    if(manual) toast("Backend load fail: "+err.message+" — local product dekhacche");
+    return false;
+  }
+}
+async function sbInsertOrder(o){
+  if(!supabaseReady()) return;
+  try{
+    const rows = await sbFetch("/rest/v1/app_orders", {method:"POST", anon:!sbToken(),
+      headers:{"Prefer":"return=representation,resolution=ignore-duplicates"},
+      body:JSON.stringify(orderPayload(o))});
+    if(rows && rows[0]) o.supabaseId = rows[0].id;
+    save(); backendNote("Order "+o.id+" backend-e save hoyeche");
+    toast("✅ Order Supabase backend-e save hoyeche: "+o.id);
+  }catch(err){
+    backendNote("Order insert fail: "+err.message);
+    toast("⚠️ Backend-e order save hoy nai ("+err.message+") — add-on SQL run na hole WhatsApp-e order pathan");
+  }
+}
+async function sbPatchOrder(o, fields, label){
+  if(!supabaseReady() || !sbToken()) return;
+  try{
+    const rows = await sbFetch("/rest/v1/app_orders?order_code=eq."+encodeURIComponent(o.id),
+      {method:"PATCH", body:JSON.stringify(fields)});
+    if(!rows || !rows.length) throw new Error("backend-e order row pawa jay nai / permission nai");
+    backendNote(label+" sync ok: "+o.id);
+  }catch(err){
+    backendNote(label+" sync fail: "+err.message);
+    toast("⚠️ "+label+" backend sync fail: "+err.message+" (local-e save ache)");
+  }
+}
+function sbSyncOrderFields(o, fields){ return sbPatchOrder(o, fields, "Order update"); }
+function sbSyncOrderPayment(o){
+  if(!isOwner()){ toast("Payment status shudhu Owner Admin backend-e change korte parbe"); return; }
+  return sbPatchOrder(o, {paid:o.paid||0, pay_status:o.payStatus, payment_method:o.method||"", trxid:o.trxid||""}, "Payment");
+}
+async function sbDeleteOrder(o){
+  if(!supabaseReady() || !sbToken() || !isOwner()) return;
+  try{ await sbFetch("/rest/v1/app_orders?order_code=eq."+encodeURIComponent(o.id), {method:"DELETE"});
+    backendNote("Order delete sync ok: "+o.id);
+  }catch(err){ toast("⚠️ Order backend delete fail: "+err.message); }
+}
+async function sbSyncProduct(p){
+  if(!supabaseReady() || !sbToken()){ if(supabaseReady()) toast("Product local-e save ache — backend sync-er jonno Supabase login korun"); return; }
+  try{
+    let rows;
+    if(p.supabaseId){
+      rows = await sbFetch("/rest/v1/products?id=eq."+encodeURIComponent(p.supabaseId),
+        {method:"PATCH", body:JSON.stringify(productPayload(p))});
+      if(!rows || !rows.length) throw new Error("product row pawa jay nai / permission nai (RLS/Auth check korun)");
+    }else{
+      rows = await sbFetch("/rest/v1/products", {method:"POST", body:JSON.stringify(productPayload(p))});
+      if(rows && rows[0] && rows[0].id){ p.supabaseId = rows[0].id; p.id = rows[0].id; p.backend = true; }
+    }
+    save(); backendNote("Product sync ok: "+productName(p));
+  }catch(err){ backendNote("Product sync fail: "+err.message); toast("⚠️ Product backend sync fail: "+err.message+" (local-e save ache)"); }
+}
+async function sbDeleteProduct(p){
+  if(!supabaseReady() || !sbToken()) return;
+  if(!p.supabaseId){ toast("Product local theke delete hoyeche (backend-e chilo na)"); return; }
+  try{ await sbFetch("/rest/v1/products?id=eq."+encodeURIComponent(p.supabaseId), {method:"DELETE"});
+    backendNote("Product delete sync ok: "+productName(p));
+  }catch(err){ toast("⚠️ Product backend delete fail: "+err.message+" (local-e delete hoyeche)"); }
+}
+async function sbSyncOffer(o){
+  if(!supabaseReady() || !sbToken()){ if(supabaseReady()) toast("Offer local-e save ache — backend sync-er jonno Supabase login korun"); return; }
+  try{
+    const rows = await sbFetch("/rest/v1/offers?on_conflict=code", {method:"POST",
+      headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+      body:JSON.stringify(offerPayload(o))});
+    if(rows && rows[0]) o.supabaseId = rows[0].id;
+    save(); backendNote("Offer sync ok: "+o.code);
+  }catch(err){ backendNote("Offer sync fail: "+err.message); toast("⚠️ Offer backend sync fail: "+err.message+" (local-e save ache)"); }
+}
+async function sbDeleteOffer(o){
+  if(!supabaseReady() || !sbToken()) return;
+  try{ await sbFetch("/rest/v1/offers?code=eq."+encodeURIComponent(String(o.code||"").toUpperCase()), {method:"DELETE"});
+    backendNote("Offer delete sync ok: "+o.code);
+  }catch(err){ toast("⚠️ Offer backend delete fail: "+err.message); }
+}
+async function sbSyncSettings(){
+  if(!isOwner()) return; /* payment account shudhu Owner Admin */
+  if(!supabaseReady() || !sbToken()){ if(supabaseReady()) toast("Settings local-e save ache — backend sync-er jonno Owner Supabase login korun"); return; }
+  try{
+    await sbFetch("/rest/v1/app_settings?on_conflict=key", {method:"POST",
+      headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+      body:JSON.stringify([
+        {key:"delivery", value:S.settings.deliverySAR},
+        {key:"sar_rate", value:S.settings.sarRate}
+      ])});
+    const s = S.settings;
+    await sbFetch("/rest/v1/payment_accounts?on_conflict=method", {method:"POST",
+      headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+      body:JSON.stringify([
+        {method:"Islami Bank Transfer", account_name:s.islami.name||"", account_number:s.islami.number||"", branch:s.islami.branch||"", details:"", active:true},
+        {method:"bKash", account_name:"", account_number:s.bkash||"", branch:"", details:"", active:true},
+        {method:"Nagad", account_name:"", account_number:s.nagad||"", branch:"", details:"", active:true},
+        {method:"Saudi Bank / STC Pay", account_name:"", account_number:"", branch:"", details:s.saudiBank||"", active:true}
+      ])});
+    backendNote("Settings + payment accounts sync ok (Owner only)");
+    toast("✅ Settings + payment account Supabase backend-e save hoyeche");
+  }catch(err){
+    backendNote("Settings sync fail: "+err.message);
+    toast("⚠️ Settings backend sync fail: "+err.message+" (local-e save ache)");
+  }
+}
+async function sbInsertChat(text){
+  if(!supabaseReady()) return;
+  try{
+    const role = S.role==="Customer" ? "customer" : S.role.toLowerCase();
+    await sbFetch("/rest/v1/chat_messages", {method:"POST", anon:role==="customer",
+      body:JSON.stringify({order_code:(S.orders[0]&&S.orders[0].id)||null,
+        customer_phone:(S.user&&S.user.phone)||"", sender_role:role,
+        sender_name:(S.user&&S.user.name)||S.role, text:text})});
+  }catch(err){ /* chat local-e ache, WhatsApp backup ache */ }
+}
+async function pullFromSupabase(){
+  if(S.role==="Customer") return;
+  if(!supabaseReady()){ toast("Age Admin → Team theke Supabase URL + anon key save korun"); return; }
+  const counts = {}, errors = [];
+  await loadBackendCatalog(false);
+  counts.products = (S.backend.counts||{}).products||0;
+  counts.offers = (S.backend.counts||{}).offers||0;
+  if(sbToken()){
+    try{
+      const rows = await sbFetch("/rest/v1/app_orders?select=*&order=created_at.desc&limit=200", {method:"GET"});
+      const backendOrders = (rows||[]).map(rowToOrder);
+      const localOnly = S.orders.filter(o=>!o.demo && !backendOrders.some(b=>b.id===o.id));
+      if(backendOrders.length) S.orders = backendOrders.concat(localOnly);
+      counts.orders = backendOrders.length;
+    }catch(err){ errors.push("orders: "+err.message); }
+    if(isOwner()){
+      try{
+        const rows = await sbFetch("/rest/v1/staff_members?select=*&order=created_at.desc", {method:"GET"});
+        (rows||[]).forEach(r=>{
+          const role = STAFF_ROLES.find(x=>x.toLowerCase()===String(r.role||"").toLowerCase()) || "Staff";
+          const local = S.moderators.find(m=>m.supabaseId===r.id || (r.email && (m.email||"").toLowerCase()===String(r.email).toLowerCase()));
+          const rec = {name:r.name||"", email:r.email||"", phone:r.phone||"", role:role,
+                       status:r.status||"active", perms:r.permissions||{}, supabaseId:r.id};
+          if(local) Object.assign(local, rec);
+          else S.moderators.push(Object.assign({id:uid("m"), login:"Email Login"}, rec));
+        });
+        counts.staff = (rows||[]).length;
+      }catch(err){ errors.push("staff: "+err.message); }
+      try{
+        const rows = await sbFetch("/rest/v1/payment_accounts?select=*", {method:"GET"});
+        (rows||[]).forEach(r=>{
+          if(r.method==="Islami Bank Transfer") S.settings.islami = {name:r.account_name||"", number:r.account_number||"", branch:r.branch||""};
+          if(r.method==="bKash") S.settings.bkash = r.account_number||"";
+          if(r.method==="Nagad") S.settings.nagad = r.account_number||"";
+          if(r.method==="Saudi Bank / STC Pay") S.settings.saudiBank = r.details||r.account_number||"";
+        });
+        counts.paymentAccounts = (rows||[]).length;
+      }catch(err){ errors.push("payment: "+err.message); }
+    }
+  }
+  const summary = "Pull: "+(counts.products||0)+" product, "+(counts.offers||0)+" offer"+
+    (counts.orders!=null?", "+counts.orders+" order":"")+
+    (counts.staff!=null?", "+counts.staff+" staff":"")+
+    (errors.length?" | Fail: "+errors.join("; "):"");
+  backendNote(summary, counts); save(); render();
+  toast((errors.length?"⚠️ ":"✅ ")+summary);
+}
+async function pushToSupabase(){
+  if(S.role==="Customer") return;
+  if(!supabaseReady()){ toast("Age Admin → Team theke Supabase URL + anon key save korun"); return; }
+  if(!sbToken()){ toast("Push-er jonno age Supabase login korun (staff/owner email)"); return; }
+  try{
+    /* Existing real products-e local seed push kora hoy na — product Admin theke edit korlei sync hobe */
+    const offers = await sbFetch("/rest/v1/offers?on_conflict=code", {method:"POST",
+      headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+      body:JSON.stringify(S.offers.map(offerPayload))});
+    (offers||[]).forEach(r=>{ const o=S.offers.find(x=>String(x.code).toUpperCase()===String(r.code).toUpperCase()); if(o) o.supabaseId=r.id; });
+    const summary = "Push: "+(offers||[]).length+" offer backend-e geche (real product Supabase-ei ache)";
+    backendNote(summary, {offers:(offers||[]).length});
+    save(); render(); toast("✅ "+summary);
+  }catch(err){
+    backendNote("Push fail: "+err.message);
+    toast("⚠️ Push fail: "+err.message+" — add-on SQL run + staff login check korun");
+    render();
+  }
+}
+function backendPanelHTML(){
+  const ready = supabaseReady(), signedIn = !!sbToken();
+  const b = S.backend||{}, c = b.counts||{};
+  let sbEmail=""; try{ sbEmail = sessionStorage.getItem("rgb_sb_email")||""; }catch(e){}
+  return `<div class="panel sb-panel"><h3>🗄️ ${t("backendSync")}
+  <span class="status ${ready?"green":"amber"}">${ready?t("backendConnected"):t("sbNotConnected")}</span>
+  <span class="status ${signedIn?"green":"grey"}">${signedIn?t("backendSignedIn"):t("backendNotSignedIn")}</span></h3>
+  <p class="muted">${ready?(signedIn?"✅ "+esc(sbEmail):t("backendNotSignedIn")):t("backendNotConnected")}<br>
+  ${t("backendLast")}: ${b.lastSync?esc(new Date(b.lastSync).toLocaleString()):t("backendNever")}${b.lastResult?" — "+esc(b.lastResult):""}<br>
+  Product: ${c.products||0} • Offer: ${c.offers||0} • Order: ${c.orders||0} • Staff: ${c.staff||0}</p>
+  ${ready&&!signedIn?`<form onsubmit="supabaseSignIn(event)">
+  <label>Staff/Owner Email (Supabase Auth)</label><input name="sbEmail" type="email" required placeholder="owner@example.com" autocomplete="username">
+  <label>Password</label><input name="sbPass" type="password" required placeholder="••••••••" autocomplete="current-password">
+  <button class="btn btn-pink btn-block" style="margin-top:12px">${t("sbSignIn")}</button></form>`:""}
+  <div class="row-wrap" style="margin-top:10px">
+  <button class="btn btn-pink btn-sm" onclick="pullFromSupabase()">⬇️ ${t("backendPull")}</button>
+  <button class="btn btn-ghost btn-sm" onclick="pushToSupabase()">⬆️ ${t("backendPush")}</button>
+  ${signedIn?`<button class="btn btn-ghost btn-sm" onclick="supabaseSignOut()">Supabase Logout</button>`:""}
+  </div>
+  <p class="muted">${t("backendAddonNote")}</p>
+  <p class="muted">🔒 ${t("payOwnerOnly")}</p></div>`;
+}
+
 function adminModerators(){
-  if(!isOwner()) return `<div class="empty">Moderator manage shudhu Owner Admin korte parbe.</div>`;
+  if(!isOwner()) return `<div class="empty">Team/Staff manage shudhu Owner Admin korte parbe. Moderator/Staff ei page dekhte parbe na.</div>`;
   const perms=[["order","Order Dekhte Parbe"],["product","Product Add Korte Parbe"],["payview","Payment Status Dekhte Parbe (verify na)"],["chat","Customer Chat + Voice"],["delivery","Delivery Update"]];
-  return `<form class="panel" onsubmit="addModerator(event)"><h3>${iconSvg("shield","head-svg")} Moderator Add Korun <span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span></h3><p class="muted">Owner Admin Panel</p>
-  <label>Moderator-er Naam</label><input name="name" required placeholder="Moderator-er naam">
+  const cfg = supabaseCfg(), ready = supabaseReady(), signedIn = !!sbToken();
+  let sbEmail=""; try{ sbEmail = sessionStorage.getItem("rgb_sb_email")||""; }catch(e){}
+  return `<div class="panel sb-panel"><h3>🗄️ ${t("supabaseTitle")} <span class="status ${ready?"green":"amber"}">${ready?t("sbConnected"):t("sbNotConnected")}</span></h3>
+  <p class="muted">${t("supabaseNote")}<br><b>⚠️ ${t("sbWarn")}</b></p>
+  <form onsubmit="saveSupabase(event)">
+  <label>${t("sbUrl")}</label><input name="sbUrl" value="${esc(cfg.url||"")}" placeholder="https://xxxx.supabase.co" autocomplete="off">
+  <label>${t("sbAnon")}</label><input name="sbAnon" value="${esc(cfg.anonKey||"")}" placeholder="eyJhbGciOi..." autocomplete="off">
+  <button class="btn btn-pink btn-block" style="margin-top:12px">${t("sbSave")}</button></form>
+  ${ready?`<h3 style="margin-top:18px">${t("sbOwnerLogin")}</h3>
+  ${signedIn?`<p class="muted">✅ ${t("sbSignedIn")}${sbEmail?" — "+esc(sbEmail):""}</p>
+  <div class="row-wrap"><button class="btn btn-pink btn-sm" onclick="syncStaffFromSupabase()">🔄 ${t("sbSync")}</button>
+  <button class="btn btn-ghost btn-sm" onclick="supabaseSignOut()">Logout</button></div>`
+  :`<form onsubmit="supabaseSignIn(event)">
+  <label>Owner Email</label><input name="sbEmail" type="email" required placeholder="owner@example.com" autocomplete="username">
+  <label>Owner Password (Supabase Auth)</label><input name="sbPass" type="password" required placeholder="••••••••" autocomplete="current-password">
+  <button class="btn btn-pink btn-block" style="margin-top:12px">${t("sbSignIn")}</button></form>
+  <div class="row-wrap" style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="syncStaffFromSupabase()">🔄 ${t("sbSync")}</button></div>`}
+  <p class="muted">Real login invite-er jonno Supabase Dashboard → Authentication → Users theke staff-er email-e invite pathan, ba staff oi email diye sign up korbe. Guide: SUPABASE-SETUP-BANGLA.md</p>`:""}
+  </div>
+  <form class="panel" onsubmit="addModerator(event)"><h3>${iconSvg("shield","head-svg")} ${t("teamAdd")} <span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span></h3><p class="muted">Owner Admin Panel — Admin, Moderator, Staff add korun</p>
+  <label>${t("staffName")}</label><input name="name" required placeholder="Naam likhun">
+  <label>${t("staffEmail")}</label><input name="email" type="email" placeholder="staff@example.com">
   <label>Country Select Korun</label>
   <div class="row"><label class="method sel" style="flex:1"><input type="radio" name="code" value="+880" checked><span>🇧🇩 <strong>+880</strong><br><span class="muted">Bangladesh</span></span></label>
   <label class="method" style="flex:1"><input type="radio" name="code" value="+966"><span>🇸🇦 <strong>+966</strong><br><span class="muted">Saudi Arabia</span></span></label></div>
   <label>Phone / WhatsApp Number</label><input name="phone" required placeholder="1XXXXXXXXX / 5XXXXXXXX">
   <label>Login Method</label><select name="login"><option>WhatsApp OTP</option><option>SMS OTP</option><option>Email Login</option></select>
-  <label>Role Select Korun</label><select name="role"><option>Moderator</option><option>Admin</option><option>Rider</option><option>Support</option></select>
+  <label>${t("staffRole")}</label><select name="role">${STAFF_ROLES.map(r=>`<option ${r==="Moderator"?"selected":""}>${r}</option>`).join("")}</select>
+  <label>${t("staffStatus")}</label><select name="status"><option value="active">${t("active")}</option><option value="inactive">${t("inactive")}</option></select>
   <h3>Permission</h3>
   ${perms.map(p=>`<label class="toggle"><span>${p[1]}</span><input type="checkbox" name="perm_${p[0]}" checked></label>`).join("")}
-  <button class="btn btn-pink btn-block big-btn" style="margin-top:14px">✈️ Moderator Invite Pathan</button>
-  <p class="muted">Bangladesh thekeo moderator kaj korte parbe (+880 number diye).</p></form>
-  <h3>Team Members (${S.moderators.length})</h3>
+  <p class="muted">🔒 ${t("payOwnerOnly")}</p>
+  <button class="btn btn-pink btn-block big-btn" style="margin-top:14px">✈️ ${t("teamAdd")}</button>
+  <p class="muted">Bangladesh thekeo moderator/staff kaj korte parbe (+880 number diye). ${ready?"Supabase-eo save hobe.":"Supabase connect korle live sync hobe."}</p></form>
+  <h3>${t("teamMembers")} (${S.moderators.length})</h3>
   ${S.moderators.map(m=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
-    <strong style="color:var(--navy)">${esc(m.name)}</strong><span class="status blue">${esc(m.role)}</span></div>
-    <div class="muted">${esc(m.phone)} • ${esc(m.login)}<br>Permission: ${Object.entries(m.perms).filter(([,v])=>v).map(([k])=>k).join(", ")||"nai"}</div>
+    <strong style="color:var(--navy)">${esc(m.name)}</strong>
+    <span><span class="status blue">${esc(m.role)}</span> <span class="status ${m.status==="inactive"?"amber":"green"}">${m.status==="inactive"?t("inactive"):t("active")}</span>${m.supabaseId?' <span class="status green">Supabase ✓</span>':""}</span></div>
+    <div class="muted">${m.email?"✉️ "+esc(m.email)+"<br>":""}${esc(m.phone)} • ${esc(m.login||"")}<br>Permission: ${Object.entries(m.perms||{}).filter(([,v])=>v).map(([k])=>k).join(", ")||"nai"}</div>
+    <label>${t("staffRole")}</label><select onchange="changeStaffRole('${m.id}',this.value)">${STAFF_ROLES.map(r=>`<option ${m.role===r?"selected":""}>${r}</option>`).join("")}</select>
     <div class="row-wrap" style="margin-top:10px">
-    <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${m.phone.replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum "+m.name+", apnake ROYAL GIFT BOX SA app-e "+m.role+" hisebe invite kora hoyeche.")}">WhatsApp Invite</a>
-    <button class="btn btn-danger btn-sm" onclick="removeModerator('${m.id}')">Remove</button></div></div>`).join("")||'<div class="empty">Ekhono moderator add kora hoy nai</div>'}`;
+    <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${String(m.phone||"").replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum "+m.name+", apnake ROYAL GIFT BOX SA app-e "+m.role+" hisebe add kora hoyeche.")}">WhatsApp Invite</a>
+    <button class="btn btn-ghost btn-sm" onclick="toggleStaffStatus('${m.id}')">${m.status==="inactive"?t("active"):t("inactive")} Korun</button>
+    <button class="btn btn-danger btn-sm" onclick="removeModerator('${m.id}')">${t("remove")}</button></div></div>`).join("")||'<div class="empty">Ekhono team member add kora hoy nai</div>'}`;
 }
-function addModerator(e){
-  e.preventDefault(); if(!isOwner()){ toast("Shudhu Admin moderator add korte parbe"); return; } const f=new FormData(e.target);
+async function addModerator(e){
+  e.preventDefault(); if(!isOwner()){ toast("Shudhu Owner Admin team member add korte parbe"); return; }
+  const f=new FormData(e.target);
+  const email=String(f.get("email")||"").trim().toLowerCase();
+  if(email && S.moderators.some(m=>(m.email||"").toLowerCase()===email)){ toast("Ei email diye already team member ache"); return; }
   const perms={}; ["order","product","payview","chat","delivery"].forEach(k=>perms[k]=!!f.get("perm_"+k));
-  S.moderators.unshift({id:uid("m"),name:f.get("name"),phone:f.get("code")+f.get("phone"),login:f.get("login"),role:f.get("role"),perms});
-  save(); toast("Moderator add hoyeche"); render();
+  const member={id:uid("m"),name:f.get("name"),email:email,phone:f.get("code")+String(f.get("phone")||"").replace(/^0+/,""),
+                login:f.get("login"),role:f.get("role"),status:f.get("status")||"active",perms:perms,supabaseId:""};
+  S.moderators.unshift(member); save(); render();
+  if(supabaseReady()){
+    try{ await sbInsertStaff(member); save(); render();
+      toast("✅ "+member.role+" add hoyeche + Supabase-e sync hoyeche");
+    }catch(err){ toast(member.role+" local-e add hoyeche, kintu Supabase sync fail: "+err.message); }
+  }else{
+    toast("✅ "+member.role+" add hoyeche (local) — Supabase connect korle live sync hobe");
+  }
 }
-function removeModerator(id){ if(!isOwner()){ toast("Shudhu Admin moderator remove korte parbe"); return; } if(confirm("Moderator remove korben?")){S.moderators=S.moderators.filter(m=>m.id!==id);save();render();} }
+async function removeModerator(id){
+  if(!isOwner()){ toast("Shudhu Owner Admin team member remove korte parbe"); return; }
+  const m=S.moderators.find(x=>x.id===id); if(!m) return;
+  if(!confirm(m.name+" ("+m.role+") remove korben?")) return;
+  S.moderators=S.moderators.filter(x=>x.id!==id); save(); render();
+  if(supabaseReady() && (m.supabaseId||m.email)){
+    try{ await sbDeleteStaff(m); toast("✅ Remove hoyeche + Supabase thekeo delete hoyeche"); }
+    catch(err){ toast("Local-e remove hoyeche, Supabase delete fail: "+err.message); }
+  }else toast("Remove hoyeche");
+}
+async function toggleStaffStatus(id){
+  if(!isOwner()) return;
+  const m=S.moderators.find(x=>x.id===id); if(!m) return;
+  m.status = m.status==="inactive" ? "active" : "inactive"; save(); render();
+  if(supabaseReady() && m.supabaseId){
+    try{ await sbUpdateStaff(m); toast("✅ Status update + Supabase sync hoyeche"); }
+    catch(err){ toast("Status local-e update hoyeche, Supabase sync fail: "+err.message); }
+  }else toast("Status: "+m.status);
+}
+async function changeStaffRole(id, role){
+  if(!isOwner()) return;
+  const m=S.moderators.find(x=>x.id===id); if(!m) return;
+  m.role=role; save(); render();
+  if(supabaseReady() && m.supabaseId){
+    try{ await sbUpdateStaff(m); toast("✅ Role update + Supabase sync hoyeche"); }
+    catch(err){ toast("Role local-e update hoyeche, Supabase sync fail: "+err.message); }
+  }else toast("Role: "+role);
+}
 function adminSettings(){
   if(!isOwner()) return `<div class="empty">Islami Bank, bKash, Nagad shoho sob payment account shudhu Owner Admin handle korbe. Moderator settings dekhte/change korte parbe na.</div>`;
   const s=S.settings;
@@ -732,7 +1286,7 @@ function saveSettings(e){
   S.settings.sarRate=+f.get("sarRate")||24.5;
   S.settings.islami={name:f.get("islName"),number:f.get("islNumber"),branch:f.get("islBranch")};
   S.settings.bkash=f.get("bkash"); S.settings.nagad=f.get("nagad"); S.settings.saudiBank=f.get("saudiBank");
-  save(); toast("Settings save hoyeche"); render();
+  save(); toast("Settings save hoyeche"); render(); sbSyncSettings();
 }
 
 /* ---------- Help chat ---------- */
@@ -760,7 +1314,7 @@ function vChat(){
 function sendChat(e){
   e.preventDefault();
   const inp=document.getElementById("chatText"), text=inp.value.trim(); if(!text)return;
-  S.chat.push({from:"me",text,at:Date.now()}); save(); render();
+  S.chat.push({from:"me",text,at:Date.now()}); save(); render(); sbInsertChat(text);
   setTimeout(()=>{ S.chat.push({from:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah.",at:Date.now()}); save(); if(view.name==="chat")render(); },900);
 }
 function sendChatPhoto(input){
@@ -797,5 +1351,7 @@ function render(){
     v==="product"?vProduct(view.param): v==="order"?vOrder(): v==="payment"?vPayment(view.param):
     v==="profile"?vProfile(): v==="myorders"?vMyOrders(): v==="admin"?vAdmin():
     v==="chat"?vChat(): vHome();
+  renderFilterSheet();
 }
 render();
+loadBackendCatalog(false); /* Supabase connect thakle product/offer backend theke ashbe, na thakle local */
