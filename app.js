@@ -67,7 +67,10 @@ if(!Array.isArray(S.moderators)) S.moderators=[];
 S.settings = S.settings || {};
 if(!S.settings.supabase) S.settings.supabase = {url:"",anonKey:""};
 if(!S.backend) S.backend = {lastSync:"",lastResult:"",counts:{}};
-S.moderators.forEach(m=>{ if(!m.email) m.email=""; if(!m.status) m.status="active"; if(!m.perms) m.perms={}; if(!m.login) m.login="WhatsApp OTP"; });
+S.moderators.forEach(m=>{ if(!m.email) m.email=""; if(!m.status) m.status="active"; if(!m.perms) m.perms={}; if(!m.login) m.login="Email Login"; });
+/* Login-based role: UI theke Admin neya jabe na. Supabase session na thakle staff role thakbe na. */
+try{ if(!sessionStorage.getItem("rgb_sb_token")){ S.role="Customer"; S.isOwner=false; } }catch(e){ S.role="Customer"; S.isOwner=false; }
+if(!["Customer","Admin","Moderator","Staff","Rider","Support"].includes(S.role)) S.role="Customer";
 /* First-screen mockup migration: real cropped photos + exact names/prices */
 (function(){const M={p1:["Rose Flower Bouquet",1450,59,"12 Red Roses • Premium Wrap","prod-rose.jpg"],p2:["Chocolate Box",1250,49,"16 Pcs • Imported Choco","prod-chocolate.jpg"],p3:["Birthday Combo",2450,89,"Cake + Gift + Card","prod-birthday.jpg"],p4:["Luxury Watch",3850,139,"Elegant • Gift Box Packing","prod-watch.jpg"]};
 const OLD=["Rose Flower Bouquet","Chocolate Box Premium","Birthday Surprise Combo","Luxury Watch Gift","Chocolate Box","Birthday Combo","Luxury Watch"];
@@ -79,13 +82,13 @@ save();
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
 let filters = {occasion:"All", price:"all", inStock:false, best:false};
 let draftFilters = null, filterOpen = false;
-let pendingOrder = null, payMode = "advance", demoOTP = "", loginPhone = "", recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
+let pendingOrder = null, payMode = "advance", authMode = "login", recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
 const app = document.getElementById("app");
 
 /* ---------- Bangla / English language ---------- */
-let LANG = "bn";
-try{ LANG = localStorage.getItem("rgb_lang") || "bn"; }catch(e){}
-if(!["bn","en"].includes(LANG)){ LANG="bn"; try{localStorage.setItem("rgb_lang","bn");}catch(e){} }
+let LANG = "en"; /* Mahmud: customer link open korle English first */
+try{ LANG = localStorage.getItem("rgb_lang") || "en"; }catch(e){}
+if(!["bn","en"].includes(LANG)){ LANG="en"; try{localStorage.setItem("rgb_lang","en");}catch(e){} }
 const T = {
 bn:{home:"হোম",navOrder:"অর্ডার",catalog:"ক্যাটালগ",offer:"অফার",profile:"প্রোফাইল",search:"গিফট খুঁজুন...",filter:"ফিল্টার",
 heroKicker:"— রিয়াদে বাংলাদেশিদের জন্য —",hero1:"সৌদিতে",hero2:"সারপ্রাইজ গিফট",hero3:"পাঠান",
@@ -173,11 +176,19 @@ sbConnected:"Supabase saved",sbNotConnected:"Supabase not connected yet",sbOwner
 sbSignIn:"Sign in to Supabase",sbSignedIn:"Signed in to Supabase",sbWarn:"Never put the service_role key in the app — anon/public key only.",
 backendSync:"Backend Sync (Supabase)",backendPull:"Pull from Supabase",backendPush:"Push Local Offers",backendConnected:"Backend connected",backendNotConnected:"Backend not connected — add URL + anon key in Admin → Team",backendSignedIn:"Signed in to Supabase",backendNotSignedIn:"Not signed in to Supabase (sign in to sync)",backendLast:"Last sync",backendNever:"No sync yet",
 backendAddonNote:"✅ Existing products are live-connected. For Order/Staff/Payment backend, run supabase-setup.sql (safe add-on) once and sign in as Owner — existing products/orders/staff/settings tables are untouched.",payOwnerOnly:"Payment accounts (Islami Bank, bKash, Nagad, STC Pay) are handled by the Owner Admin only — Admin/Moderator/Staff cannot see Settings or change payment status."});
-function t(k){ return (T[LANG]&&T[LANG][k]) || T.bn[k] || k; }
+Object.assign(T.bn,{loginIdPh:"ইউজারনেম, ইমেইল বা মোবাইল নম্বর",password:"পাসওয়ার্ড",logIn:"লগ ইন",forgotPass:"পাসওয়ার্ড ভুলে গেছেন?",
+createAccount:"নতুন অ্যাকাউন্ট তৈরি করুন",signUp:"সাইন আপ",fullName:"পুরো নাম",emailAddr:"ইমেইল ঠিকানা",
+alreadyAccount:"ইতিমধ্যে অ্যাকাউন্ট আছে?",guestBrowse:"অতিথি হিসেবে কেনাকাটা করুন",resetPass:"পাসওয়ার্ড রিসেট লিংক পাঠান",
+backToLogin:"লগ ইনে ফিরুন",adminPanel:"অ্যাডমিন প্যানেল",myAccount:"আমার অ্যাকাউন্ট"});
+Object.assign(T.en,{loginIdPh:"Username, email or mobile number",password:"Password",logIn:"Log in",forgotPass:"Forgot password?",
+createAccount:"Create new account",signUp:"Sign up",fullName:"Full name",emailAddr:"Email address",
+alreadyAccount:"Already have an account?",guestBrowse:"Continue as guest",resetPass:"Send password reset link",
+backToLogin:"Back to log in",adminPanel:"Admin Panel",myAccount:"My Account"});
+function t(k){ return (T[LANG]&&T[LANG][k]) || T.en[k] || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
 function payLabel(s){ return {"Unpaid":t("psUnpaid"),"Advance Paid":t("psAdvance"),"Full Paid":t("psFull")}[s]||s; }
-function setLang(l){ LANG=["bn","en"].includes(l)?l:"bn"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
+function setLang(l){ LANG=["bn","en"].includes(l)?l:"en"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
 function applyChrome(){
   document.documentElement.lang=LANG;
   document.documentElement.dir="ltr";
@@ -216,7 +227,6 @@ function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" al
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 function go(name, param){ view={name,param}; render(); window.scrollTo({top:0}); }
-function setRole(r){ S.role=r; save(); toast(r+" view"); go(r==="Customer"?"profile":"admin"); }
 function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S.favs.splice(i,1); else S.favs.push(id); save(); render(); }
 function pageHead(title, back, right){ return `<div class="page-head"><button class="round-btn" onclick="go('${back||"home"}')" aria-label="Back">‹</button><h2>${title}</h2><span class="page-head-right">${right||'<span class="gift-badge">🎁</span>'}</span></div>`; }
 function deliveryBDT(city){ return Math.round((S.settings.deliverySAR[city] ?? S.settings.deliverySAR.Onno ?? 15) * S.settings.sarRate); }
@@ -429,7 +439,7 @@ function startOrder(id, withAddons){
   go("order");
 }
 function phoneField(prefix,label,val){
-  return `<label>${label}</label><div class="row"><select name="${prefix}Code" style="flex:0 0 118px">
+  return `${label?`<label>${label}</label>`:""}<div class="row"><select name="${prefix}Code" style="flex:0 0 118px">
   <option value="+880">🇧🇩 +880</option><option value="+966">🇸🇦 +966</option></select>
   <input name="${prefix}" required placeholder="1XXXXXXXXX / 5XXXXXXXX" value="${esc(val||"")}"></div>`;
 }
@@ -552,44 +562,178 @@ function submitPayment(e,id){
   if(isOwner()) sbSyncOrderPayment(o); /* paid/pay_status backend-e shudhu Owner/Admin */
 }
 
-/* ---------- Customer account ---------- */
+/* ---------- Customer account: Instagram-style login / sign up ---------- */
+function authBrand(){
+  return `<div class="auth-brand">
+    <img class="auth-logo" src="logo-icon.png" alt="ROYAL GIFT BOX SA logo">
+    <div class="auth-name"><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></div>
+  </div>`;
+}
+function showAuth(mode){ authMode = mode; view = {name:"profile"}; render(); window.scrollTo({top:0}); }
+function vAuth(){
+  const langBtns = `<div class="auth-lang lang-toggle" role="group" aria-label="Language / ভাষা">
+    <button class="${LANG==="bn"?"active":""}" onclick="setLang('bn')">বাংলা</button><button class="${LANG==="en"?"active":""}" onclick="setLang('en')">EN</button></div>`;
+  let body = "";
+  if(authMode==="signup"){
+    body = `<form class="auth-form" onsubmit="doSignup(event)">
+      <input name="name" required autocomplete="name" placeholder="${t("fullName")}">
+      ${phoneField("phone","")}
+      <input name="email" type="email" required autocomplete="email" placeholder="${t("emailAddr")}">
+      <input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="${t("password")}">
+      <button class="auth-pill auth-pill-main">${t("signUp")}</button>
+    </form>
+    <p class="auth-switch">${t("alreadyAccount")} <button type="button" class="auth-link" onclick="showAuth('login')">${t("logIn")}</button></p>`;
+  } else if(authMode==="forgot"){
+    body = `<form class="auth-form" onsubmit="doForgot(event)">
+      <input name="identifier" required autocomplete="username" placeholder="${t("loginIdPh")}">
+      <button class="auth-pill auth-pill-main">${t("resetPass")}</button>
+    </form>
+    <p class="auth-switch"><button type="button" class="auth-link" onclick="showAuth('login')">${t("backToLogin")}</button></p>`;
+  } else {
+    body = `<form class="auth-form" onsubmit="doLogin(event)">
+      <input name="identifier" required autocomplete="username" placeholder="${t("loginIdPh")}">
+      <input name="password" type="password" required autocomplete="current-password" placeholder="${t("password")}">
+      <button class="auth-pill auth-pill-main">${t("logIn")}</button>
+    </form>
+    <p class="auth-forgot"><button type="button" class="auth-link" onclick="showAuth('forgot')">${t("forgotPass")}</button></p>
+    <div class="auth-spacer"></div>
+    <button type="button" class="auth-pill auth-pill-outline" onclick="showAuth('signup')">${t("createAccount")}</button>`;
+  }
+  return `<section class="auth-wrap">
+    <button class="auth-back" onclick="go('home')" aria-label="Back">‹</button>${langBtns}
+    ${authBrand()}${body}
+    <p class="auth-guest"><button type="button" class="auth-link muted-link" onclick="go('home')">${t("guestBrowse")}</button></p>
+  </section>`;
+}
 function vProfile(){
   const u = S.user;
-  return `${pageHead(t("account"),"home",'<button class="round-btn" onclick="go(\'chat\')">🔔</button>')}
-  <div class="panel"><h3>${t("accountType")}</h3>
-  <div class="row-wrap">${["Customer","Admin","Moderator"].map(r=>`<button class="btn ${S.role===r?"btn-pink":"btn-ghost"}" onclick="setRole('${r}')">${r}</button>`).join("")}</div>
-  <p class="muted">${t("roleNote")}</p></div>
-  ${u?`<div class="panel"><h3>${t("greeting")}, ${esc(u.name)}</h3><p class="muted">${esc(u.phone)}</p>
-    <div class="row-wrap"><button class="btn btn-pink" onclick="go('myorders')">📦 ${t("myOrders")}</button>
+  if(!u) return vAuth();
+  const isStaff = S.role!=="Customer";
+  return `${pageHead(t("myAccount"),"home",'<button class="round-btn" onclick="go(\'chat\')">🔔</button>')}
+  <div class="panel"><h3>${t("greeting")}, ${esc(u.name||"Customer")}</h3>
+    <p class="muted">${esc(u.email||"")}${u.phone?"<br>"+esc(u.phone):""}</p>
+    <p><span class="status ${isStaff?"blue":"green"}">${esc(S.role)}${S.isOwner?" (Owner)":""}</span></p>
+    <div class="row-wrap">
+    ${isStaff?`<button class="btn btn-pink" onclick="go('admin')">👑 ${t("adminPanel")}</button>`:""}
+    <button class="btn ${isStaff?"btn-ghost":"btn-pink"}" onclick="go('myorders')">📦 ${t("myOrders")}</button>
     <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} ${t("helpChat")}</button>
-    <button class="btn btn-danger" onclick="S.user=null;save();render()">${t("logout")}</button></div></div>`
-  :`<form class="panel" onsubmit="sendOTP(event)"><h3>${t("loginSignup")}</h3><p class="muted">${t("phoneLogin")}</p>
-    <label>${t("yourName")}</label><input name="name" required placeholder="${t("namePh")}">
-    ${phoneField("phone",t("mobile"))}
-    <button class="btn btn-pink btn-block big-btn" style="margin-top:14px">${t("otpVerify")} →</button>
-    <p class="muted" style="text-align:center">— ${t("or")} —</p><button type="button" class="btn btn-ghost btn-block" onclick="toast('Google login shighroi ashche')"><b style="color:#ea4335">G</b> ${t("google")}</button>
-    <p class="muted small-note">Demo OTP code screen-e dekhano hobe.</p></form>
-    ${demoOTP?`<form class="panel" onsubmit="verifyOTP(event)"><h3>OTP Verify</h3>
-    <div class="notice">Demo OTP code: <strong>${demoOTP}</strong></div>
-    <label>OTP Code</label><input name="otp" required inputmode="numeric" placeholder="4 digit code">
-    <button class="btn btn-pink btn-block" style="margin-top:12px">${t("otpVerify")}</button></form>`:""}`}
+    <button class="btn btn-danger" onclick="doLogout()">${t("logout")}</button></div></div>
   ${S.savedReceiver?`<div class="panel"><h3>${t("savedAddr")}</h3><p><strong>${esc(S.savedReceiver.name)}</strong><br><span class="muted">${esc(S.savedReceiver.address)}, ${esc(S.savedReceiver.city)}</span></p></div>`:""}
   <div class="panel"><h3>${t("help")}</h3><div class="row-wrap">
   <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} App-e Chat / Voice</button>
   <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar help lagbe")}">${WA_ICON} WhatsApp Help</a></div></div>`;
 }
-function sendOTP(e){
-  e.preventDefault(); const f=new FormData(e.target);
-  loginPhone = f.get("phoneCode")+f.get("phone");
-  S._loginName = f.get("name");
-  demoOTP = String(Math.floor(1000+Math.random()*9000)); save(); render();
-  toast("OTP pathano hoyeche");
+function phoneEmailMap(){
+  try{ return JSON.parse(localStorage.getItem("rgb_phone_email")||"{}"); }catch(e){ return {}; }
 }
-function verifyOTP(e){
-  e.preventDefault(); const f=new FormData(e.target);
-  if(String(f.get("otp")).trim()!==demoOTP){ toast("OTP bhul hoyeche"); return; }
-  S.user={name:S._loginName||"Customer",phone:loginPhone}; demoOTP=""; save();
-  toast("Login hoyeche"); go("myorders");
+function rememberPhoneEmail(phone,email){
+  if(!phone||!email) return;
+  const m = phoneEmailMap(); m[String(phone).replace(/\D/g,"")] = String(email).toLowerCase();
+  try{ localStorage.setItem("rgb_phone_email", JSON.stringify(m)); }catch(e){}
+}
+function identifierToEmail(id){
+  const v = String(id||"").trim();
+  if(v.includes("@")) return v.toLowerCase();
+  const digits = v.replace(/\D/g,"");
+  if(digits.length>=7){
+    const m = phoneEmailMap();
+    return m[digits] || m["880"+digits.replace(/^0/,"")] || m["966"+digits.replace(/^0/,"")] || "";
+  }
+  return "";
+}
+async function resolveRole(email){
+  /* Role backend thekei asbe: owner RPC, tarpor staff_members. Fail hole Customer. */
+  let role = "Customer", owner = false, staffName = "", staffPhone = "";
+  try{
+    const isOwn = await sbFetch("/rest/v1/rpc/is_owner", {method:"POST", body:"{}"});
+    if(isOwn===true){ owner = true; role = "Admin"; }
+  }catch(e){}
+  if(!owner){
+    try{
+      const r = await sbFetch("/rest/v1/rpc/current_staff_role", {method:"POST", body:"{}"});
+      const map = {admin:"Admin",moderator:"Moderator",staff:"Staff",rider:"Rider",support:"Support"};
+      if(r && map[String(r).toLowerCase()]) role = map[String(r).toLowerCase()];
+    }catch(e){}
+  }
+  if(role==="Customer"){
+    try{
+      const rows = await sbFetch("/rest/v1/staff_members?select=role,status,name,phone&email=eq."+encodeURIComponent(email), {method:"GET"});
+      const row = (rows||[]).find(x=>String(x.status||"active")==="active");
+      if(row){
+        const map = {admin:"Admin",moderator:"Moderator",staff:"Staff",rider:"Rider",support:"Support"};
+        role = map[String(row.role||"").toLowerCase()] || "Staff";
+        staffName = row.name||""; staffPhone = row.phone||"";
+      }
+    }catch(e){
+      toast(LANG==="bn" ? "Staff check kora jay nai — Customer hisebe login hoyeche. Add-on SQL run kora ache kina check korun."
+                        : "Could not check staff role — signed in as Customer. Please check the add-on SQL is run.");
+    }
+  }
+  return {role, owner, staffName, staffPhone};
+}
+async function finishAuth(data, fallback){
+  fallback = fallback || {};
+  if(!data || !data.access_token) throw new Error("Login hoy nai");
+  const user = data.user || {};
+  const meta = user.user_metadata || {};
+  const email = String(user.email || fallback.email || "").toLowerCase();
+  try{ sessionStorage.setItem("rgb_sb_token", data.access_token);
+       sessionStorage.setItem("rgb_sb_email", email); }catch(e){}
+  const r = await resolveRole(email);
+  S.role = r.role; S.isOwner = !!r.owner;
+  S.user = {name: meta.name || fallback.name || r.staffName || email.split("@")[0] || "Customer",
+            email: email, phone: meta.phone || fallback.phone || r.staffPhone || ""};
+  rememberPhoneEmail(S.user.phone, email);
+  save();
+  toast("✅ " + (LANG==="bn" ? "Login hoyeche" : "Logged in") + " — " + S.role);
+  go(S.role==="Customer" ? "myorders" : "admin");
+}
+async function doLogin(e){
+  e.preventDefault(); const f = new FormData(e.target);
+  const email = identifierToEmail(f.get("identifier"));
+  if(!email){ toast(LANG==="bn" ? "Email diye login korun — phone/username diye login ekhono chalu hoy nai. Notun hole Create new account korun."
+                                : "Please log in with your email — phone/username login is not active yet. New here? Create new account."); return; }
+  if(!supabaseReady()){ toast("Supabase connect kora nai"); return; }
+  try{
+    const data = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST", anon:true,
+      body:JSON.stringify({email:email, password:String(f.get("password")||"")})});
+    await finishAuth(data, {email:email});
+  }catch(err){ toast((LANG==="bn"?"Login fail: ":"Login failed: ") + err.message); }
+}
+async function doSignup(e){
+  e.preventDefault(); const f = new FormData(e.target);
+  const email = String(f.get("email")||"").trim().toLowerCase();
+  const phone = String(f.get("phoneCode")||"") + String(f.get("phone")||"").trim();
+  const name = String(f.get("name")||"").trim();
+  if(!supabaseReady()){ toast("Supabase connect kora nai"); return; }
+  try{
+    const data = await sbFetch("/auth/v1/signup", {method:"POST", anon:true,
+      body:JSON.stringify({email:email, password:String(f.get("password")||""),
+        data:{name:name, phone:phone}})});
+    rememberPhoneEmail(phone, email);
+    if(data && data.access_token){ await finishAuth(data, {email:email, name:name, phone:phone}); }
+    else{
+      toast(LANG==="bn" ? "Account toiri hoyeche — email verify kore tarpor Log in korun."
+                        : "Account created — please verify your email, then log in.");
+      showAuth("login");
+    }
+  }catch(err){ toast((LANG==="bn"?"Sign up fail: ":"Sign up failed: ") + err.message); }
+}
+async function doForgot(e){
+  e.preventDefault(); const f = new FormData(e.target);
+  const email = identifierToEmail(f.get("identifier"));
+  if(!email){ toast(LANG==="bn" ? "Password reset-er jonno email din." : "Enter your email for password reset."); return; }
+  try{
+    await sbFetch("/auth/v1/recover", {method:"POST", anon:true, body:JSON.stringify({email:email})});
+    toast(LANG==="bn" ? "Password reset link email-e pathano hoyeche." : "Password reset link sent to your email.");
+    showAuth("login");
+  }catch(err){ toast((LANG==="bn"?"Reset fail: ":"Reset failed: ") + err.message); }
+}
+function doLogout(){
+  try{ sessionStorage.removeItem("rgb_sb_token"); sessionStorage.removeItem("rgb_sb_email"); }catch(e){}
+  S.user = null; S.role = "Customer"; S.isOwner = false; authMode = "login"; save();
+  toast(LANG==="bn" ? "Logout hoyeche" : "Logged out");
+  go("profile");
 }
 function stepsHTML(status){
   const idx = STATUSES.indexOf(status);
@@ -618,8 +762,9 @@ function vMyOrders(){
 }
 
 /* ---------- Admin / Moderator ---------- */
-function isOwner(){ return S.role==="Admin"; }
+function isOwner(){ return S.role==="Admin" && !!S.isOwner; } /* payment/settings/team shudhu Owner */
 function vAdmin(){
+  if(!S.user || S.role==="Customer") return vAuth();
   const allTabs=[["dashboard",t("dashboard")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("team")],["settings",t("settings")]];
   const tabs=allTabs.filter(t=>isOwner()||!["moderators","settings"].includes(t[0]));
   if(!isOwner()&&["moderators","settings"].includes(adminTab)) adminTab="dashboard";
@@ -826,22 +971,17 @@ function saveSupabase(e){
   render(); if(url&&anonKey) loadBackendCatalog(true);
 }
 async function supabaseSignIn(e){
-  e.preventDefault(); if(S.role==="Customer"){ toast("Staff/Admin view theke login korun"); return; }
+  e.preventDefault();
   if(!supabaseReady()){ toast("Age Project URL + anon key save korun"); return; }
   const f = new FormData(e.target);
   try{
     const data = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST",
       body:JSON.stringify({email:String(f.get("sbEmail")||"").trim(), password:String(f.get("sbPass")||"")})});
     if(!data || !data.access_token) throw new Error("Login hoy nai");
-    try{ sessionStorage.setItem("rgb_sb_token", data.access_token);
-         sessionStorage.setItem("rgb_sb_email", String(f.get("sbEmail")||"").trim()); }catch(err){}
-    toast("✅ Supabase login hoyeche — ekhon Sync korun"); render();
+    await finishAuth(data, {email:String(f.get("sbEmail")||"").trim()});
   }catch(err){ toast("Supabase login fail: "+err.message); }
 }
-function supabaseSignOut(){
-  try{ sessionStorage.removeItem("rgb_sb_token"); sessionStorage.removeItem("rgb_sb_email"); }catch(e){}
-  toast("Supabase logout hoyeche"); render();
-}
+function supabaseSignOut(){ doLogout(); }
 async function syncStaffFromSupabase(){
   if(!isOwner()) return;
   if(!supabaseReady()){ toast("Age Supabase Project URL + anon key save korun"); return; }
@@ -1343,7 +1483,8 @@ async function toggleVoice(){
 /* ---------- Router ---------- */
 function render(){
   applyChrome();
-  document.getElementById("roleChip").textContent=S.role;
+  document.body.classList.toggle("auth-mode", view.name==="profile" && !S.user);
+  document.getElementById("roleChip").textContent = S.user ? S.role : t("logIn");
   document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view.name));
   const v=view.name;
   app.innerHTML =

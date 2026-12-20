@@ -382,3 +382,30 @@ h2,h3,.section-head h2,.page-head h2,.detail-title,.offer h3,.panel h3{font-fami
 .clear-all{border:0;background:transparent;color:var(--navy);font-weight:800;text-decoration:underline;cursor:pointer}
 .result-count{margin:8px 2px}
 .sb-panel{border:1.5px solid #c9e7d4;background:linear-gradient(160deg,#f2fbf5,#fff 55%)}
+
+/* ===== Instagram-style login / sign up (ROYAL GIFT BOX SA brand) ===== */
+body.auth-mode{padding-bottom:0}
+body.auth-mode .topbar,body.auth-mode .bottom-nav{display:none}
+.auth-wrap{position:relative;max-width:430px;margin:0 auto;min-height:calc(100dvh - 40px);display:flex;flex-direction:column;padding:18px 6px calc(18px + env(safe-area-inset-bottom))}
+.auth-back{position:absolute;top:14px;left:2px;width:42px;height:42px;border-radius:50%;border:1px solid #fbe3ee;background:#fff;color:var(--navy);font-size:26px;line-height:1;box-shadow:var(--shadow-sm)}
+.auth-lang{position:absolute;top:16px;right:2px}
+.auth-brand{text-align:center;margin:64px 0 34px}
+.auth-logo{width:118px;height:102px;object-fit:contain;display:block;margin:0 auto 10px}
+.auth-name{display:flex;flex-direction:column;align-items:center}
+.auth-name .brand-royal{font-size:34px;letter-spacing:5px}
+.auth-name .brand-giftbox{font-size:21px;letter-spacing:6px;margin-top:2px}
+.auth-name .brand-sa{font-size:17px;letter-spacing:4px;margin-top:2px}
+.auth-name .brand-sa i{width:34px}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-form input{padding:17px 18px;border-radius:16px;font-size:16px;background:#fff}
+.auth-form .row{gap:10px}
+.auth-form select{padding:17px 10px;border-radius:16px;font-size:15px}
+.auth-pill{width:100%;padding:16px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer}
+.auth-pill-main{border:0;color:#fff;background:linear-gradient(90deg,var(--pink),var(--pink2));box-shadow:0 12px 26px rgba(233,30,99,.35);margin-top:4px}
+.auth-pill-outline{background:#fff;border:2px solid var(--pink);color:var(--pink)}
+.auth-forgot{text-align:center;margin:20px 0 0}
+.auth-link{border:0;background:none;color:var(--navy);font-weight:800;font-size:15px;cursor:pointer;padding:4px}
+.auth-spacer{flex:1;min-height:70px}
+.auth-switch{text-align:center;margin:22px 0 0;color:var(--muted);font-weight:600}
+.auth-guest{text-align:center;margin:16px 0 0}
+.muted-link{color:var(--muted);font-weight:700}
