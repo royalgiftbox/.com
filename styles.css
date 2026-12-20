@@ -475,3 +475,5 @@ body.auth-mode .topbar,body.auth-mode .bottom-nav{display:none}
 .msg.bot{border-color:#f3c6dc;background:linear-gradient(180deg,#fff,#fff7fb)}
 .thread-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;cursor:pointer}
 .thread-row.sel{border:2px solid var(--pink)}
+
+.msg-row{display:flex;gap:8px;align-items:flex-end;align-self:flex-start;max-width:92%}.msg-row .msg{max-width:100%}.robot-avatar{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;background:linear-gradient(135deg,#ffe3f0,#ffd0e6);border:2px solid #f3a8cb;box-shadow:var(--shadow-sm)}.robot-avatar.sm{width:30px;height:30px;font-size:17px;vertical-align:middle}.assistant-head{display:flex;align-items:center;gap:7px}

@@ -2191,17 +2191,18 @@ function quickChipsHTML(){
   return `<div class="quick-chips">${chips.map(c=>`<button type="button" class="f-chip" onclick="quickChat('${c}')">${c}</button>`).join("")}</div>`;
 }
 function chatMsgHTML(m){
-  const who = m.from==="me" ? t("you") : (m.from==="bot" ? "🎁 "+t("assistant") : t("moderator"));
-  return `<div class="msg ${m.from==="me"?"me":""} ${m.from==="bot"?"bot":""}">
+  const who = m.from==="me" ? t("you") : (m.from==="bot" ? "🤖 "+t("assistant") : t("moderator"));
+  const bubble = `<div class="msg ${m.from==="me"?"me":""} ${m.from==="bot"?"bot":""}">
     ${m.text?esc(m.text).replace(/\n/g,"<br>"):""}
     ${m.img?`<img src="${m.img}" alt="Chat photo">`:""}
     ${m.voice?`<audio controls src="${m.voice}"></audio>`:""}
     <div class="muted" style="font-size:11px;margin-top:4px">${who} • ${new Date(m.at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div></div>`;
+  return m.from==="bot" ? `<div class="msg-row"><span class="robot-avatar" title="ROYAL Assistant">🤖</span>${bubble}</div>` : bubble;
 }
 function vChat(){
   loadMyChat();
   const pinned = myOrdersList()[0];
-  return `${pageHead(t("helpChat"),"profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted" style="margin:-8px 0 10px">● ${t("assistantOnline")}</div>
+  return `${pageHead(t("helpChat"),"profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted assistant-head" style="margin:-8px 0 10px"><span class="robot-avatar sm">🤖</span> ● ${t("assistantOnline")}</div>
   ${pinned?`<div class="panel pinned-order"><span class="status">📌 Pinned Order</span> <strong style="color:var(--navy)">${pinned.id}</strong> <span class="status amber" style="float:right">${esc(pinned.status)}</span>
   <div class="muted">💐 ${esc(pinned.product)} • ${esc(pinned.city)}<br>🚚 Delivery: ${esc(pinned.date)} ${esc(pinned.time)} • Baki ${money(pinned.total-pinned.paid)}</div></div>`:""}
   <div class="panel"><div class="chat-box" id="chatBox">
