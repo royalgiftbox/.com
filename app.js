@@ -271,7 +271,7 @@ function productCard(p){
   return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
     <h3 onclick="go('product','${p.id}')">${esc(productName(p))}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
-    <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON} ${t("waOrder")}</a></div></article>`;
+    <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)">🛍️ ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
 }
 function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
 function offerCard(o){
