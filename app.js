@@ -94,7 +94,7 @@ if(!["bn","en"].includes(LANG)){ LANG="en"; try{localStorage.setItem("rgb_lang",
 const T = {
 bn:{home:"হোম",navOrder:"অর্ডার",catalog:"ক্যাটালগ",offer:"অফার",profile:"প্রোফাইল",search:"গিফট খুঁজুন...",filter:"ফিল্টার",
 heroKicker:"— রিয়াদে বাংলাদেশিদের জন্য —",hero1:"সৌদিতে",hero2:"সারপ্রাইজ গিফট",hero3:"পাঠান",
-heroSub:"রিয়াদ থেকে প্রিয় মানুষের কাছে,<br>একই দিনে ডেলিভারি",orderNow:"অর্ডার করুন",fast:"দ্রুত ডেলিভারি",cod:"ক্যাশ অন ডেলিভারি",waOrder:"WhatsApp অর্ডার",
+heroSub:"রিয়াদ থেকে প্রিয় মানুষের কাছে,<br>একই দিনে ডেলিভারি",orderNow:"এখানে অর্ডার করুন",fast:"দ্রুত ডেলিভারি",cod:"ক্যাশ অন ডেলিভারি",waOrder:"WhatsApp অর্ডার",viewProduct:"প্রোডাক্ট দেখুন",
 popular:"জনপ্রিয় গিফট",seeAll:"সব দেখুন",offerCard:"অফার কার্ড",allOffers:"সব অফার",coupon:"কুপন কোড",copy:"কপি",valid:"মেয়াদ",
 orderToday:"আজই অর্ডার করুন",offerOrder:"অফার নিতে অর্ডার করুন",limited:"— সীমিত সময় —",
 catFlower:"ফুল",catChocolate:"চকলেট",catBirthday:"জন্মদিন",catWatch:"ঘড়ি",catGiftCombo:"গিফট কম্বো",catShirt:"শার্ট",catAll:"সব",
@@ -124,7 +124,7 @@ trustFast:"দ্রুত ডেলিভারি",trustFastSub:"রিয়�
 selectProduct:"আগে প্রোডাক্ট সিলেক্ট করুন",viewCatalog:"ক্যাটালগ দেখুন",copied:"কপি হয়েছে",langName:"বাংলা"},
 en:{home:"Home",navOrder:"Order",catalog:"Catalog",offer:"Offer",profile:"Profile",search:"Search gifts...",filter:"Filter",
 heroKicker:"— FOR BANGLADESHI IN RIYADH —",hero1:"Saudi-te",hero2:"Surprise Gift",hero3:"Pathan",
-heroSub:"From Riyadh to your loved one,<br>same day delivery",orderNow:"Order Now",fast:"Fast Delivery",cod:"Cash on Delivery",waOrder:"WhatsApp Order",
+heroSub:"From Riyadh to your loved one,<br>same day delivery",orderNow:"Order Here",fast:"Fast Delivery",cod:"Cash on Delivery",waOrder:"WhatsApp Order",viewProduct:"View Product",
 popular:"Popular Gift",seeAll:"See All",offerCard:"Offer Card",allOffers:"All Offers",coupon:"Coupon Code",copy:"Copy",valid:"Valid",
 orderToday:"Order Today",offerOrder:"Order to Get Offer",limited:"— LIMITED TIME —",
 catFlower:"Flower",catChocolate:"Chocolate",catBirthday:"Birthday",catWatch:"Watch",catGiftCombo:"Gift Combo",catShirt:"Shirt",catAll:"All",
@@ -271,6 +271,7 @@ function productCard(p){
   return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
     <h3 onclick="go('product','${p.id}')">${esc(productName(p))}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
+    <button class="btn btn-ghost btn-block btn-sm view-product-btn" onclick="go('product','${p.id}')">👀 ${t("viewProduct")}</button>
     <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)">🛍️ ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
 }
 function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
@@ -2191,18 +2192,18 @@ function quickChipsHTML(){
   return `<div class="quick-chips">${chips.map(c=>`<button type="button" class="f-chip" onclick="quickChat('${c}')">${c}</button>`).join("")}</div>`;
 }
 function chatMsgHTML(m){
-  const who = m.from==="me" ? t("you") : (m.from==="bot" ? "🤖 "+t("assistant") : t("moderator"));
+  const who = m.from==="me" ? t("you") : (m.from==="bot" ? t("assistant") : t("moderator"));
   const bubble = `<div class="msg ${m.from==="me"?"me":""} ${m.from==="bot"?"bot":""}">
     ${m.text?esc(m.text).replace(/\n/g,"<br>"):""}
     ${m.img?`<img src="${m.img}" alt="Chat photo">`:""}
     ${m.voice?`<audio controls src="${m.voice}"></audio>`:""}
     <div class="muted" style="font-size:11px;margin-top:4px">${who} • ${new Date(m.at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div></div>`;
-  return m.from==="bot" ? `<div class="msg-row"><span class="robot-avatar" title="ROYAL Assistant">🤖</span>${bubble}</div>` : bubble;
+  return m.from==="bot" ? `<div class="msg-row"><span class="robot-avatar" title="ROYAL Assistant"><img src="assistant-logo.jpg" alt="ROYAL Assistant"></span>${bubble}</div>` : bubble;
 }
 function vChat(){
   loadMyChat();
   const pinned = myOrdersList()[0];
-  return `${pageHead(t("helpChat"),"profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted assistant-head" style="margin:-8px 0 10px"><span class="robot-avatar sm">🤖</span> ● ${t("assistantOnline")}</div>
+  return `${pageHead(t("helpChat"),"profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted assistant-head" style="margin:-8px 0 10px"><span class="robot-avatar sm"><img src="assistant-logo.jpg" alt="ROYAL Assistant"></span> ● ${t("assistantOnline")}</div>
   ${pinned?`<div class="panel pinned-order"><span class="status">📌 Pinned Order</span> <strong style="color:var(--navy)">${pinned.id}</strong> <span class="status amber" style="float:right">${esc(pinned.status)}</span>
   <div class="muted">💐 ${esc(pinned.product)} • ${esc(pinned.city)}<br>🚚 Delivery: ${esc(pinned.date)} ${esc(pinned.time)} • Baki ${money(pinned.total-pinned.paid)}</div></div>`:""}
   <div class="panel"><div class="chat-box" id="chatBox">
