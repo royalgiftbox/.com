@@ -271,8 +271,8 @@ function productCard(p){
   return `<article class="card"><div onclick="go('product','${p.id}')" style="cursor:pointer">${thumb(p)}</div><div class="card-body">
     <h3 onclick="go('product','${p.id}')">${esc(productName(p))}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
-    <button class="btn btn-ghost btn-block btn-sm view-product-btn" onclick="go('product','${p.id}')">👀 ${t("viewProduct")}</button>
-    <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)">🛍️ ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
+    <button class="btn btn-ghost btn-block btn-sm view-product-btn" onclick="go('product','${p.id}')"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${t("viewProduct")}</button>
+    <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5L5 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
 }
 function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
 function offerCard(o){
