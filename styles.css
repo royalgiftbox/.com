@@ -462,3 +462,10 @@ body.auth-mode .topbar,body.auth-mode .bottom-nav{display:none}
 .lightbox-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:19px;font-weight:900;cursor:pointer}
 .lightbox-label{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(23,38,92,.9);color:#fff;font-weight:800;border-radius:999px;padding:8px 18px;white-space:nowrap}
 @media(max-width:480px){.city-tabs{grid-template-columns:1fr 1fr 1fr}.city-tab{font-size:13px;padding:12px 4px}.big-photo{max-height:260px}}
+
+/* App Users analytics */
+.users-stats{grid-template-columns:repeat(3,1fr)}
+.user-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.user-meta{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right}
+.user-meta small{color:#7a7f96;font-size:12px}
+@media(max-width:480px){.users-stats{grid-template-columns:repeat(2,1fr)}}

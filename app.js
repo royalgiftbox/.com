@@ -73,6 +73,7 @@ if(!["Customer","Admin","Moderator","Staff","Rider","Support"].includes(S.role))
 (function(){const M={p1:["Rose Flower Bouquet",1450,59,"12 Red Roses • Premium Wrap","prod-rose.jpg"],p2:["Chocolate Box",1250,49,"16 Pcs • Imported Choco","prod-chocolate.jpg"],p3:["Birthday Combo",2450,89,"Cake + Gift + Card","prod-birthday.jpg"],p4:["Luxury Watch",3850,139,"Elegant • Gift Box Packing","prod-watch.jpg"]};
 const OLD=["Rose Flower Bouquet","Chocolate Box Premium","Birthday Surprise Combo","Luxury Watch Gift","Chocolate Box","Birthday Combo","Luxury Watch"];
 (S.products||[]).forEach(pr=>{const m=M[pr.id];if(m&&OLD.includes(pr.name)){pr.name=m[0];pr.price=m[1];pr.sar=m[2];pr.sub=m[3];if(!pr.img)pr.img=m[4];}});})();
+(S.offers||[]).forEach(o=>{ if(o.active===undefined) o.active=true; if(!o.theme) o.theme={ROYAL20:"hero",FREEDEL:"light",BIRTHDAY15:"pink",EID10:"navy",PROBASHI10:"world"}[String(o.code||"").toUpperCase()]||"light"; });
 if(Array.isArray(S.offers) && !S.offers.some(o=>o.code==="EID10")) S.offers.splice(3,0,{id:"o5",title:"Eid Offer",sub:"Priyo Manusher Jonno Special Gift",code:"EID10",pct:10,expiry:"Eid porjonto"});
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Storage full — boro photo komiye try korun"); } }
 save();
@@ -80,7 +81,7 @@ save();
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
 let filters = {occasion:"All", price:"all", inStock:false, best:false};
 let draftFilters = null, filterOpen = false;
-let pendingOrder = null, payMode = "advance", authMode = "login", myBackendOrders = [], myOrdersLoadedFor = "", myOrdersLoading = false, recorder = null, recChunks = [], deliveryFilter = "Sob", adminCityFilter = "All", adminDateFilter = "", adminStatusFilter = "All", adminOrdersLoadedFor = "", adminOrdersLoading = false, payMethodSel = "Islami Bank Transfer";
+let pendingOrder = null, payMode = "advance", authMode = "login", myBackendOrders = [], myOrdersLoadedFor = "", myOrdersLoading = false, recorder = null, recChunks = [], deliveryFilter = "Sob", adminCityFilter = "All", adminDateFilter = "", adminStatusFilter = "All", adminOrdersLoadedFor = "", adminOrdersLoading = false, appUsersState = {loadedFor:"",loading:false,data:null,error:"",visitsMissing:false}, editingOfferId = "", payMethodSel = "Islami Bank Transfer";
 const app = document.getElementById("app");
 
 /* ---------- Bangla / English language ---------- */
@@ -202,6 +203,8 @@ orderResults:"orders",noOrderFilter:"No orders in this filter",numberCopied:"Num
 customerNumber:"Customer number",receiverNumber:"Receiver number",productPhoto:"Product / Combo Photo",tapBigPhoto:"Tap photo to view big screen",
 firstPaymentProof:"First Payment Proof",secondPaymentProof:"Second / Remaining Payment Proof",proofNotAdded:"Payment proof ekhono add kora hoy nai",
 refreshOrders:"Refresh Orders",loadingAdminOrders:"Loading orders from backend...",statusAll:"All Statuses",amountLabel:"Amount"});
+Object.assign(T.bn,{appUsers:"অ্যাপ ইউজার",totalVisits:"মোট ভিজিট",todayVisits:"আজকের ভিজিট",registeredCustomers:"রেজিস্টার্ড কাস্টমার",orderCustomers:"অর্ডার করা কাস্টমার",staffModeratorCount:"স্টাফ / মডারেটর",userList:"ইউজার তালিকা",ordersCount:"অর্ডার",lastOrder:"শেষ অর্ডার",refreshUsers:"ইউজার Refresh করুন",loadingUsers:"ইউজার লোড হচ্ছে...",noUsers:"এখনো কোনো ইউজার পাওয়া যায়নি",usersPrivacy:"বিস্তারিত ইউজার তালিকা শুধু Owner/Admin দেখতে পারবে — আপনি শুধু সংখ্যা দেখতে পারবেন।",visitsSqlNote:"SQL run korle visitor count chalu hobe — updated supabase-setup.sql ekbar run korun।",usersLoadFail:"ইউজার লোড করা যায়নি",offerStyle:"কার্ড স্টাইল",offerActive:"অফার চালু / দেখাও",editOffer:"অফার Edit করুন",saveOffer:"অফার Save করুন",hideOffer:"Hide করুন",showOffer:"Show করুন",deleteOffer:"Delete করুন",newOffer:"নতুন অফার কার্ড যোগ করুন",offerTitle:"অফার টাইটেল",offerSub:"অফার বিবরণ",couponCode:"কুপন কোড",discountPct:"Discount %",validExpiry:"মেয়াদ / Valid till",noOffers:"এখনো কোনো অফার নেই"});
+Object.assign(T.en,{appUsers:"App Users",totalVisits:"Total Visits",todayVisits:"Today Visits",registeredCustomers:"Registered Customers",orderCustomers:"Order Customers",staffModeratorCount:"Staff / Moderator",userList:"User List",ordersCount:"orders",lastOrder:"Last order",refreshUsers:"Refresh Users",loadingUsers:"Loading users...",noUsers:"No users found yet",usersPrivacy:"Full user list is Owner/Admin only — you can see counts only.",visitsSqlNote:"SQL run korle visitor count chalu hobe — please re-run the updated supabase-setup.sql once.",usersLoadFail:"Could not load users",offerStyle:"Card Style",offerActive:"Offer active / show",editOffer:"Edit Offer",saveOffer:"Save Offer",hideOffer:"Hide",showOffer:"Show",deleteOffer:"Delete",newOffer:"Add New Offer Card",offerTitle:"Offer Title",offerSub:"Offer Details",couponCode:"Coupon Code",discountPct:"Discount %",validExpiry:"Valid / Expiry",noOffers:"No offers yet"});
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.en[k] || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
@@ -245,6 +248,9 @@ function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" al
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 function go(name, param){ view={name,param}; render(); window.scrollTo({top:0}); }
+function isStaffRole(){ return !!S.user && ["Admin","Moderator","Staff","Rider","Support"].includes(S.role); }
+function goOrders(){ if(isStaffRole()){ adminTab="offers"; go("admin"); } else go("myorders"); } /* staff: middle nav = Offer management; admin orders Admin Panel theke */
+function goAdminTab(tab){ adminTab=tab; go("admin"); }
 function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S.favs.splice(i,1); else S.favs.push(id); save(); render(); }
 function pageHead(title, back, right){ return `<div class="page-head"><button class="round-btn" onclick="go('${back||"home"}')" aria-label="Back">‹</button><h2>${title}</h2><span class="page-head-right">${right||'<span class="gift-badge">🎁</span>'}</span></div>`; }
 function deliveryBDT(city){ return Math.round((S.settings.deliverySAR[city] ?? S.settings.deliverySAR.Onno ?? 15) * S.settings.sarRate); }
@@ -262,22 +268,24 @@ function productCard(p){
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
     <a class="btn btn-wa btn-block btn-sm" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON} ${t("waOrder")}</a></div></article>`;
 }
+function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
 function offerCard(o){
   const code=String(o.code||"").toUpperCase();
+  const theme=o.theme||{ROYAL20:"hero",FREEDEL:"light",BIRTHDAY15:"pink",EID10:"navy",PROBASHI10:"world"}[code]||"light";
   const coupon = `<span class="coupon"><span><small>${t("coupon")}</small><strong>${esc(o.code)}</strong></span><button class="copy-btn" onclick="copyText('${esc(o.code)}')">${t("copy")} ⧉</button></span>`;
-  if(code==="ROYAL20"||o.pct>=20) return `<div class="offer offer-hero"><span class="offer-tag">${t("limited")}</span>
+  if(theme==="hero") return `<div class="offer offer-hero"><span class="offer-tag">${t("limited")}</span>
     <div class="offer-hero-text"><h3>${esc(o.title.replace("OFF",""))}<em>OFF</em></h3><p class="script">${esc(o.sub)}</p>${coupon}
     <p><button class="btn btn-pink" onclick="go('catalog')">${t("orderToday")} →</button></p><small class="offer-valid">🕐 ${t("valid")}: ${esc(o.expiry||"Limited time")}</small></div>
     <div class="offer-visual">👑<span>🎁</span>🌹</div></div>`;
   const meta = {
-    FREEDEL:{cls:"offer-light",tag:"🚚 FREE DELIVERY",emoji:"🛵📍",btn:"btn-ghost"},
-    BIRTHDAY15:{cls:"offer-pink",tag:"🎂 BIRTHDAY SPECIAL",emoji:"🎂💐",btn:"btn-pink"},
-    EID10:{cls:"offer-navy",tag:"🌙 EID OFFER",emoji:"🎁🕌",btn:"btn-light"},
-    PROBASHI10:{cls:"offer-world",tag:"👥 PROBASHI OFFER",emoji:"🌍✈️",btn:"btn-ghost"}
-  }[code] || {cls:"offer-light",tag:"🏷️ OFFER",emoji:"🎁",btn:"btn-pink"};
+    light:{cls:"offer-light",tag:"🚚 FREE DELIVERY",emoji:"🛵📍",btn:"btn-ghost"},
+    pink:{cls:"offer-pink",tag:"🎂 BIRTHDAY SPECIAL",emoji:"🎂💐",btn:"btn-pink"},
+    navy:{cls:"offer-navy",tag:"🌙 EID OFFER",emoji:"🎁🕌",btn:"btn-light"},
+    world:{cls:"offer-world",tag:"👥 PROBASHI OFFER",emoji:"🌍✈️",btn:"btn-ghost"}
+  }[theme] || {cls:"offer-light",tag:"🏷️ OFFER",emoji:"🎁",btn:"btn-pink"};
   return `<div class="offer ${meta.cls}"><div class="offer-row"><div class="offer-text"><span class="offer-tag2">${meta.tag}</span>
     <h3>${esc(o.title)}</h3><p>${esc(o.sub)}</p><small class="offer-valid">📅 ${t("valid")}: ${esc(o.expiry||"Limited time")}</small>
-    ${(code==="PROBASHI10")?`<div style="margin-top:8px">${coupon}</div>`:""}</div>
+    <div style="margin-top:8px">${coupon}</div></div>
     <div class="offer-emoji">${meta.emoji}</div></div>
     <button class="btn ${meta.btn} btn-block" onclick="go('catalog')">${t("offerOrder")} →</button></div>`;
 }
@@ -403,7 +411,7 @@ function vHome(){
   <div class="section-head"><h2>${t("popular")} <span class="crown">👑</span></h2><button class="see-all" onclick="go('catalog')">${t("seeAll")} ›</button></div>
   <div class="grid">${pop.map(productCard).join("")}</div>
   <div class="section-head"><h2>${t("offerCard")} 🏷️</h2><button class="see-all" onclick="go('offers')">${t("allOffers")} ›</button></div>
-  ${S.offers.slice(0,2).map(offerCard).join("")}
+  ${activeOffers().slice(0,2).map(offerCard).join("")}
   <div class="trust-badges"><span>${iconSvg("truck","trust-svg")}<b>${t("trustFast")}</b><small>${t("trustFastSub")}</small></span><span>${iconSvg("shield","trust-svg")}<b>${t("trustCod")}</b><small>${t("trustCodSub")}</small></span><span>${WA_ICON}<b>${t("trustWa")}</b><small>${t("trustWaSub")}</small></span></div>`;
 }
 function vCatalog(){
@@ -417,7 +425,7 @@ function vCatalog(){
   <div id="catalogList"><div class="grid">${list.map(productCard).join("")||'<div class="empty">'+t("noProduct")+'</div>'}</div></div>`;
 }
 function renderCatalogList(){ const el=document.getElementById("catalogList"); if(el) render(); const inp=document.querySelector('input[type=search]'); if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);} }
-function vOffers(){ return `${pageHead(t("offerCard"),"home")}${S.offers.map(offerCard).join("")||'<div class="empty">Ekhon kono offer nai</div>'}`; }
+function vOffers(){ return `${pageHead(t("offerCard"),"home")}${activeOffers().map(offerCard).join("")||'<div class="empty">'+t("noOffers")+'</div>'}`; }
 function vProduct(id){
   const p = productById(id); if(!p) return `<div class="empty">Product pawa jay nai</div>`;
   const waText = `Assalamu alaikum, ami "${productName(p)}" order korte chai. Price: ${money(p.price)} / SAR ${p.sar}. Delivery city: Riyadh.`;
@@ -492,7 +500,7 @@ function submitOrder(e){
   const f = new FormData(e.target), p = pendingOrder;
   const subtotal = p.unit*p.qty + p.addons.reduce((s,a)=>s+a.price,0);
   const city = f.get("city"), del = deliveryBDT(city);
-  const offer = S.offers.find(o=>o.code.toUpperCase()===String(f.get("coupon")||"").trim().toUpperCase());
+  const offer = activeOffers().find(o=>String(o.code||"").toUpperCase()===String(f.get("coupon")||"").trim().toUpperCase());
   const discount = offer ? Math.round(subtotal*(offer.pct||0)/100) : 0;
   let orderCode = "RGB-"+(1000+S.orders.length+1);
   while(S.orders.some(o=>o.id===orderCode)) orderCode = "RGB-"+Math.floor(1000+Math.random()*9000);
@@ -673,7 +681,8 @@ function vProfile(){
     <p><span class="status ${isStaff?"blue":"green"}">${esc(S.role)}${S.isOwner?" (Owner)":""}</span></p>
     <div class="row-wrap">
     ${isStaff?`<button class="btn btn-pink" onclick="go('admin')">👑 ${t("adminPanel")}</button>`:""}
-    <button class="btn ${isStaff?"btn-ghost":"btn-pink"}" onclick="go('myorders')">📦 ${t("myOrders")}</button>
+    <button class="btn ${isStaff?"btn-ghost":"btn-pink"}" onclick="${isStaff?"goAdminTab('orders')":"goOrders()"}">📦 ${isStaff?t("orders"):t("myOrders")}</button>
+    ${isStaff?`<button class="btn btn-ghost" onclick="goAdminTab('users')">👥 ${t("appUsers")}</button>`:""}
     <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} ${t("helpChat")}</button>
     <button class="btn btn-danger" onclick="doLogout()">${t("logout")}</button></div></div>
   ${S.savedReceiver?`<div class="panel"><h3>${t("savedAddr")}</h3><p><strong>${esc(S.savedReceiver.name)}</strong><br><span class="muted">${esc(S.savedReceiver.address)}, ${esc(S.savedReceiver.city)}</span></p></div>`:""}
@@ -790,7 +799,7 @@ async function doForgot(e){
 }
 function doLogout(){
   try{ sessionStorage.removeItem("rgb_sb_token"); sessionStorage.removeItem("rgb_sb_email"); }catch(e){}
-  S.user = null; S.role = "Customer"; S.isOwner = false; authMode = "login"; myBackendOrders=[]; myOrdersLoadedFor=""; save();
+  S.user = null; S.role = "Customer"; S.isOwner = false; authMode = "login"; myBackendOrders=[]; myOrdersLoadedFor=""; appUsersState={loadedFor:"",loading:false,data:null,error:"",visitsMissing:false}; adminOrdersLoadedFor=""; save();
   toast(LANG==="bn" ? "Logout hoyeche" : "Logged out");
   go("profile");
 }
@@ -1078,14 +1087,108 @@ function paymentProofHTML(o){
   if(first||second) return first+second;
   return `<div class="pay-proof"><h4>🧾 ${t("firstPaymentProof")}</h4><div class="photo-placeholder small">🧾<span>${t("proofNotAdded")}</span></div></div>`;
 }
+
+/* ---------- App Users analytics ---------- */
+function userKey(u){ return String(u.email||"").toLowerCase() || digitsOnly(u.phone) || String(u.id||""); }
+function mergeAppUsers(profiles, orders){
+  const map={};
+  (profiles||[]).forEach(p=>{ const u={id:p.id||"",name:p.name||"",phone:p.phone||"",email:String(p.email||"").toLowerCase(),registered:true,orders:0,lastOrder:""};
+    const k=userKey(u); if(k) map[k]=u; });
+  (orders||[]).forEach(o=>{
+    const u={id:o.customer_id||o.customerId||"",name:o.customer_name||o.customerName||o.sender||"",
+      phone:o.customer_phone||o.customerPhone||o.senderPhone||"",email:String(o.customer_email||o.customerEmail||"").toLowerCase(),
+      registered:false,orders:0,lastOrder:""};
+    let k=userKey(u); if(!k) return;
+    if(!map[k]){ /* phone diye registered profile match */
+      const byPhone=Object.values(map).find(x=>x.phone&&u.phone&&phoneMatch(x.phone,u.phone));
+      if(byPhone) k=userKey(byPhone); else map[k]=u;
+    }
+    const m=map[k]; m.orders++; if(!m.name&&u.name)m.name=u.name; if(!m.phone&&u.phone)m.phone=u.phone; if(!m.email&&u.email)m.email=u.email;
+    const d=String(o.delivery_date||o.date||o.created_at||"").slice(0,10);
+    if(d && d>m.lastOrder) m.lastOrder=d;
+  });
+  return Object.values(map).sort((a,b)=>b.orders-a.orders || String(b.lastOrder).localeCompare(String(a.lastOrder)));
+}
+async function loadAppUsers(force){
+  if(!isStaffRole() || !supabaseReady() || !sbToken() || appUsersState.loading) return;
+  const key=String((S.user&&S.user.email)||S.role);
+  if(!force && appUsersState.loadedFor===key && appUsersState.data) return;
+  appUsersState.loading=true; appUsersState.error="";
+  let stats=null, visitsMissing=false, profiles=[], orders=[], staff=[];
+  try{ stats=await sbFetch("/rest/v1/rpc/app_user_stats",{method:"POST",body:"{}"}); }
+  catch(e){ if(/app_visits|app_user_stats|function|schema cache/i.test(e.message)) visitsMissing=true; }
+  const grab=async(path)=>{ try{ return await sbFetch(path,{method:"GET"})||[]; }catch(e){ return null; } };
+  const [pr,or,st]=await Promise.all([
+    grab("/rest/v1/profiles?select=id,name,phone,email,role,created_at&order=created_at.desc&limit=500"),
+    grab("/rest/v1/app_orders?select=customer_id,customer_email,customer_name,customer_phone,delivery_date,created_at&order=created_at.desc&limit=1000"),
+    grab("/rest/v1/staff_members?select=role,status,email&limit=200")]);
+  profiles=pr||[]; orders=or||[]; staff=st||[];
+  const users=mergeAppUsers(profiles,orders);
+  const localOrderUsers=mergeAppUsers([],(S.orders||[]).filter(o=>!o.demo));
+  const allUsers=mergeAppUsers(users.map(u=>({id:u.id,name:u.name,phone:u.phone,email:u.email})),[]);
+  /* local order customer merge (backend-e na thakle) */
+  localOrderUsers.forEach(lu=>{ if(!allUsers.some(u=>userKey(u)===userKey(lu)||(u.phone&&lu.phone&&phoneMatch(u.phone,lu.phone)))) allUsers.push(lu); });
+  const data={
+    totalVisits: stats&&stats.total_visits!=null?+stats.total_visits:null,
+    todayVisits: stats&&stats.today_visits!=null?+stats.today_visits:null,
+    registered: stats&&stats.registered_customers!=null?+stats.registered_customers:profiles.filter(p=>!p.role||p.role==="customer").length,
+    orderCustomers: stats&&stats.order_customers!=null?+stats.order_customers:users.filter(u=>u.orders>0).length,
+    staffCount: stats&&stats.staff_count!=null?+stats.staff_count:(staff.length||S.moderators.length||0),
+    users:allUsers};
+  if(stats&&stats.visits_missing) visitsMissing=true;
+  appUsersState={loadedFor:key,loading:false,data:data,error:(pr===null&&or===null&&!stats)?t("usersLoadFail"):"",visitsMissing:visitsMissing||data.totalVisits===null};
+  if(view.name==="admin" && ["users","dashboard"].includes(adminTab)) render();
+}
+function appUsersStatsHTML(){
+  const d=appUsersState.data;
+  const card=(icon,val,label)=>`<div class="stat pastel-pink"><i>${icon}</i><b>${val==null?"—":val}</b><span>${label}</span></div>`;
+  if(!d) return `<div class="panel"><h3>👥 ${t("appUsers")}</h3><p class="muted">${appUsersState.loading?t("loadingUsers"):t("noUsers")}</p></div>`;
+  return `<div class="stats users-stats">
+    ${card("👀",d.totalVisits,t("totalVisits"))}${card("📅",d.todayVisits,t("todayVisits"))}
+    ${card("🧑",d.registered,t("registeredCustomers"))}${card("🛍️",d.orderCustomers,t("orderCustomers"))}
+    ${card("👑",d.staffCount,t("staffModeratorCount"))}</div>
+    ${appUsersState.visitsMissing?`<div class="notice" style="margin-top:12px">⚠️ ${t("visitsSqlNote")}</div>`:""}
+    ${appUsersState.error?`<div class="notice" style="margin-top:12px">⚠️ ${esc(appUsersState.error)}</div>`:""}`;
+}
+function adminAppUsers(){
+  loadAppUsers(false);
+  const canList=isOwner()||S.role==="Admin";
+  const d=appUsersState.data;
+  let list="";
+  if(!canList) list=`<div class="panel"><p class="muted">🔒 ${t("usersPrivacy")}</p></div>`;
+  else if(d && d.users.length) list=`<h3>${t("userList")} (${d.users.length})</h3>`+d.users.map(u=>`<div class="panel user-row">
+    <div><strong style="color:var(--navy)">${esc(u.name||u.email||"Customer")}</strong>
+    <div class="muted">${u.email?esc(u.email)+"<br>":""}${u.phone?copyNumBtn(u.phone,t("customerNumber")):""}</div></div>
+    <div class="user-meta"><span class="status blue">🛍️ ${u.orders} ${t("ordersCount")}</span>
+    ${u.lastOrder?`<small>${t("lastOrder")}: ${esc(u.lastOrder)}</small>`:""}</div></div>`).join("");
+  else if(d) list=`<div class="empty">${t("noUsers")}</div>`;
+  return `<div class="row-wrap" style="justify-content:space-between;align-items:center"><h3>👥 ${t("appUsers")}</h3>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="loadAppUsers(true)">🔄 ${t("refreshUsers")}</button></div>
+    ${appUsersStatsHTML()}${list}`;
+}
+async function recordVisit(){
+  try{
+    if(!supabaseReady()) return;
+    const day=todayISO(), guard="rgb_visit_"+day;
+    if(localStorage.getItem(guard)) return;
+    let sid=localStorage.getItem("rgb_session_id");
+    if(!sid){ sid=uid("s")+"-"+Date.now(); localStorage.setItem("rgb_session_id",sid); }
+    localStorage.setItem(guard,"1");
+    await sbFetch("/rest/v1/app_visits",{method:"POST",anon:!sbToken(),
+      headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify({session_id:sid,user_email:(S.user&&S.user.email)||null,path:location.pathname})});
+  }catch(e){ try{localStorage.removeItem("rgb_visit_"+todayISO());}catch(_){} /* SQL run hole porer load-e count hobe */ }
+}
 function vAdmin(){
   if(!S.user || S.role==="Customer") return vAuth();
   if(["orders","delivery","dashboard"].includes(adminTab)) loadAdminOrders(false);
-  const allTabs=[["dashboard",t("dashboard")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("team")],["settings",t("settings")]];
+  if(["users","dashboard"].includes(adminTab)) loadAppUsers(false);
+  const allTabs=[["dashboard",t("dashboard")],["users","👥 "+t("appUsers")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("team")],["settings",t("settings")]];
   const tabs=allTabs.filter(t=>isOwner()||!["moderators","settings"].includes(t[0]));
   if(!isOwner()&&["moderators","settings"].includes(adminTab)) adminTab="dashboard";
   let body="";
   if(adminTab==="dashboard") body=adminDashboard();
+  if(adminTab==="users") body=adminAppUsers();
   if(adminTab==="orders"){ const list=filteredAdminOrders(); body=`<h3>${t("orders")} (${list.length})</h3>`+adminOrderFilterBar()+(list.map(o=>adminOrder(o)).join("")||'<div class="empty">'+t("noOrderFilter")+"</div>"); }
   if(adminTab==="delivery") body=adminDelivery();
   if(adminTab==="products") body=adminProducts();
@@ -1109,6 +1212,8 @@ function adminDashboard(){
   <div class="row-wrap"><button class="btn btn-pink btn-sm" onclick="adminTab='delivery';render()">Delivery Manage</button>
   <button class="btn btn-ghost btn-sm" onclick="adminTab='products';render()">Product Add</button>
   ${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="adminTab='moderators';render()">${t("teamAdd")}</button>`:""}</div></div>
+  <div class="panel"><div class="row-wrap" style="justify-content:space-between;align-items:center"><h3>👥 ${t("appUsers")}</h3>
+  <button class="btn btn-pink btn-sm" onclick="adminTab='users';render()">${t("appUsers")} →</button></div>${appUsersStatsHTML()}</div>
   ${backendPanelHTML()}
   <h3>Ajker Delivery List</h3>${today.map(o=>adminOrder(o)).join("")||'<div class="empty">Ajke delivery nai</div>'}`;
 }
@@ -1231,22 +1336,51 @@ function addProduct(e){
 }
 function editProduct(id,key,val){ const p=productById(id); if(p){p[key]=val; if(key==="price") p.sar=Math.max(1,Math.round(val/(S.settings.sarRate||24.5))); save();toast("Product update hoyeche");render(); sbSyncProduct(p);} }
 function deleteProduct(id){ if(confirm("Product delete korben?")){const p=productById(id);S.products=S.products.filter(p=>p.id!==id);save();render(); if(p) sbDeleteProduct(p);} }
-function adminOffers(){
-  return `<form class="panel" onsubmit="addOffer(event)"><h3>Notun Offer Card Add Korun 🏷️</h3>
-  <label>Offer Title</label><input name="title" required placeholder="20% OFF">
-  <label>Offer Biboron</label><input name="sub" required placeholder="Sob Gift Combo-te">
-  <div class="row"><div><label>Coupon Code</label><input name="code" required placeholder="ROYAL20"></div>
-  <div><label>Discount %</label><input name="pct" type="number" min="0" max="90" value="10"></div>
-  <div><label>Expiry</label><input name="expiry" placeholder="30 June porjonto"></div></div>
-  <button class="btn btn-pink btn-block" style="margin-top:12px">Offer Publish Korun</button></form>
-  ${S.offers.map(o=>`<div class="panel"><strong style="color:var(--navy)">${esc(o.title)}</strong>
-  <div class="muted">${esc(o.sub)} • Code: ${esc(o.code)} • ${o.pct}% • ${esc(o.expiry||"")}</div>
-  <button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="deleteOffer('${o.id}')">Delete Offer</button></div>`).join("")}`;
+function offerThemeOptions(sel){
+  return [["hero","Hero — Navy/Pink 20% OFF"],["light","Light — Free Delivery"],["pink","Pink — Birthday"],["navy","Navy — Eid"],["world","World — Probashi"]]
+    .map(x=>`<option value="${x[0]}" ${sel===x[0]?"selected":""}>${x[1]}</option>`).join("");
 }
-function addOffer(e){ e.preventDefault(); const f=new FormData(e.target);
-  S.offers.unshift({id:uid("o"),title:f.get("title"),sub:f.get("sub"),code:String(f.get("code")).toUpperCase(),pct:+f.get("pct")||0,expiry:f.get("expiry")});
-  save(); toast("Offer publish hoyeche"); render(); sbSyncOffer(S.offers[0]); }
-function deleteOffer(id){ const o=S.offers.find(x=>x.id===id); S.offers=S.offers.filter(x=>x.id!==id); save(); render(); if(o) sbDeleteOffer(o); }
+function offerFormHTML(o){
+  const ed=!!o; o=o||{title:"",sub:"",code:"",pct:10,expiry:"",theme:"light",active:true};
+  return `<form class="panel" onsubmit="${ed?`saveOfferEdit(event,'${o.id}')`:"addOffer(event)"}"><h3>${ed?t("editOffer"):t("newOffer")} 🏷️</h3>
+  <label>${t("offerTitle")}</label><input name="title" required value="${esc(o.title)}" placeholder="20% OFF">
+  <label>${t("offerSub")}</label><input name="sub" required value="${esc(o.sub)}" placeholder="Sob Gift Combo-te">
+  <div class="row"><div><label>${t("couponCode")}</label><input name="code" required value="${esc(o.code)}" placeholder="ROYAL20"></div>
+  <div><label>${t("discountPct")}</label><input name="pct" type="number" min="0" max="90" value="${+o.pct||0}"></div>
+  <div><label>${t("validExpiry")}</label><input name="expiry" value="${esc(o.expiry||"")}" placeholder="30 June porjonto"></div></div>
+  <label>${t("offerStyle")}</label><select name="theme">${offerThemeOptions(o.theme||"light")}</select>
+  <label class="toggle"><span>${t("offerActive")}</span><input type="checkbox" name="active" ${o.active!==false?"checked":""}></label>
+  <button class="btn btn-pink btn-block" style="margin-top:12px">${ed?t("saveOffer"):t("signUp")==="Sign up"?"Publish Offer":"Offer Publish Korun"}</button>
+  ${ed?`<button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="editingOfferId='';render()">${t("clearAll")}</button>`:""}</form>`;
+}
+function adminOffers(){
+  if(!isStaffRole()) return `<div class="empty">${t("usersPrivacy")}</div>`;
+  return offerFormHTML(null)
+  + (S.offers||[]).map(o=> editingOfferId===o.id ? offerFormHTML(o) : `<div class="panel">${offerCard(o)}
+    <div class="muted">${esc(o.sub)} • Code: ${esc(o.code)} • ${+o.pct||0}% • ${esc(o.expiry||"")} • ${o.active===false?t("hideOffer"):t("active")}</div>
+    <div class="row-wrap" style="margin-top:10px">
+    <button class="btn btn-ghost btn-sm" onclick="editingOfferId='${o.id}';render()">✏️ ${t("editOffer")}</button>
+    <button class="btn btn-ghost btn-sm" onclick="toggleOfferActive('${o.id}')">${o.active===false?"👁️ "+t("showOffer"):"🙈 "+t("hideOffer")}</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteOffer('${o.id}')">${t("deleteOffer")}</button></div></div>`).join("");
+}
+function offerFromForm(f,base){
+  return Object.assign({},base||{},{title:String(f.get("title")||"").trim(),sub:String(f.get("sub")||"").trim(),
+    code:String(f.get("code")||"").trim().toUpperCase(),pct:+f.get("pct")||0,expiry:String(f.get("expiry")||"").trim(),
+    theme:String(f.get("theme")||"light"),active:!!f.get("active")});
+}
+function addOffer(e){ e.preventDefault(); if(!isStaffRole()){toast(t("usersPrivacy"));return;} const f=new FormData(e.target);
+  const o=offerFromForm(f,{id:uid("o")}); S.offers.unshift(o);
+  save(); toast("Offer publish hoyeche"); render(); sbSyncOffer(o); }
+function saveOfferEdit(e,id){ e.preventDefault(); if(!isStaffRole()){toast(t("usersPrivacy"));return;}
+  const i=S.offers.findIndex(x=>x.id===id); if(i<0) return;
+  S.offers[i]=offerFromForm(new FormData(e.target),S.offers[i]); editingOfferId="";
+  save(); toast("Offer update hoyeche"); render(); sbSyncOffer(S.offers[i]); }
+function toggleOfferActive(id){ if(!isStaffRole()){toast(t("usersPrivacy"));return;}
+  const o=S.offers.find(x=>x.id===id); if(!o) return; o.active=o.active===false;
+  save(); toast(o.active?"Offer show hobe":"Offer hide kora hoyeche"); render(); sbSyncOffer(o); }
+function deleteOffer(id){ if(!isStaffRole()){toast(t("usersPrivacy"));return;}
+  if(!confirm("Offer delete korben?")) return;
+  const o=S.offers.find(x=>x.id===id); S.offers=S.offers.filter(x=>x.id!==id); save(); render(); if(o) sbDeleteOffer(o); }
 /* ---------- Team / Staff (Admin, Moderator, Staff) + Supabase ---------- */
 const STAFF_ROLES = ["Admin","Moderator","Staff","Rider","Support"];
 function supabaseCfg(){
@@ -1388,12 +1522,12 @@ function rowToProduct(r, i){
 }
 function offerPayload(o){
   return {title:o.title, sub:o.sub||"", code:String(o.code||"").toUpperCase(),
-    pct:+o.pct||0, expiry:o.expiry||"", active:o.active!==false};
+    pct:+o.pct||0, expiry:o.expiry||"", active:o.active!==false, theme:o.theme||"light"};
 }
 function rowToOffer(r){
   const local = S.offers.find(o=>String(o.code||"").toUpperCase()===String(r.code||"").toUpperCase());
   return {id:(local&&local.id)||("o-"+String(r.code||"").toLowerCase()), supabaseId:r.id,
-    title:r.title, sub:r.sub||"", code:r.code, pct:+r.pct||0, expiry:r.expiry||"", active:r.active!==false};
+    title:r.title, sub:r.sub||"", code:r.code, pct:+r.pct||0, expiry:r.expiry||"", active:r.active!==false, theme:r.theme||(local&&local.theme)||"light"};
 }
 function orderPayload(o){
   return {order_code:o.id, customer_id:o.customerId||null, customer_email:o.customerEmail||"",
@@ -1446,12 +1580,16 @@ async function loadBackendCatalog(manual){
   try{
     const [products, offers, settings] = await Promise.all([
       sbFetch("/rest/v1/products?select="+PRODUCT_COLS+"&active=eq.true&order=created_at.asc", {method:"GET", anon:true}),
-      sbFetch("/rest/v1/offers?select=*&active=eq.true&order=created_at.asc", {method:"GET", anon:true}).catch(()=>[]), /* add-on SQL na run hole offers table nai */
+      sbFetch("/rest/v1/offers?select=*&order=created_at.asc", {method:"GET", anon:true}).catch(()=>[]), /* add-on SQL na run hole offers table nai */
       sbFetch("/rest/v1/app_settings?select=*", {method:"GET", anon:true}).catch(()=>[])
     ]);
     let changed = false;
     if(Array.isArray(products) && products.length){ S.products = products.map(rowToProduct); changed = true; } /* save() diye localStorage cache */
-    if(Array.isArray(offers) && offers.length){ S.offers = offers.map(rowToOffer); changed = true; }
+    if(Array.isArray(offers) && offers.length){
+      const pulled=offers.map(rowToOffer);
+      const localOnly=(S.offers||[]).filter(o=>!pulled.some(x=>String(x.code).toUpperCase()===String(o.code).toUpperCase()));
+      S.offers=pulled.concat(localOnly); changed = true;
+    }
     (settings||[]).forEach(r=>{
       if(r.key==="delivery" && r.value && typeof r.value==="object"){ S.settings.deliverySAR = Object.assign({}, S.settings.deliverySAR, r.value); changed = true; }
       if(r.key==="sar_rate" && +r.value>0){ S.settings.sarRate = +r.value; changed = true; }
@@ -1561,9 +1699,17 @@ async function sbDeleteProduct(p){
 async function sbSyncOffer(o){
   if(!supabaseReady() || !sbToken()){ if(supabaseReady()) toast("Offer local-e save ache — backend sync-er jonno Supabase login korun"); return; }
   try{
-    const rows = await sbFetch("/rest/v1/offers?on_conflict=code", {method:"POST",
-      headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
-      body:JSON.stringify(offerPayload(o))});
+    let rows;
+    try{
+      rows = await sbFetch("/rest/v1/offers?on_conflict=code", {method:"POST",
+        headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+        body:JSON.stringify(offerPayload(o))});
+    }catch(e1){ /* theme column na thakle SQL re-run-er ageo sync hok */
+      const pl=offerPayload(o); delete pl.theme;
+      rows = await sbFetch("/rest/v1/offers?on_conflict=code", {method:"POST",
+        headers:{"Prefer":"return=representation,resolution=merge-duplicates"},
+        body:JSON.stringify(pl)});
+    }
     if(rows && rows[0]) o.supabaseId = rows[0].id;
     save(); backendNote("Offer sync ok: "+o.code);
   }catch(err){ backendNote("Offer sync fail: "+err.message); toast("⚠️ Offer backend sync fail: "+err.message+" (local-e save ache)"); }
@@ -1876,7 +2022,13 @@ function render(){
   applyChrome();
   document.body.classList.toggle("auth-mode", view.name==="profile" && !S.user);
   document.getElementById("roleChip").textContent = S.user ? S.role : t("logIn");
-  document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view.name || (view.name==="orderdetail"&&b.dataset.nav==="myorders")));
+  document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view.name || (view.name==="orderdetail"&&b.dataset.nav==="myorders") || (view.name==="admin"&&adminTab==="offers"&&b.dataset.nav==="myorders")));
+  const midNav=document.querySelector('#bottomNav [data-nav="myorders"]');
+  if(midNav){ const lbl=midNav.querySelector(".nav-label"); if(lbl){ lbl.removeAttribute("data-i18n"); lbl.textContent=isStaffRole()?t("offer"):t("navOrder"); }
+    midNav.setAttribute("aria-label", isStaffRole()?t("offers"):t("navOrder"));
+    const ico=midNav.querySelector("span");
+    if(ico){ if(!midNav.dataset.orderIcon) midNav.dataset.orderIcon=ico.innerHTML;
+      ico.innerHTML=isStaffRole()?'<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3.6 21 12l-9 9-8.4-8.4V4.2a.6.6 0 0 1 .6-.6h8.4z"/><circle cx="8" cy="8" r="1.6"/></svg>':midNav.dataset.orderIcon; } }
   const v=view.name;
   app.innerHTML =
     v==="home"?vHome(): v==="catalog"?vCatalog(): v==="offers"?vOffers():
@@ -1887,3 +2039,4 @@ function render(){
 }
 render();
 loadBackendCatalog(false); /* Supabase connect thakle product/offer backend theke ashbe, na thakle local */
+recordVisit(); /* dine ekbar visitor count, best-effort */
