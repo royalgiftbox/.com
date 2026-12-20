@@ -42,11 +42,7 @@ function seedState(){
       {id:"o5",title:"Eid Offer",sub:"Priyo Manusher Jonno Special Gift",code:"EID10",pct:10,expiry:"Eid porjonto"},
       {id:"o4",title:"Probashi Offer",sub:"Bangladesh Theke Saudi-te Gift Pathale Extra Discount",code:"PROBASHI10",pct:10,expiry:"Limited time"}
     ],
-    orders: [
-      {id:"RGB-1001",demo:true,product:"Rose Flower Bouquet",qty:1,total:1750,paid:875,payStatus:"Advance Paid",status:"Packing",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Fatema Akter",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Olaya, Riyadh",date:t,time:"4:00 - 6:00 PM",card:"Happy Birthday!",method:"Islami Bank Transfer",rider:"",photo:""},
-      {id:"RGB-1002",demo:true,product:"Chocolate Box Premium",qty:1,total:1550,paid:775,payStatus:"Advance Paid",status:"On Delivery",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Md. Kamrul Hasan",receiverPhone:"+9665XXXXXXXX",city:"Riyadh",address:"Al Malaz, Riyadh",date:t,time:"5:00 - 7:00 PM",card:"",method:"bKash",rider:"Rider Assign Hoyeche",photo:""},
-      {id:"RGB-1003",demo:true,product:"Birthday Surprise Combo",qty:1,total:2800,paid:1400,payStatus:"Advance Paid",status:"Delivered",sender:"Probashi Customer",senderPhone:"+8801XXXXXXXXX",receiver:"Shamima Begum",receiverPhone:"+9665XXXXXXXX",city:"Jeddah",address:"Jeddah",date:t,time:"2:00 - 4:00 PM",card:"",method:"Islami Bank Transfer",rider:"Rider Assign Hoyeche",photo:""}
-    ],
+    orders: [], /* demo order customer/admin karo screen-ei dekhabe na */
     moderators: [],
     settings: {
       deliverySAR:{Riyadh:15,Jeddah:25,Dammam:25,Khobar:25,Makkah:25,Madinah:25,Onno:35},
@@ -68,6 +64,8 @@ S.settings = S.settings || {};
 if(!S.settings.supabase) S.settings.supabase = {url:"",anonKey:""};
 if(!S.backend) S.backend = {lastSync:"",lastResult:"",counts:{}};
 S.moderators.forEach(m=>{ if(!m.email) m.email=""; if(!m.status) m.status="active"; if(!m.perms) m.perms={}; if(!m.login) m.login="Email Login"; });
+S.orders = (Array.isArray(S.orders)?S.orders:[]).filter(o=>o && !o.demo); /* purono demo order muche fela */
+S.orders.forEach(o=>{ if(!o.readyPhoto) o.readyPhoto=""; if(!o.deliveryPhoto) o.deliveryPhoto=o.photo||""; o.photo=o.deliveryPhoto; });
 /* Login-based role: UI theke Admin neya jabe na. Supabase session na thakle staff role thakbe na. */
 try{ if(!sessionStorage.getItem("rgb_sb_token")){ S.role="Customer"; S.isOwner=false; } }catch(e){ S.role="Customer"; S.isOwner=false; }
 if(!["Customer","Admin","Moderator","Staff","Rider","Support"].includes(S.role)) S.role="Customer";
@@ -82,7 +80,7 @@ save();
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
 let filters = {occasion:"All", price:"all", inStock:false, best:false};
 let draftFilters = null, filterOpen = false;
-let pendingOrder = null, payMode = "advance", authMode = "login", recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
+let pendingOrder = null, payMode = "advance", authMode = "login", myBackendOrders = [], myOrdersLoadedFor = "", myOrdersLoading = false, recorder = null, recChunks = [], deliveryFilter = "Sob", payMethodSel = "Islami Bank Transfer";
 const app = document.getElementById("app");
 
 /* ---------- Bangla / English language ---------- */
@@ -180,6 +178,16 @@ Object.assign(T.bn,{loginIdPh:"ইউজারনেম, ইমেইল বা 
 createAccount:"নতুন অ্যাকাউন্ট তৈরি করুন",signUp:"সাইন আপ",fullName:"পুরো নাম",emailAddr:"ইমেইল ঠিকানা",
 alreadyAccount:"ইতিমধ্যে অ্যাকাউন্ট আছে?",guestBrowse:"অতিথি হিসেবে কেনাকাটা করুন",resetPass:"পাসওয়ার্ড রিসেট লিংক পাঠান",
 backToLogin:"লগ ইনে ফিরুন",adminPanel:"অ্যাডমিন প্যানেল",myAccount:"আমার অ্যাকাউন্ট"});
+Object.assign(T.bn,{deliveryDetails:"ডেলিভারি বিস্তারিত",comboReady:"কম্বো রেডি",comboReadyPhoto:"কম্বো রেডি ফটো",deliveryPhoto:"ডেলিভারি ফটো",
+photoNotAdded:"ফটো এখনো যোগ করা হয়নি",paymentSummary:"পেমেন্ট সামারি",bakiPayTitle:"বাকি টাকা এখন <b>পেমেন্ট করুন</b>",
+sendMoney:"Send Money",bankAccount:"ব্যাংক অ্যাকাউন্ট",accountName:"অ্যাকাউন্টের নাম",accountNo:"অ্যাকাউন্ট নম্বর",branchName:"শাখা",
+numberLabel:"নম্বর",notAddedYet:"অ্যাডমিন এখনো যোগ করেননি",loginToSeeOrders:"আপনার অর্ডার দেখতে লগ ইন করুন",
+waHelp:"WhatsApp-এ সাহায্য নিন",orderNotFound:"অর্ডার পাওয়া যায়নি",loadingOrders:"আপনার অর্ডার লোড হচ্ছে..."});
+Object.assign(T.en,{deliveryDetails:"Delivery Details",comboReady:"Combo Ready",comboReadyPhoto:"Combo Ready Photo",deliveryPhoto:"Delivery Photo",
+photoNotAdded:"Photo ekhono add kora hoy nai",paymentSummary:"Payment Summary",bakiPayTitle:"Baki taka ekhon <b>payment korun</b>",
+sendMoney:"Send Money",bankAccount:"Bank Account",accountName:"Account Name",accountNo:"Account No",branchName:"Branch",
+numberLabel:"Number",notAddedYet:"Admin has not added this yet",loginToSeeOrders:"Log in to see your orders",
+waHelp:"WhatsApp-e Help Chan",orderNotFound:"Order not found",loadingOrders:"Loading your orders..."});
 Object.assign(T.en,{loginIdPh:"Username, email or mobile number",password:"Password",logIn:"Log in",forgotPass:"Forgot password?",
 createAccount:"Create new account",signUp:"Sign up",fullName:"Full name",emailAddr:"Email address",
 alreadyAccount:"Already have an account?",guestBrowse:"Continue as guest",resetPass:"Send password reset link",
@@ -308,6 +316,7 @@ function draftToggle(k){ if(draftFilters){ draftFilters[k]=!draftFilters[k]; ren
 function resetDraft(){
   draftFilters = {cat:"All", occasion:"All", price:"all", inStock:false, best:false, sort:"popular", q:catalogQ};
   renderFilterSheet();
+  if(view.name==="myorders" || view.name==="orderdetail") loadMyOrders();
 }
 function applyFilters(){
   if(!draftFilters) return;
@@ -475,16 +484,20 @@ function submitOrder(e){
   const city = f.get("city"), del = deliveryBDT(city);
   const offer = S.offers.find(o=>o.code.toUpperCase()===String(f.get("coupon")||"").trim().toUpperCase());
   const discount = offer ? Math.round(subtotal*(offer.pct||0)/100) : 0;
-  const order = {id:"RGB-"+(1000+S.orders.length+1), product:p.product, qty:p.qty, addons:p.addons,
+  let orderCode = "RGB-"+(1000+S.orders.length+1);
+  while(S.orders.some(o=>o.id===orderCode)) orderCode = "RGB-"+Math.floor(1000+Math.random()*9000);
+  const order = {id:orderCode, product:p.product, qty:p.qty, addons:p.addons,
+    customerId:(S.user&&S.user.id)||"", customerEmail:(S.user&&S.user.email)||"",
+    customerName:(S.user&&S.user.name)||f.get("sender"), customerPhone:(S.user&&S.user.phone)||"",
     subtotal, delivery:del, discount, coupon:offer?offer.code:"", total:subtotal+del-discount,
     paid:0, payStatus:"Unpaid", status:"Confirmed",
     sender:f.get("sender"), senderPhone:f.get("senderCode")+f.get("senderPhone"),
     receiver:f.get("receiver"), receiverPhone:f.get("receiverCode")+f.get("receiverPhone"),
     city, address:f.get("address"), date:f.get("date"), time:f.get("time"), card:f.get("card"),
-    method:"", rider:"", photo:"", trxid:""};
+    method:"", rider:"", photo:"", readyPhoto:"", deliveryPhoto:"", trxid:""};
   S.orders.unshift(order);
   if(f.get("saveAddr")) S.savedReceiver={name:order.receiver,phone:String(f.get("receiverPhone")),city,address:order.address};
-  save(); pendingOrder=null; payMode="advance";
+  save(); pendingOrder=null; payMode="advance"; myOrdersLoadedFor="";
   toast("Order toiri hoyeche: "+order.id);
   go("payment", order.id);
   sbInsertOrder(order); /* backend-e best-effort save, fail holeo WhatsApp flow cholbe */
@@ -495,7 +508,7 @@ function orderSummaryText(o){
 
 /* ---------- Payment ---------- */
 function vPayment(id){
-  const o = S.orders.find(x=>x.id===id); if(!o) return `<div class="empty">Order pawa jay nai</div>`;
+  const o = findOrder(id); if(!o) return `<div class="empty">Order pawa jay nai</div>`;
   const baki = o.total - o.paid;
   const dueNow = payMode==="full" ? baki : Math.ceil(baki/2);
   const isl = S.settings.islami;
@@ -503,8 +516,8 @@ function vPayment(id){
   const methods = [
     ["Islami Bank Transfer",brandBadge("Islami Bank"),t("bankPay"), `<div class="bank-details">
       <div><span>👤 Account Name:</span><b>${esc(isl.name||"ROYAL GIFT BOX SA")}</b></div>
-      <div><span>💳 Account No:</span><b>${esc(isl.number||"2050 XXXX XXXX XXXX")}</b>${isl.number?`<button type="button" class="copy-btn" onclick="copyText('${esc(isl.number)}')">${t("copy")} ⧉</button>`:""}</div>
-      <div><span>🏢 Branch:</span><b>${esc(isl.branch||"Your Branch Name")}</b></div>
+      <div><span>💳 Account No:</span><b>${esc(isl.number||t("notAddedYet"))}</b>${isl.number?`<button type="button" class="copy-btn" onclick="copyText('${esc(isl.number)}')">${t("copy")} ⧉</button>`:""}</div>
+      <div><span>🏢 Branch:</span><b>${esc(isl.branch||t("notAddedYet"))}</b></div>
       <small>ⓘ ${t("payShotNote")}</small></div>`],
     ["bKash",brandBadge("bKash"),t("bdPay"), S.settings.bkash?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.bkash)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.bkash)}')">${t("copy")} ⧉</button></div></div>`:""],
     ["Nagad",brandBadge("Nagad"),t("bdPay"), S.settings.nagad?`<div class="bank-details"><div><span>Number:</span><b>${esc(S.settings.nagad)}</b><button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.nagad)}')">${t("copy")} ⧉</button></div></div>`:""],
@@ -518,7 +531,7 @@ function vPayment(id){
   return `${head}
   <div class="panel summary-card"><div class="summary-head"><h3>🎁 ${t("orderSummary")}</h3><span class="item-chip">1 ${t("item")}</span></div>
   <div class="summary-product"><span class="summary-emoji">💐</span><div><b>${esc(o.product)} × ${o.qty}</b><br><span class="muted">📍 ${esc(o.city)}, Saudi Arabia</span></div></div>
-  ${delivered&&o.photo?`<h3 style="margin-top:14px">🖼️ ${t("photoProof")} <span class="status green" style="float:right">✓ ${t("delivered")}</span></h3><img class="preview-img" src="${o.photo}" alt="Delivery photo proof"><div class="muted">${t("receiver")}: ${esc(o.receiver)} • ${esc(o.city)}</div>`:""}
+  ${delivered&&(o.deliveryPhoto||o.photo)?`<h3 style="margin-top:14px">🖼️ ${t("photoProof")} <span class="status green" style="float:right">✓ ${t("delivered")}</span></h3><img class="preview-img" src="${o.deliveryPhoto||o.photo}" alt="Delivery photo proof"><div class="muted">${t("receiver")}: ${esc(o.receiver)} • ${esc(o.city)}</div>`:""}
   <div class="summary-line"><span>${t("productPrice")}</span><span>${money(o.subtotal ?? o.total)}</span></div>
   <div class="summary-line"><span>${t("deliveryCharge")}</span><span>${money(o.delivery||0)}</span></div>
   ${o.discount?`<div class="summary-line"><span>Discount (${esc(o.coupon)})</span><span>-${money(o.discount)}</span></div>`:""}
@@ -550,15 +563,16 @@ function previewFile(input, targetId){
   r.onload = () => { const el=document.getElementById(targetId); if(el) el.innerHTML=`<img class="preview-img" src="${r.result}" alt="Preview">`; input.dataset.data=r.result; };
   r.readAsDataURL(file);
 }
-function submitPayment(e,id){
+function submitPayment(e,id,stayDetail){
   e.preventDefault();
-  const o = S.orders.find(x=>x.id===id); if(!o) return;
+  const o = findOrder(id); if(!o) return;
+  if(!S.orders.some(x=>x.id===o.id)) S.orders.unshift(o);
   const f = new FormData(e.target), baki = o.total-o.paid;
   const amount = payMode==="full" ? baki : Math.ceil(baki/2);
   o.paid += amount; o.method = f.get("method"); o.trxid = f.get("trxid")||o.trxid;
   o.payStatus = o.paid>=o.total ? "Full Paid" : "Advance Paid";
   save(); toast("Payment record hoyeche: "+money(amount)+" ("+o.payStatus+")");
-  go("myorders");
+  go(stayDetail ? "orderdetail" : "myorders", stayDetail ? o.id : undefined);
   if(isOwner()) sbSyncOrderPayment(o); /* paid/pay_status backend-e shudhu Owner/Admin */
 }
 
@@ -681,9 +695,10 @@ async function finishAuth(data, fallback){
        sessionStorage.setItem("rgb_sb_email", email); }catch(e){}
   const r = await resolveRole(email);
   S.role = r.role; S.isOwner = !!r.owner;
-  S.user = {name: meta.name || fallback.name || r.staffName || email.split("@")[0] || "Customer",
+  S.user = {id: user.id || fallback.id || "", name: meta.name || fallback.name || r.staffName || email.split("@")[0] || "Customer",
             email: email, phone: meta.phone || fallback.phone || r.staffPhone || ""};
   rememberPhoneEmail(S.user.phone, email);
+  myOrdersLoadedFor = ""; myBackendOrders = [];
   save();
   toast("✅ " + (LANG==="bn" ? "Login hoyeche" : "Logged in") + " — " + S.role);
   go(S.role==="Customer" ? "myorders" : "admin");
@@ -731,7 +746,7 @@ async function doForgot(e){
 }
 function doLogout(){
   try{ sessionStorage.removeItem("rgb_sb_token"); sessionStorage.removeItem("rgb_sb_email"); }catch(e){}
-  S.user = null; S.role = "Customer"; S.isOwner = false; authMode = "login"; save();
+  S.user = null; S.role = "Customer"; S.isOwner = false; authMode = "login"; myBackendOrders=[]; myOrdersLoadedFor=""; save();
   toast(LANG==="bn" ? "Logout hoyeche" : "Logged out");
   go("profile");
 }
@@ -739,26 +754,170 @@ function stepsHTML(status){
   const idx = STATUSES.indexOf(status);
   return `<div class="steps">${STATUSES.map((s,i)=>`<div class="step ${i<=idx?"done":""}"><i>${i<=idx?"✓":i+1}</i>${statusLabel(s)}</div>`).join("")}</div>`;
 }
+function digitsOnly(v){ return String(v||"").replace(/\D/g,""); }
+function phoneMatch(a,b){
+  const x=digitsOnly(a), y=digitsOnly(b);
+  if(!x||!y) return false;
+  return x===y || x.slice(-10)===y.slice(-10);
+}
+function isOwnOrder(o){
+  if(!o || o.demo || !S.user) return false;
+  if(S.user.id && o.customerId && String(o.customerId)===String(S.user.id)) return true;
+  if(S.user.email && o.customerEmail && String(o.customerEmail).toLowerCase()===String(S.user.email).toLowerCase()) return true;
+  if(S.user.phone && (phoneMatch(o.customerPhone,S.user.phone) || phoneMatch(o.senderPhone,S.user.phone))) return true;
+  return false;
+}
+function myOrdersList(){
+  if(!S.user) return [];
+  const byId = {};
+  (myBackendOrders||[]).forEach(o=>{ if(o && !o.demo) byId[o.id]=o; });
+  (S.orders||[]).forEach(o=>{ if(isOwnOrder(o)) byId[o.id]=Object.assign({}, byId[o.id]||{}, o,
+    {readyPhoto:o.readyPhoto||(byId[o.id]&&byId[o.id].readyPhoto)||"",
+     deliveryPhoto:o.deliveryPhoto||o.photo||(byId[o.id]&&byId[o.id].deliveryPhoto)||""}); });
+  return Object.values(byId).filter(o=>isOwnOrder(o) || (myBackendOrders||[]).some(b=>b.id===o.id));
+}
+function findOrder(id){
+  return (S.orders||[]).find(o=>o.id===id) || (myBackendOrders||[]).find(o=>o.id===id) || null;
+}
+async function loadMyOrders(){
+  if(!S.user || !supabaseReady() || !sbToken() || myOrdersLoading) return;
+  const key = String(S.user.id||S.user.email||S.user.phone||"");
+  if(!key || myOrdersLoadedFor===key) return;
+  myOrdersLoading = true;
+  try{
+    const parts = [];
+    if(S.user.id) parts.push("customer_id.eq."+encodeURIComponent(S.user.id));
+    if(S.user.email) parts.push("customer_email.eq."+encodeURIComponent(S.user.email));
+    if(S.user.phone) parts.push("customer_phone.eq."+encodeURIComponent(S.user.phone));
+    const q = parts.length ? "&or=("+parts.join(",")+")" : "";
+    const rows = await sbFetch("/rest/v1/app_orders?select=*&order=created_at.desc&limit=100"+q, {method:"GET"});
+    myBackendOrders = (rows||[]).map(rowToOrder);
+    myOrdersLoadedFor = key;
+    if(view.name==="myorders" || view.name==="orderdetail") render();
+  }catch(err){
+    /* backend pull fail hole local own order-i dekhabe, demo na */
+    myOrdersLoadedFor = key;
+  }finally{ myOrdersLoading = false; }
+}
+function methodLine(o){
+  if(!o.method) return "";
+  return `<div class="method-line">${brandBadge(o.method)}<span>${esc(o.method)}</span>${o.trxid?`<span class="muted">• TrxID: ${esc(o.trxid)}</span>`:""}</div>`;
+}
 function orderCard(o, admin){
   const baki=o.total-o.paid;
+  const ready = o.readyPhoto||"";
   return `<div class="panel"><div class="row-wrap" style="justify-content:space-between">
   <strong style="color:var(--navy)">${o.id}</strong>
   <span><span class="status blue">${statusLabel(o.status)}</span> <span class="status ${o.payStatus==="Full Paid"?"green":"amber"}">${payLabel(o.payStatus)}</span></span></div>
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">${t("receiver")}: ${esc(o.receiver)} • ${esc(o.city)} • ${esc(o.date)} ${esc(o.time)}<br>
-  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.method?brandBadge(o.method)+esc(o.method):""}</div>
+  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)}</div>
+  ${methodLine(o)}
+  ${ready?`<div class="combo-thumb" onclick="go('orderdetail','${o.id}')"><img src="${ready}" alt="${t("comboReadyPhoto")}"><span>🎁 ${t("comboReady")}</span></div>`:""}
   ${stepsHTML(o.status)}<div class="tracking-bar"><span style="width:${(STATUSES.indexOf(o.status)+1)/STATUSES.length*100}%"></span></div><div class="tracking-label">📍 ${t("tracking")} — ${statusLabel(o.status)}</div>
-  ${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo">`:""}
   <div class="row-wrap">
-  ${baki>0?`<button class="btn btn-pink btn-sm" onclick="payMode='${o.status==="Delivered"?"full":"advance"}';go('payment','${o.id}')">${o.status==="Delivered"?t("bakiPayNow"):t("payNow")}</button>`:""}
+  <button class="btn btn-pink btn-sm" onclick="go('orderdetail','${o.id}')">🧾 ${t("deliveryDetails")}</button>
+  ${baki>0?`<button class="btn btn-ghost btn-sm" onclick="go('orderdetail','${o.id}')">${o.status==="Delivered"?t("bakiPayNow"):t("payNow")}</button>`:""}
   <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">WhatsApp</a>
   <button class="btn btn-ghost btn-sm" onclick="go('chat')">${t("helpChat")}</button></div></div>`;
 }
 function vMyOrders(){
-  const mine = S.user ? S.orders.filter(o=>o.senderPhone===S.user.phone || o.demo) : S.orders;
+  if(!S.user){
+    return `${pageHead(t("myOrders"),"home")}
+    <div class="panel" style="text-align:center;padding:34px 22px">
+      <div style="font-size:52px">📦</div>
+      <h3>${t("loginToSeeOrders")}</h3>
+      <p class="muted">${t("loginNote")}</p>
+      <button class="btn btn-pink big-btn" style="margin-top:12px" onclick="go('profile')">${t("logIn")} / ${t("createAccount")}</button>
+    </div>`;
+  }
+  const mine = myOrdersList();
   return `${pageHead(t("myOrders"),"profile")}
-  ${S.user?"":'<div class="notice">'+t("loginNote")+'</div>'}
+  ${myOrdersLoading?'<div class="notice">'+t("loadingOrders")+'</div>':""}
   ${mine.map(o=>orderCard(o)).join("")||'<div class="empty">'+t("noOrder")+'</div>'}`;
+}
+function detailPayMethods(o){
+  const isl = S.settings.islami||{};
+  const rows = [
+    ["Islami Bank Transfer", brandBadge("Islami Bank"), t("bankAccount"),
+      `<div class="bank-details">
+        <div><span>${t("accountName")}:</span><b>${esc(isl.name||"ROYAL GIFT BOX SA")}</b></div>
+        <div><span>${t("accountNo")}:</span><b>${esc(isl.number||t("notAddedYet"))}</b>${isl.number?`<button type="button" class="copy-btn" onclick="copyText('${esc(isl.number)}')">${t("copy")} ⧉</button>`:""}</div>
+        ${isl.branch?`<div><span>${t("branchName")}:</span><b>${esc(isl.branch)}</b></div>`:""}
+      </div>`],
+    ["bKash", brandBadge("bKash"), t("sendMoney"),
+      `<div class="bank-details"><div><span>${t("numberLabel")}:</span><b>${esc(S.settings.bkash||t("notAddedYet"))}</b>${S.settings.bkash?`<button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.bkash)}')">${t("copy")} ⧉</button>`:""}</div></div>`],
+    ["Nagad", brandBadge("Nagad"), t("sendMoney"),
+      `<div class="bank-details"><div><span>${t("numberLabel")}:</span><b>${esc(S.settings.nagad||t("notAddedYet"))}</b>${S.settings.nagad?`<button type="button" class="copy-btn" onclick="copyText('${esc(S.settings.nagad)}')">${t("copy")} ⧉</button>`:""}</div></div>`]
+  ];
+  if(!rows.some(m=>m[0]===payMethodSel)) payMethodSel = "Islami Bank Transfer";
+  return rows.map(m=>`<label class="method detail-method ${payMethodSel===m[0]?"sel":""}">
+    <input type="radio" name="method" value="${m[0]}" ${payMethodSel===m[0]?"checked":""} onchange="payMethodSel=this.value;render()">
+    <span class="method-icon">${m[1]}</span>
+    <span class="method-text"><strong>${m[0]}</strong><small>${m[2]}</small>${payMethodSel===m[0]?m[3]:""}</span>
+    <span class="radio-dot"></span></label>`).join("");
+}
+function vOrderDetail(id){
+  if(!S.user) return vAuth();
+  const o = findOrder(id);
+  if(!o || o.demo) return `<div class="empty">${t("orderNotFound")}<br><br><button class="btn btn-pink" onclick="go('myorders')">${t("myOrders")}</button></div>`;
+  if(S.role==="Customer" && !isOwnOrder(o) && !(myBackendOrders||[]).some(b=>b.id===o.id))
+    return `<div class="empty">${t("orderNotFound")}</div>`;
+  const baki = o.total - o.paid;
+  const delivered = o.status==="Delivered";
+  const ready = o.readyPhoto||"", delivery = o.deliveryPhoto||o.photo||"";
+  const icon = delivered ? "✓" : o.status==="On Delivery" ? "🛵" : o.status==="Rider Niyeche" ? "🚚" : o.status==="Packing" ? "🎁" : "🧾";
+  const title = delivered ? t("deliveredTitle") : statusLabel(o.status);
+  const photoBlock = (src,label)=>`<div class="proof-photo"><img src="${src}" alt="${label}"><span class="proof-label">${label}</span></div>`;
+  return `<div class="detail-top">
+    <button class="round-btn" onclick="go('myorders')" aria-label="Back">‹</button>
+    ${logoChip()}
+    <a class="round-btn" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}" aria-label="WhatsApp help">🎧</a>
+  </div>
+  <div class="delivered-head">
+    <div class="check-circle ${delivered?"":"status-circle"}">${icon}</div>
+    <h2>${title}</h2>
+    <span class="order-id-chip">🧾 Order ID&nbsp; ${o.id}</span>
+    <div class="muted" style="margin-top:10px"><b>${esc(o.product)} × ${o.qty}</b></div>
+  </div>
+  <div class="panel proof-card">
+    <div class="row-wrap" style="justify-content:space-between;align-items:center">
+      <h3 style="margin:0">📷 ${delivery?t("photoProof"):t("comboReadyPhoto")}</h3>
+      <span class="status ${delivered?"green":"blue"}">${delivered?"✓ ":""}${statusLabel(o.status)}</span>
+    </div>
+    ${(ready||delivery)
+      ? `<div class="proof-grid ${ready&&delivery?"two":""}">
+           ${ready?photoBlock(ready,"🎁 "+t("comboReadyPhoto")):""}
+           ${delivery?photoBlock(delivery,"✅ "+t("deliveryPhoto")):""}
+         </div>`
+      : `<div class="photo-placeholder">🎁<span>${t("photoNotAdded")}</span></div>`}
+    <div class="receiver-row">
+      <span>👤<small>${t("receiver")}</small><b>${esc(o.receiver)}</b></span>
+      <span>📍<small>${t("city")}</small><b>${esc(o.city)}, Saudi Arabia</b></span>
+      <span>🕐<small>${t("date")}</small><b>${esc(o.date)} ${esc(o.time)}</b></span>
+    </div>
+    ${stepsHTML(o.status)}
+  </div>
+  <div class="panel summary-card">
+    <h3>🧾 ${t("paymentSummary")}</h3>
+    <div class="summary-line"><span>${t("total")}</span><span>${money(o.total)}</span></div>
+    <div class="summary-line"><span>${t("advancePaid")}</span><span class="paid-green">${money(o.paid)} ✓</span></div>
+    <div class="summary-line total"><span>${t("baki")}</span><span>${money(Math.max(baki,0))}</span></div>
+    ${methodLine(o)}
+  </div>
+  ${baki<=0
+    ? `<div class="panel" style="text-align:center"><h3>✅ ${t("fullPaid")}</h3><p class="muted">${t("fullPaidNote")}</p></div>`
+    : `<form onsubmit="payMode='full';submitPayment(event,'${o.id}',true)">
+        <p class="baki-note">${t("bakiPayTitle")}</p>
+        ${detailPayMethods(o)}
+        <label class="upload-box">☁️<b>${t("uploadShot")}</b><small>JPG, PNG up to 5MB</small><span class="upload-btn">${t("upload")}</span>
+        <input type="file" accept="image/*" hidden onchange="previewFile(this,'payPreview')"></label>
+        <div id="payPreview"></div>
+        <label>${t("trx")}</label><input name="trxid" placeholder="${t("trxPh")}">
+        <button class="btn btn-pink btn-block big-btn" style="margin-top:16px">${t("bakiConfirm")} →</button>
+        <p class="verify-note">🛡️ ${t("verifyBaki")}</p>
+      </form>`}
+  <a class="wa-help-row" target="_blank" rel="noopener" href="${waLink(orderSummaryText(o))}">${WA_ICON}<span>${t("waHelp")}</span><b>›</b></a>`;
 }
 
 /* ---------- Admin / Moderator ---------- */
@@ -804,16 +963,22 @@ function adminOrder(o){
   <h3 style="margin:8px 0 2px">${esc(o.product)} × ${o.qty}</h3>
   <div class="muted">Sender: ${esc(o.sender)} (${esc(o.senderPhone)})<br>${t("receiver")}: ${esc(o.receiver)} (${esc(o.receiverPhone)})<br>
   📍 ${esc(o.address)}, ${esc(o.city)} • ${esc(o.date)} ${esc(o.time)}<br>
-  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)} ${o.method?brandBadge(o.method)+esc(o.method):""} ${o.trxid?"• TrxID: "+esc(o.trxid):""}</div>
-  ${stepsHTML(o.status)}${o.photo?`<img class="preview-img" src="${o.photo}" alt="Delivery photo">`:""}
+  ${t("total")} ${money(o.total)} • ${t("paid")} ${money(o.paid)} • ${t("bakiShort")} ${money(baki)}</div>
+  ${methodLine(o)}
+  ${stepsHTML(o.status)}
+  ${(o.readyPhoto||o.deliveryPhoto||o.photo)?`<div class="proof-grid ${(o.readyPhoto&&(o.deliveryPhoto||o.photo))?"two":""}">
+    ${o.readyPhoto?`<div class="proof-photo"><img src="${o.readyPhoto}" alt="Combo Ready Photo"><span class="proof-label">🎁 Combo Ready Photo</span></div>`:""}
+    ${(o.deliveryPhoto||o.photo)?`<div class="proof-photo"><img src="${o.deliveryPhoto||o.photo}" alt="Delivery Photo"><span class="proof-label">✅ Delivery Photo</span></div>`:""}
+  </div>`:""}
   <label>Delivery Status</label><select onchange="updateOrder('${o.id}','status',this.value)">
   ${STATUSES.map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${statusLabel(s)}</option>`).join("")}</select>
   <div class="row"><div><label>Rider-er Naam</label><input value="${esc(o.rider||"")}" onchange="updateOrder('${o.id}','rider',this.value)" placeholder="Rider assign korun"></div>
   <div><label>Payment Status ${isOwner()?"":"(Shudhu Admin change korte parbe)"}</label>${isOwner()?`<select onchange="updatePayStatus('${o.id}',this.value)">
   ${["Unpaid","Advance Paid","Full Paid"].map(s=>`<option value="${s}" ${o.payStatus===s?"selected":""}>${payLabel(s)}</option>`).join("")}</select>`:`<div class="panel" style="margin:0">${payLabel(o.payStatus)}</div>`}</div></div>
   <div class="row" style="margin-top:12px">
-  <label class="upload-mini">📷<span><b>Delivery Photo Upload</b><small>Proof shoho upload korun</small></span><input type="file" accept="image/*" hidden onchange="uploadOrderPhoto(this,'${o.id}')"></label>
-  <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">${WA_ICON} Customer-ke Update Pathan</a></div>
+  <label class="upload-mini">🎁<span><b>Combo Ready Photo</b><small>Combo ready hole upload korun — customer My Orders-e dekhbe</small></span><input type="file" accept="image/*" hidden onchange="uploadOrderPhoto(this,'${o.id}','ready')"></label>
+  <label class="upload-mini">📷<span><b>Delivery Photo</b><small>Delivery proof upload korun</small></span><input type="file" accept="image/*" hidden onchange="uploadOrderPhoto(this,'${o.id}','delivery')"></label></div>
+  <a class="btn btn-wa btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${String(o.senderPhone).replace(/\D/g,"")}?text=${encodeURIComponent("Assalamu alaikum, apnar order "+o.id+" ekhon: "+o.status+". Baki: "+money(baki))}">${WA_ICON} Customer-ke Update Pathan</a>
   <div class="action-grid">
   <a class="action-btn blue" href="tel:${esc(o.receiverPhone)}">📞<span>Call</span></a>
   <a class="action-btn green" target="_blank" rel="noopener" href="https://wa.me/${String(o.receiverPhone).replace(/\D/g,"")}">${WA_ICON}<span>WhatsApp</span></a>
@@ -833,9 +998,30 @@ function updatePayStatus(id,val){
   save(); toast("Payment status: "+val); render(); sbSyncOrderPayment(o);
 }
 function deleteOrder(id){ if(!isOwner()){ toast("Shudhu Admin delete korte parbe"); return; } if(confirm("Order delete korben?")){const o=S.orders.find(x=>x.id===id);S.orders=S.orders.filter(o=>o.id!==id);save();render(); if(o) sbDeleteOrder(o);} }
-function uploadOrderPhoto(input,id){
+function uploadOrderPhoto(input,id,kind){
   const file=input.files&&input.files[0]; if(!file)return;
-  const r=new FileReader(); r.onload=()=>{const o=S.orders.find(x=>x.id===id); if(o){o.photo=r.result;save();toast("Delivery photo upload hoyeche");render();}}; /* photo data local-ei thake, backend-e URL lagbe (Storage) */
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      let data=r.result;
+      try{
+        const max=1000, scale=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement("canvas");
+        c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        data=c.toDataURL("image/jpeg",0.82);
+      }catch(e){}
+      const o=S.orders.find(x=>x.id===id); if(!o) return;
+      if(kind==="ready"){ o.readyPhoto=data; }
+      else { o.deliveryPhoto=data; o.photo=data; }
+      save(); render();
+      toast((kind==="ready"?"Combo Ready":"Delivery")+" photo upload hoyeche — customer My Orders-e dekhbe");
+      sbSyncOrderFields(o, kind==="ready" ? {ready_photo_url:data} : {delivery_photo_url:data});
+    };
+    img.onerror=()=>toast("Photo pora jay nai — onno photo try korun");
+    img.src=r.result;
+  };
   r.readAsDataURL(file);
 }
 function adminDelivery(){
@@ -1055,7 +1241,8 @@ function rowToOffer(r){
     title:r.title, sub:r.sub||"", code:r.code, pct:+r.pct||0, expiry:r.expiry||"", active:r.active!==false};
 }
 function orderPayload(o){
-  return {order_code:o.id, customer_name:o.sender||"", customer_phone:o.senderPhone||"",
+  return {order_code:o.id, customer_id:o.customerId||null, customer_email:o.customerEmail||"",
+    customer_name:o.customerName||o.sender||"", customer_phone:o.customerPhone||o.senderPhone||"",
     receiver_name:o.receiver||"", receiver_phone:o.receiverPhone||"",
     receiver_city:o.city||"", receiver_address:o.address||"",
     delivery_date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:null,
@@ -1065,7 +1252,7 @@ function orderPayload(o){
     delivery_charge:o.delivery||0, discount:o.discount||0, coupon:o.coupon||"",
     total:o.total||0, paid:o.paid||0, pay_status:o.payStatus||"Unpaid",
     status:o.status||"Confirmed", payment_method:o.method||"", trxid:o.trxid||"",
-    rider:o.rider||""};
+    rider:o.rider||"", ready_photo_url:o.readyPhoto||"", delivery_photo_url:o.deliveryPhoto||o.photo||""};
 }
 function rowToOrder(r){
   const local = S.orders.find(o=>o.id===r.order_code);
@@ -1076,11 +1263,15 @@ function rowToOrder(r){
     subtotal:+r.subtotal||0, delivery:+r.delivery_charge||0, discount:+r.discount||0,
     coupon:r.coupon||"", total:+r.total||0, paid:+r.paid||0,
     payStatus:r.pay_status||"Unpaid", status:r.status||"Confirmed",
+    customerId:r.customer_id||"", customerEmail:r.customer_email||"",
+    customerName:r.customer_name||"", customerPhone:r.customer_phone||"",
     sender:r.customer_name||"", senderPhone:r.customer_phone||"",
     receiver:r.receiver_name||"", receiverPhone:r.receiver_phone||"",
     city:r.receiver_city||"", address:r.receiver_address||"",
     date:r.delivery_date||"", time:r.delivery_time||"", card:r.card_message||"",
     method:r.payment_method||"", trxid:r.trxid||"", rider:r.rider||"",
+    readyPhoto:r.ready_photo_url||(local&&local.readyPhoto)||"",
+    deliveryPhoto:r.delivery_photo_url||(local&&local.deliveryPhoto)||(local&&local.photo)||"",
     photo:r.delivery_photo_url||(local&&local.photo)||""});
 }
 async function loadBackendCatalog(manual){
@@ -1111,9 +1302,18 @@ async function loadBackendCatalog(manual){
 async function sbInsertOrder(o){
   if(!supabaseReady()) return;
   try{
-    const rows = await sbFetch("/rest/v1/app_orders", {method:"POST", anon:!sbToken(),
-      headers:{"Prefer":"return=representation,resolution=ignore-duplicates"},
-      body:JSON.stringify(orderPayload(o))});
+    let rows;
+    try{
+      rows = await sbFetch("/rest/v1/app_orders", {method:"POST", anon:!sbToken(),
+        headers:{"Prefer":"return=representation,resolution=ignore-duplicates"},
+        body:JSON.stringify(orderPayload(o))});
+    }catch(e1){
+      /* live DB-te customer_email/ready_photo_url column na thakle (SQL re-run baki) ogula chara abar try */
+      const pl = orderPayload(o); delete pl.customer_email; delete pl.ready_photo_url;
+      rows = await sbFetch("/rest/v1/app_orders", {method:"POST", anon:!sbToken(),
+        headers:{"Prefer":"return=representation,resolution=ignore-duplicates"},
+        body:JSON.stringify(pl)});
+    }
     if(rows && rows[0]) o.supabaseId = rows[0].id;
     save(); backendNote("Order "+o.id+" backend-e save hoyeche");
     toast("✅ Order Supabase backend-e save hoyeche: "+o.id);
@@ -1485,12 +1685,12 @@ function render(){
   applyChrome();
   document.body.classList.toggle("auth-mode", view.name==="profile" && !S.user);
   document.getElementById("roleChip").textContent = S.user ? S.role : t("logIn");
-  document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view.name));
+  document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view.name || (view.name==="orderdetail"&&b.dataset.nav==="myorders")));
   const v=view.name;
   app.innerHTML =
     v==="home"?vHome(): v==="catalog"?vCatalog(): v==="offers"?vOffers():
     v==="product"?vProduct(view.param): v==="order"?vOrder(): v==="payment"?vPayment(view.param):
-    v==="profile"?vProfile(): v==="myorders"?vMyOrders(): v==="admin"?vAdmin():
+    v==="profile"?vProfile(): v==="myorders"?vMyOrders(): v==="orderdetail"?vOrderDetail(view.param): v==="admin"?vAdmin():
     v==="chat"?vChat(): vHome();
   renderFilterSheet();
 }
