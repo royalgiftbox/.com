@@ -681,7 +681,7 @@ function vProfile(){
     <p><span class="status ${isStaff?"blue":"green"}">${esc(S.role)}${S.isOwner?" (Owner)":""}</span></p>
     <div class="row-wrap">
     ${isStaff?`<button class="btn btn-pink" onclick="go('admin')">👑 ${t("adminPanel")}</button>`:""}
-    <button class="btn ${isStaff?"btn-ghost":"btn-pink"}" onclick="${isStaff?"goAdminTab('orders')":"goOrders()"}">📦 ${isStaff?t("orders"):t("myOrders")}</button>
+    ${isStaff?"":`<button class="btn btn-pink" onclick="goOrders()">📦 ${t("myOrders")}</button>`}
     ${isStaff?`<button class="btn btn-ghost" onclick="goAdminTab('users')">👥 ${t("appUsers")}</button>`:""}
     <button class="btn btn-ghost" onclick="go('chat')">${WA_ICON} ${t("helpChat")}</button>
     <button class="btn btn-danger" onclick="doLogout()">${t("logout")}</button></div></div>
