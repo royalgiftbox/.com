@@ -49,11 +49,11 @@ function seedState(){
       sarRate:24.5,
       islami:{name:"ROYAL GIFT BOX SA",number:"",branch:""},
       bkash:"", nagad:"", saudiBank:"",
-      supabase:{url:"",anonKey:""}
+      supabase:{url:"",anonKey:""}, deliveryConfirmed:false
     },
     user:null, savedReceiver:null, role:"Customer",
     favs:[],
-    chat:[{from:"mod",text:"Assalamu alaikum! Ami ROYAL GIFT BOX SA theke bolchi. Kivabe help korte pari? 😊",at:Date.now()}]
+    chat:[{from:"bot",text:"Assalamu alaikum! Ami ROYAL Assistant 🎁 Gift, dam, delivery ba payment niye jekono proshno korun — ami ekhoni answer dicchi. Moderator-o achen, dorkar hole WhatsApp-e kotha bolte parben.",at:Date.now()}]
   };
 }
 let S;
@@ -65,6 +65,9 @@ if(!S.settings.supabase) S.settings.supabase = {url:"",anonKey:""};
 if(!S.backend) S.backend = {lastSync:"",lastResult:"",counts:{}};
 S.moderators.forEach(m=>{ if(!m.email) m.email=""; if(!m.status) m.status="active"; if(!m.perms) m.perms={}; if(!m.login) m.login="Email Login"; });
 S.orders = (Array.isArray(S.orders)?S.orders:[]).filter(o=>o && !o.demo); /* purono demo order muche fela */
+if(!Array.isArray(S.chat)) S.chat=[];
+S.chat = S.chat.filter(m=>!(m && m.text==="Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah."));
+S.chat.forEach(m=>{ if(m && m.from==="mod" && /ROYAL GIFT BOX SA theke bolchi/.test(m.text||"")) m.from="bot"; });
 S.orders.forEach(o=>{ if(!o.readyPhoto) o.readyPhoto=""; if(!o.deliveryPhoto) o.deliveryPhoto=o.photo||""; o.photo=o.deliveryPhoto; });
 /* Login-based role: UI theke Admin neya jabe na. Supabase session na thakle staff role thakbe na. */
 try{ if(!sessionStorage.getItem("rgb_sb_token")){ S.role="Customer"; S.isOwner=false; } }catch(e){ S.role="Customer"; S.isOwner=false; }
@@ -81,7 +84,7 @@ save();
 let view = {name:"home"}, catalogCat = "All", catalogQ = "", catalogSort = "popular", adminTab = "dashboard";
 let filters = {occasion:"All", price:"all", inStock:false, best:false};
 let draftFilters = null, filterOpen = false;
-let pendingOrder = null, payMode = "advance", authMode = "login", myBackendOrders = [], myOrdersLoadedFor = "", myOrdersLoading = false, recorder = null, recChunks = [], deliveryFilter = "Sob", adminCityFilter = "All", adminDateFilter = "", adminStatusFilter = "All", adminOrdersLoadedFor = "", adminOrdersLoading = false, appUsersState = {loadedFor:"",loading:false,data:null,error:"",visitsMissing:false}, editingOfferId = "", payMethodSel = "Islami Bank Transfer";
+let pendingOrder = null, payMode = "advance", authMode = "login", myBackendOrders = [], myOrdersLoadedFor = "", myOrdersLoading = false, recorder = null, recChunks = [], deliveryFilter = "Sob", adminCityFilter = "All", adminDateFilter = "", adminStatusFilter = "All", adminOrdersLoadedFor = "", adminOrdersLoading = false, appUsersState = {loadedFor:"",loading:false,data:null,error:"",visitsMissing:false}, editingOfferId = "", payMethodSel = "Islami Bank Transfer", adminChatState = {loadedFor:"",loading:false,rows:null,error:""}, adminChatThread = "", myChatLoadedFor = "";
 const app = document.getElementById("app");
 
 /* ---------- Bangla / English language ---------- */
@@ -205,6 +208,8 @@ firstPaymentProof:"First Payment Proof",secondPaymentProof:"Second / Remaining P
 refreshOrders:"Refresh Orders",loadingAdminOrders:"Loading orders from backend...",statusAll:"All Statuses",amountLabel:"Amount"});
 Object.assign(T.bn,{appUsers:"অ্যাপ ইউজার",totalVisits:"মোট ভিজিট",todayVisits:"আজকের ভিজিট",registeredCustomers:"রেজিস্টার্ড কাস্টমার",orderCustomers:"অর্ডার করা কাস্টমার",staffModeratorCount:"স্টাফ / মডারেটর",userList:"ইউজার তালিকা",ordersCount:"অর্ডার",lastOrder:"শেষ অর্ডার",refreshUsers:"ইউজার Refresh করুন",loadingUsers:"ইউজার লোড হচ্ছে...",noUsers:"এখনো কোনো ইউজার পাওয়া যায়নি",usersPrivacy:"বিস্তারিত ইউজার তালিকা শুধু Owner/Admin দেখতে পারবে — আপনি শুধু সংখ্যা দেখতে পারবেন।",visitsSqlNote:"SQL run korle visitor count chalu hobe — updated supabase-setup.sql ekbar run korun।",usersLoadFail:"ইউজার লোড করা যায়নি",offerStyle:"কার্ড স্টাইল",offerActive:"অফার চালু / দেখাও",editOffer:"অফার Edit করুন",saveOffer:"অফার Save করুন",hideOffer:"Hide করুন",showOffer:"Show করুন",deleteOffer:"Delete করুন",newOffer:"নতুন অফার কার্ড যোগ করুন",offerTitle:"অফার টাইটেল",offerSub:"অফার বিবরণ",couponCode:"কুপন কোড",discountPct:"Discount %",validExpiry:"মেয়াদ / Valid till",noOffers:"এখনো কোনো অফার নেই"});
 Object.assign(T.en,{appUsers:"App Users",totalVisits:"Total Visits",todayVisits:"Today Visits",registeredCustomers:"Registered Customers",orderCustomers:"Order Customers",staffModeratorCount:"Staff / Moderator",userList:"User List",ordersCount:"orders",lastOrder:"Last order",refreshUsers:"Refresh Users",loadingUsers:"Loading users...",noUsers:"No users found yet",usersPrivacy:"Full user list is Owner/Admin only — you can see counts only.",visitsSqlNote:"SQL run korle visitor count chalu hobe — please re-run the updated supabase-setup.sql once.",usersLoadFail:"Could not load users",offerStyle:"Card Style",offerActive:"Offer active / show",editOffer:"Edit Offer",saveOffer:"Save Offer",hideOffer:"Hide",showOffer:"Show",deleteOffer:"Delete",newOffer:"Add New Offer Card",offerTitle:"Offer Title",offerSub:"Offer Details",couponCode:"Coupon Code",discountPct:"Discount %",validExpiry:"Valid / Expiry",noOffers:"No offers yet"});
+Object.assign(T.bn,{assistant:"রয়্যাল অ্যাসিস্ট্যান্ট",assistantOnline:"রয়্যাল অ্যাসিস্ট্যান্ট • অনলাইন — মডারেটরও আছেন",chatPh:"মেসেজ লিখুন...",you:"আপনি",moderator:"মডারেটর",adminInbox:"কাস্টমার চ্যাট ইনবক্স",needsHuman:"মডারেটর দরকার",refreshChat:"চ্যাট Refresh করুন",loadingChat:"চ্যাট লোড হচ্ছে...",noThreads:"এখনো কোনো কাস্টমার চ্যাট নেই",chatSqlNote:"Backend chat load hoy nai — updated supabase-setup.sql ekbar run kore Admin login-e refresh korun। Totokkhon chat ei phone-ei local thakbe, WhatsApp backup ache।",replyPh:"কাস্টমারকে reply লিখুন...",sendReply:"Reply পাঠান",selectThread:"বামে/উপরে একটা কাস্টমার thread select করুন",lastMessage:"শেষ মেসেজ"});
+Object.assign(T.en,{assistant:"ROYAL Assistant",assistantOnline:"ROYAL Assistant • Online — moderator is also available",chatPh:"Write a message...",you:"You",moderator:"Moderator",adminInbox:"Customer Chat Inbox",needsHuman:"Needs moderator",refreshChat:"Refresh Chat",loadingChat:"Loading chat...",noThreads:"No customer chats yet",chatSqlNote:"Backend chat could not load — re-run the updated supabase-setup.sql once and refresh while logged in as Admin. Until then chat stays local on this phone; WhatsApp is the backup.",replyPh:"Write a reply to the customer...",sendReply:"Send Reply",selectThread:"Select a customer thread above",lastMessage:"Last message"});
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.en[k] || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
@@ -1183,7 +1188,8 @@ function vAdmin(){
   if(!S.user || S.role==="Customer") return vAuth();
   if(["orders","delivery","dashboard"].includes(adminTab)) loadAdminOrders(false);
   if(["users","dashboard"].includes(adminTab)) loadAppUsers(false);
-  const allTabs=[["dashboard",t("dashboard")],["users","👥 "+t("appUsers")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["moderators",t("team")],["settings",t("settings")]];
+  if(adminTab==="chat") loadAdminChat(false);
+  const allTabs=[["dashboard",t("dashboard")],["users","👥 "+t("appUsers")],["orders",t("orders")],["delivery",t("delivery")],["products",t("products")],["offers",t("offers")],["chat","💬 "+t("chat")],["moderators",t("team")],["settings",t("settings")]];
   const tabs=allTabs.filter(t=>isOwner()||!["moderators","settings"].includes(t[0]));
   if(!isOwner()&&["moderators","settings"].includes(adminTab)) adminTab="dashboard";
   let body="";
@@ -1193,11 +1199,12 @@ function vAdmin(){
   if(adminTab==="delivery") body=adminDelivery();
   if(adminTab==="products") body=adminProducts();
   if(adminTab==="offers") body=adminOffers();
+  if(adminTab==="chat") body=adminChat();
   if(adminTab==="moderators") body=adminModerators();
   if(adminTab==="settings") body=adminSettings();
   return `${pageHead(adminTab==="delivery"?t("deliverySystem"):S.role+" Panel","profile",'<span class="admin-badge">${iconSvg("crown","badge-svg")} Admin</span>')}${adminTab==="delivery"?'<div class="muted" style="margin:-8px 0 10px">'+t("deliveryMgmt")+'</div>':""}
   <div class="tabs">${tabs.map(t=>`<button class="chip ${adminTab===t[0]?"active":""}" onclick="adminTab='${t[0]}';render()">${t[1]}</button>`).join("")}
-  <button class="chip" onclick="go('chat')">${WA_ICON} ${t("chat")}</button></div>${body}`;
+  </div>${body}`;
 }
 function adminDashboard(){
   const td=todayISO(), today=S.orders.filter(o=>o.date===td);
@@ -1591,7 +1598,7 @@ async function loadBackendCatalog(manual){
       S.offers=pulled.concat(localOnly); changed = true;
     }
     (settings||[]).forEach(r=>{
-      if(r.key==="delivery" && r.value && typeof r.value==="object"){ S.settings.deliverySAR = Object.assign({}, S.settings.deliverySAR, r.value); changed = true; }
+      if(r.key==="delivery" && r.value && typeof r.value==="object"){ S.settings.deliverySAR = Object.assign({}, S.settings.deliverySAR, r.value); S.settings.deliveryConfirmed = true; changed = true; }
       if(r.key==="sar_rate" && +r.value>0){ S.settings.sarRate = +r.value; changed = true; }
     });
     backendNote("Existing products live pull ok", {products:(products||[]).length, offers:(offers||[]).length}); save();
@@ -1746,15 +1753,61 @@ async function sbSyncSettings(){
     toast("⚠️ Settings backend sync fail: "+err.message+" (local-e save ache)");
   }
 }
-async function sbInsertChat(text){
-  if(!supabaseReady()) return;
+function chatThreadId(){
+  if(S.user && (S.user.email||S.user.id)) return "u:" + String(S.user.email||S.user.id).toLowerCase();
+  if(S.user && S.user.phone) return "p:" + digitsOnly(S.user.phone);
   try{
-    const role = S.role==="Customer" ? "customer" : S.role.toLowerCase();
-    await sbFetch("/rest/v1/chat_messages", {method:"POST", anon:role==="customer",
-      body:JSON.stringify({order_code:(S.orders[0]&&S.orders[0].id)||null,
-        customer_phone:(S.user&&S.user.phone)||"", sender_role:role,
-        sender_name:(S.user&&S.user.name)||S.role, text:text})});
-  }catch(err){ /* chat local-e ache, WhatsApp backup ache */ }
+    let id = localStorage.getItem("rgb_chat_thread");
+    if(!id){ id = "g:" + uid("t").toLowerCase() + "-" + Date.now().toString(36); localStorage.setItem("rgb_chat_thread", id); }
+    return id;
+  }catch(e){ return "g:guest"; }
+}
+async function sbInsertChat(text, opts){
+  opts = opts || {};
+  if(!supabaseReady()) return null;
+  const role = opts.role || (S.role==="Customer" ? "customer" : S.role.toLowerCase());
+  const payload = {order_code: opts.orderCode || null,
+    customer_phone: opts.customerPhone != null ? opts.customerPhone : ((S.user&&S.user.phone)||""),
+    sender_role: role,
+    sender_name: opts.senderName || (role==="bot" ? "ROYAL Assistant" : ((S.user&&S.user.name)||S.role)),
+    text: text,
+    thread_id: opts.threadId || chatThreadId(),
+    customer_email: opts.customerEmail != null ? opts.customerEmail : ((S.user&&S.user.email)||""),
+    customer_name: opts.customerName != null ? opts.customerName : ((S.user&&S.user.name)||""),
+    needs_human: !!opts.needsHuman};
+  try{
+    const rows = await sbFetch("/rest/v1/chat_messages", {method:"POST", anon:!sbToken(),
+      body:JSON.stringify(payload)});
+    return (rows && rows[0]) || true;
+  }catch(err){
+    /* SQL re-run baki thakle notun column chara try (bot = support name-e jabe) */
+    try{
+      const pl = {order_code:payload.order_code, customer_phone:payload.customer_phone,
+        sender_role: role==="bot" ? "support" : role, sender_name:payload.sender_name, text:text};
+      const rows = await sbFetch("/rest/v1/chat_messages", {method:"POST", anon:!sbToken(),
+        body:JSON.stringify(pl)});
+      return (rows && rows[0]) || true;
+    }catch(e2){ return null; /* chat local-e ache, WhatsApp backup ache */ }
+  }
+}
+async function loadMyChat(){
+  if(!S.user || isStaffRole() || !supabaseReady() || !sbToken()) return;
+  const key = chatThreadId();
+  if(myChatLoadedFor===key) return;
+  myChatLoadedFor = key;
+  try{
+    const rows = await sbFetch("/rest/v1/chat_messages?select=*&thread_id=eq."+encodeURIComponent(key)+"&order=created_at.asc&limit=200", {method:"GET"});
+    let changed = false;
+    (rows||[]).forEach(r=>{
+      if(S.chat.some(m=>m.sbId===r.id)) return;
+      const at = r.created_at ? new Date(r.created_at).getTime() : Date.now();
+      if(S.chat.some(m=>m.text===r.text && Math.abs((m.at||0)-at)<120000)) return;
+      S.chat.push({from: r.sender_role==="customer" ? "me" : (r.sender_role==="bot"||r.sender_role==="support" ? "bot" : "mod"),
+        text:r.text, at:at, sbId:r.id, needsHuman:!!r.needs_human});
+      changed = true;
+    });
+    if(changed){ S.chat.sort((a,b)=>(a.at||0)-(b.at||0)); save(); if(view.name==="chat") render(); }
+  }catch(e){ /* SQL re-run baki hole local chat-i dekhabe */ }
 }
 async function pullFromSupabase(){
   if(S.role==="Customer") return;
@@ -1962,41 +2015,247 @@ function saveSettings(e){
   Object.keys(S.settings.deliverySAR).forEach(c=>S.settings.deliverySAR[c]=+f.get("del_"+c)||0);
   S.settings.sarRate=+f.get("sarRate")||24.5;
   S.settings.islami={name:f.get("islName"),number:f.get("islNumber"),branch:f.get("islBranch")};
+  S.settings.deliveryConfirmed=true;
   S.settings.bkash=f.get("bkash"); S.settings.nagad=f.get("nagad"); S.settings.saudiBank=f.get("saudiBank");
   save(); toast("Settings save hoyeche"); render(); sbSyncSettings();
 }
 
-/* ---------- Help chat ---------- */
+/* ---------- Help chat: ROYAL Assistant (smart auto-reply, no API key) ----------
+   Frontend-e kono AI API key nai (safety). Assistant app-er real data
+   (product/offer/order/settings) theke answer dey. True LLM chaile pore
+   Supabase Edge Function diye backend theke add korte hobe. */
+function chatLangOf(text){
+  const x = String(text||"");
+  if(/[\u0980-\u09FF]/.test(x)) return "bn";
+  if(/\b(koto|ache|achhe|kivabe|kibhabe|chai|dam|apu|vai|bhai|jamela|somossa|bolun|bolen|korbo|korun|pathan|pathabo|diben|dibo|hobe|lagbe|jana|janaben|ektu|amar|apnar|taka|kinbo|dekhte|chaichi|porjonto|theke|kobe|kothay|keno|na|nai|hoice|hoise|peyechi|dhonnobad|assalamu|salam|ki|ke|eita|eta|oi|sob|shob|valo|bhalo|kom|beshi|boro|choto|ajke|kalke|ekhon|pore|age|moto|jonno|diye|niye|kore|acheki)\b/i.test(x)) return "banglish";
+  if(LANG==="bn" && x.trim().split(/\s+/).length<=2) return "bn";
+  return "en";
+}
+function assistantReply(rawText){
+  const text = String(rawText||"").trim();
+  const x = text.toLowerCase();
+  const lang = chatLangOf(text);
+  const L = (bn, banglish, en) => lang==="bn" ? bn : (lang==="banglish" ? banglish : en);
+  const has = (...words) => words.some(w=>/[\u0980-\u09FF]/.test(w) ? x.includes(w) : new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(x));
+  const sarOf = p => Math.max(1, Math.round((+p.price||0)/(S.settings.sarRate||24.5)));
+  const prodLine = p => "🎁 " + (lang==="bn" ? (p.nameBn||p.name) : (p.nameEn||p.name)) + " — " + money(p.price) + " (approx SAR " + sarOf(p) + ")" + ((p.stock!=null && +p.stock<=0) ? L(" — স্টক শেষ"," — stock shesh"," — out of stock") : "");
+  const visible = (S.products||[]).filter(p=>!p.hidden && +p.price>0);
+  const waNote = L("নিচের সবুজ WhatsApp বাটনে চাপ দিলে সরাসরি কথা বলতে পারবেন।","Nicher sobuj WhatsApp button-e chap dile shorashori kotha bolte parben.","Tap the green WhatsApp button below to talk directly.");
+
+  /* identity: kokhono manus bole dabi na */
+  if(has("tumi ke","apni ke","who are you","tumi ki manus","apni ki manus","are you human","robot","tumi ki ai","apni ki ai","তুমি কে","আপনি কে","মানুষ নাকি","রোবট"))
+    return {text:L("আমি ROYAL GIFT BOX SA-র অ্যাসিস্ট্যান্ট 🎁 আমি মানুষ না — গিফট, দাম, ডেলিভারি, পেমেন্টের তথ্য দিয়ে সাথে সাথে সাহায্য করি। আমাদের মডারেটরও আছেন, দরকার হলে তিনি reply দেবেন। "+waNote,
+      "Ami ROYAL GIFT BOX SA-r assistant 🎁 Ami manus na — gift, dam, delivery, payment-er tottho diye shathe shathe help kori. Amader moderator-o achen, dorkar hole uni reply diben. "+waNote,
+      "I am the ROYAL GIFT BOX SA assistant 🎁 I am not a human — I help instantly with gifts, prices, delivery and payment info. Our moderator is also here and will reply when needed. "+waNote)};
+
+  /* human / moderator request */
+  if(has("moderator","manush","মানুষের সাথে","human","agent","call korun","phone korun","kotha bolte chai","kotha bolbo","মডারেটর","কথা বলতে চাই","owner","malik"))
+    return {needsHuman:true, text:L("ঠিক আছে, মডারেটরকে জানিয়ে দিচ্ছি — তিনি এই চ্যাটেই reply দেবেন ইন শা আল্লাহ। জরুরি হলে "+waNote,
+      "Thik ache, moderator-ke janiye dicchi — uni ei chat-ei reply diben In Sha Allah. Joruri hole "+waNote,
+      "Okay, I have flagged this for our moderator — they will reply in this chat, In Sha Allah. If it is urgent, "+waNote)};
+
+  /* complaint / problem */
+  if(has("jamela","jhamela","problem","somossa","সমস্যা","ঝামেলা","ovijog","complaint","অভিযোগ","refund","taka ferot","টাকা ফেরত","delivery hoy nai","delivery hoyni","ashe nai","asheni","pai nai","paini","ডেলিভারি হয়নি","আসেনি","পাইনি","late","deri","দেরি","kharap","খারাপ","nosto","নষ্ট","broken","vanga","ভাঙা","wrong","vul hoise","ভুল","missing","hariye","হারিয়ে","cancel","batil","বাতিল"))
+    return {needsHuman:true, text:L("আসসালামু আলাইকুম, কষ্টের জন্য দুঃখিত 😔 আমি মডারেটরকে জানিয়ে দিচ্ছি। দ্রুত সমাধানের জন্য আপনার Order ID (যেমন RGB-1001) আর মোবাইল/WhatsApp নম্বরটা এখানে লিখুন। জরুরি হলে "+waNote,
+      "Assalamu alaikum, koshtor jonno dukkhito 😔 Ami moderator-ke janiye dicchi. Druto somadhaner jonno apnar Order ID (jemon RGB-1001) ar mobile/WhatsApp number-ta ekhane likhun. Joruri hole "+waNote,
+      "Assalamu alaikum, sorry for the trouble 😔 I have flagged this for our moderator. To solve it quickly, please write your Order ID (like RGB-1001) and mobile/WhatsApp number here. If urgent, "+waNote)};
+
+  /* greeting / thanks / bye */
+  if(/^(hi|hello|hey|salam|assalamu alaikum|assalamualaikum|আসসালামু আলাইকুম|হাই|হ্যালো)[\s!.]*$/i.test(text))
+    return {text:L("ওয়ালাইকুম আসসালাম! 🎁 ROYAL GIFT BOX SA-তে স্বাগতম। কার জন্য গিফট খুঁজছেন — জন্মদিন, বিবাহবার্ষিকী, নাকি এমনি সারপ্রাইজ? ফুল, চকলেট, ঘড়ি, কম্বো — বললেই দামসহ দেখাচ্ছি।",
+      "Walaikum assalam! 🎁 ROYAL GIFT BOX SA-te shagotom. Kar jonno gift khujchen — birthday, anniversary, naki emni surprise? Flower, chocolate, watch, combo — bollei dam shoho dekhacchi.",
+      "Walaikum assalam! 🎁 Welcome to ROYAL GIFT BOX SA. Who is the gift for — birthday, anniversary, or a surprise? Tell me flower, chocolate, watch or combo and I will show prices.")};
+  if(has("dhonnobad","thank","ধন্যবাদ","shukriya"))
+    return {text:L("আপনাকেও ধন্যবাদ! 😊 আর কিছু জানতে চাইলে লিখুন — অর্ডার করতে Catalog থেকে গিফট বেছে নিন।","Apnakeo dhonnobad! 😊 Ar kichu jante chaile likhun — order korte Catalog theke gift beche nin.","You are welcome! 😊 Ask me anything else — to order, pick a gift from the Catalog.")};
+  if(/^(bye|allah hafez|আল্লাহ হাফেজ|বিদায়)[\s!.]*$/i.test(text))
+    return {text:L("আল্লাহ হাফেজ! 🎁 প্রিয় মানুষকে সারপ্রাইজ দিতে আবার আসবেন ইন শা আল্লাহ।","Allah hafez! 🎁 Priyo manush-ke surprise dite abar ashben In Sha Allah.","Allah hafez! 🎁 Come back anytime to surprise your loved one, In Sha Allah.")};
+
+  /* order status */
+  const idMatch = text.match(/RGB-\d+/i);
+  if(idMatch || has("order status","amar order","আমার অর্ডার","track","tracking","order kothay","delivery kobe","kobe pabo","কবে পাবো","order update","অর্ডারের খবর")){
+    let mine = [];
+    try{ mine = myOrdersList(); }catch(e){}
+    let found = idMatch ? mine.find(o=>String(o.id).toUpperCase()===idMatch[0].toUpperCase()) : mine[0];
+    if(found){
+      const baki = Math.max(0,(+found.total||0)-(+found.paid||0));
+      return {text:L("আপনার অর্ডার "+found.id+" — এখন অবস্থা: "+statusLabel(found.status)+"। ডেলিভারি: "+(found.date||"")+" "+(found.time||"")+", "+(found.city||"")+"। মোট "+money(found.total)+", বাকি "+money(baki)+"। বিস্তারিত My Orders-এ দেখতে পারবেন।",
+        "Apnar order "+found.id+" — ekhon obostha: "+found.status+". Delivery: "+(found.date||"")+" "+(found.time||"")+", "+(found.city||"")+". Mot "+money(found.total)+", baki "+money(baki)+". Details My Orders-e dekhte parben.",
+        "Your order "+found.id+" is now: "+found.status+". Delivery: "+(found.date||"")+" "+(found.time||"")+", "+(found.city||"")+". Total "+money(found.total)+", remaining "+money(baki)+". See My Orders for details.")};
+    }
+    if(!S.user)
+      return {text:L("অর্ডারের অবস্থা দেখতে আগে লগ ইন করুন — তারপর My Orders-এ সব দেখতে পারবেন। অথবা আপনার Order ID (RGB-...) এখানে লিখুন, মডারেটর দেখে জানাবেন।",
+        "Order-er obostha dekhte age log in korun — tarpor My Orders-e sob dekhte parben. Othoba apnar Order ID (RGB-...) ekhane likhun, moderator dekhe janaben.",
+        "Please log in first to see your order status in My Orders. Or write your Order ID (RGB-...) here and our moderator will check.")};
+    return {needsHuman:!!idMatch, text:L("আপনার অ্যাকাউন্টে এই অর্ডারটা পেলাম না। Order ID আর অর্ডারের মোবাইল নম্বরটা লিখুন — মডারেটর দেখে জানিয়ে দেবেন।",
+      "Apnar account-e ei order-ta pelam na. Order ID ar order-er mobile number-ta likhun — moderator dekhe janiye diben.",
+      "I could not find that order on your account. Please write the Order ID and the mobile number used for the order — our moderator will check.")};
+  }
+
+  /* offers */
+  if(has("offer","coupon","discount","অফার","কুপন","ছাড়","char ache","kom hobe")){
+    const offs = (S.offers||[]).filter(o=>o.active!==false);
+    if(offs.length)
+      return {text:L("এখনকার অফারগুলো:\n","Ekhonkar offer-gulo:\n","Current offers:\n") +
+        offs.map(o=>"🎟️ "+o.title+(o.code?" — Code: "+o.code:"")+(o.sub?" ("+o.sub+")":"")).join("\n") +
+        L("\nঅর্ডারের সময় কুপন কোডটা বসালেই হবে।","\nOrder-er somoy coupon code-ta boshalei hobe.","\nJust enter the coupon code when ordering.")};
+    return {text:L("এখন কোনো অফার চালু নেই। Catalog-এ জনপ্রিয় গিফটগুলো দেখুন 🎁","Ekhon kono offer chalu nai. Catalog-e popular gift-gulo dekhun 🎁","No offers are active right now. Please see the popular gifts in the Catalog 🎁")};
+  }
+
+  /* payment */
+  if(has("payment","pay","bkash","বিকাশ","nagad","নগদ","islami","ইসলামী","stc","cod","cash on","advance","অগ্রিম","baki","বাকি","taka dibo","taka pathabo","টাকা দিব","টাকা পাঠাবো","send money"))
+    return {text:L("পেমেন্ট করতে পারবেন: Islami Bank Transfer, bKash Send Money, Nagad Send Money, Saudi Bank / STC Pay, আর Cash on Delivery।\n৫০% অগ্রিম বা পুরো টাকা — যেটা সুবিধা। পেমেন্ট করে স্ক্রিনশট / TrxID আপলোড করলেই হবে, Admin যাচাই করে কনফার্ম করবেন। বাকি থাকলে ডেলিভারির পর My Orders থেকে বাকি পেমেন্ট করতে পারবেন। অ্যাকাউন্টের বিবরণ পেমেন্ট পেজেই দেখতে পারবেন।",
+      "Payment korte parben: Islami Bank Transfer, bKash Send Money, Nagad Send Money, Saudi Bank / STC Pay, ar Cash on Delivery.\n50% advance ba puro taka — jeta subidha. Payment kore screenshot / TrxID upload korlei hobe, Admin verify kore confirm korben. Baki thakle delivery-r por My Orders theke baki payment korte parben. Account-er details payment page-ei dekhte parben.",
+      "You can pay by Islami Bank Transfer, bKash Send Money, Nagad Send Money, Saudi Bank / STC Pay, or Cash on Delivery.\nPay 50% advance or the full amount — whichever is easier. Upload the screenshot / TrxID and the Admin will verify and confirm. Any remaining amount can be paid from My Orders after delivery. Account details are shown on the payment page.")};
+
+  /* delivery charge / areas / process */
+  if(has("delivery charge","delivery cost","charge koto","ডেলিভারি চার্জ","চার্জ কত","delivery fee")){
+    if(S.settings.deliveryConfirmed){
+      const rows = Object.keys(S.settings.deliverySAR||{}).map(c=>"📍 "+(c==="Onno"?L("অন্য শহর","Onno city","Other cities"):c)+": SAR "+S.settings.deliverySAR[c]+" ("+money(deliveryBDT(c))+")").join("\n");
+      return {text:L("ডেলিভারি চার্জ:\n","Delivery charge:\n","Delivery charges:\n")+rows};
+    }
+    return {text:L("ডেলিভারি চার্জ শহর অনুযায়ী আলাদা — অর্ডারের সময় Admin কনফার্ম করে জানাবেন, আমি ভুল সংখ্যা বলতে চাই না। কোন শহরে ডেলিভারি হবে বলুন, অথবা অর্ডার করে ফেলুন, Admin চার্জসহ মোট জানিয়ে দেবেন।",
+      "Delivery charge city onujayi alada — order-er somoy Admin confirm kore janaben, ami vul number bolte chai na. Kon city-te delivery hobe bolun, othoba order kore felun, Admin charge shoho mot janiye diben.",
+      "Delivery charge depends on the city — the Admin will confirm it with your order, I do not want to quote a wrong number. Tell me the delivery city, or place the order and the Admin will confirm the total including charge.")};
+  }
+  if(has("delivery","ডেলিভারি","kothay pathan","kon city","which city","riyadh","রিয়াদ","jeddah","dammam","khobar","makkah","madinah","saudi te","সৌদিতে","pathate parbo","পাঠাতে পারবো"))
+    return {text:L("আমরা Riyadh সহ Saudi-র বিভিন্ন শহরে (Jeddah, Dammam, Khobar, Makkah, Madinah ইত্যাদি) গিফট ডেলিভারি করি 🚚\nঅর্ডার ফর্মে প্রাপকের নাম, মোবাইল, শহর, ঠিকানা আর ডেলিভারির তারিখ/সময় দিলেই হবে। Riyadh-এ একই দিনে ডেলিভারির চেষ্টা করি (রাত ৮টার আগে অর্ডার করুন)। ডেলিভারি চার্জ শহর অনুযায়ী Admin অর্ডারে কনফার্ম করবেন।",
+      "Amra Riyadh shoho Saudi-r bivinno city-te (Jeddah, Dammam, Khobar, Makkah, Madinah ityadi) gift delivery kori 🚚\nOrder form-e receiver-er naam, mobile, city, address ar delivery date/time dilei hobe. Riyadh-e ek-i dine delivery-r chesta kori (rat 8-tar age order korun). Delivery charge city onujayi Admin order-e confirm korben.",
+      "We deliver gifts in Riyadh and other Saudi cities (Jeddah, Dammam, Khobar, Makkah, Madinah and more) 🚚\nIn the order form, give the receiver name, mobile, city, address and delivery date/time. In Riyadh we try same-day delivery (order before 8 PM). The Admin confirms the delivery charge for your city with the order.")};
+
+  /* how to order */
+  if(has("order kivabe","kivabe order","কীভাবে অর্ডার","কিভাবে অর্ডার","how to order","kinbo","কিনবো","order korbo","অর্ডার করবো","buy"))
+    return {text:L("অর্ডার করা খুব সহজ 🎁\n1️⃣ Catalog থেকে গিফট বেছে নিন\n2️⃣ অর্ডার ফর্মে আপনার ও প্রাপকের নাম, মোবাইল, শহর, ঠিকানা, তারিখ/সময় দিন\n3️⃣ পেমেন্ট পেজে ৫০% অগ্রিম বা পুরো টাকা পেমেন্ট করে স্ক্রিনশট/TrxID দিন\n4️⃣ Admin কনফার্ম করলেই প্যাকিং শুরু — My Orders-এ অবস্থা দেখতে পারবেন।\nচাইলে WhatsApp-এও অর্ডার করতে পারবেন।",
+      "Order kora khub shohoj 🎁\n1️⃣ Catalog theke gift beche nin\n2️⃣ Order form-e apnar o receiver-er naam, mobile, city, address, date/time din\n3️⃣ Payment page-e 50% advance ba puro taka payment kore screenshot/TrxID din\n4️⃣ Admin confirm korlei packing shuru — My Orders-e obostha dekhte parben.\nChaile WhatsApp-eo order korte parben.",
+      "Ordering is easy 🎁\n1️⃣ Pick a gift from the Catalog\n2️⃣ In the order form, add your and the receiver's name, mobile, city, address, date/time\n3️⃣ On the payment page pay 50% advance or full and upload screenshot/TrxID\n4️⃣ Once the Admin confirms, packing starts — track it in My Orders.\nYou can also order on WhatsApp.")};
+
+  /* budget / cheapest */
+  const budgetMatch = x.replace(/,/g,"").match(/(\d{3,6})\s*(taka|টাকা|tk|৳|er moddhe|এর মধ্যে|under|budget)/) || x.match(/(?:under|budget|moddhe|মধ্যে)\s*৳?\s*(\d{3,6})/);
+  if(budgetMatch || has("kom dam","sosta","সস্তা","কম দাম","cheap","budget","kom price","low price")){
+    let list = visible.slice().sort((a,b)=>a.price-b.price);
+    if(budgetMatch){
+      const budget = +budgetMatch[1];
+      const inBudget = list.filter(p=>p.price<=budget);
+      if(inBudget.length) list = inBudget.slice(-4).reverse();
+      else return {text:L("দুঃখিত, "+money(budget)+"-এর মধ্যে এখন গিফট নেই। সবচেয়ে কম দামেরটা হলো:\n","Dukkhito, "+money(budget)+"-er moddhe ekhon gift nai. Shobcheye kom damer-ta holo:\n","Sorry, no gift within "+money(budget)+" right now. The lowest priced one is:\n")+prodLine(list[0])+L("\nCatalog-এ সব গিফট দেখুন 🎁","\nCatalog-e sob gift dekhun 🎁","\nSee all gifts in the Catalog 🎁")};
+    } else list = list.slice(0,4);
+    return {text:L("কম দামে ভালো গিফটগুলো:\n","Kom dame valo gift-gulo:\n","Good gifts at lower prices:\n")+list.map(prodLine).join("\n")+L("\nপছন্দ হলে Catalog থেকে অর্ডার করুন 🎁","\nPochondo hole Catalog theke order korun 🎁","\nTap Catalog to order your favourite 🎁")};
+  }
+
+  /* product / category / occasion search */
+  const CAT_WORDS = [
+    ["Flower",["flower","ful","phul","ফুল","bouquet","বুকেট","rose","গোলাপ","golap"]],
+    ["Chocolate",["chocolate","choco","চকলেট","coklet"]],
+    ["Birthday",["birthday","jonmodin","জন্মদিন","cake","কেক"]],
+    ["Watch",["watch","ghori","ঘড়ি","gori"]],
+    ["Gift Combo",["combo","কম্বো","gift box","surprise","সারপ্রাইজ"]],
+    ["Shirt",["shirt","শার্ট","sart"]]
+  ];
+  let catHit = null;
+  for(const [cat,words] of CAT_WORDS){ if(words.some(w=>x.includes(w))){ catHit = cat; break; } }
+  const occHit = has("anniversary","বিবাহবার্ষিকী") ? "Anniversary" : has("eid","ঈদ") ? "Eid" : has("sorry","সরি") ? "Sorry" : has("love","valobasha","ভালোবাসা") ? "Love" : null;
+  const tokens = x.split(/[^a-z0-9\u0980-\u09FF]+/).filter(w=>w.length>2 && !["dam","koto","ache","chai","the","for","and","price","gift","please","ektu","dekhte","janaben","bolun","ki","ke","price"].includes(w));
+  let matches = [];
+  if(catHit) matches = visible.filter(p=>p.cat===catHit);
+  if(occHit){ const om = visible.filter(p=>(p.occasion||[]).includes(occHit)); if(om.length) matches = om; }
+  if(!matches.length && tokens.length){
+    matches = visible.filter(p=>{
+      const hay = ((p.name||"")+" "+(p.nameBn||"")+" "+(p.nameEn||"")+" "+(p.cat||"")).toLowerCase();
+      return tokens.some(w=>hay.includes(w));
+    });
+  }
+  if(matches.length){
+    matches = matches.slice().sort((a,b)=>(b.best?1:0)-(a.best?1:0) || a.price-b.price).slice(0,4);
+    return {text:L("এই গিফটগুলো আছে:\n","Ei gift-gulo ache:\n","These gifts are available:\n")+matches.map(prodLine).join("\n")+
+      L("\nকোনটা পছন্দ? Catalog-এ গিয়ে ছবিতে চাপ দিলে বিবরণ দেখে অর্ডার করতে পারবেন 🎁","\nKonta pochondo? Catalog-e giye chobi-te chap dile biboron dekhe order korte parben 🎁","\nWhich one do you like? Tap it in the Catalog to see details and order 🎁")};
+  }
+  if(has("dam","price","দাম","koto","কত")){
+    const cheap = visible.slice().sort((a,b)=>a.price-b.price)[0];
+    const pop = visible.filter(p=>p.best).slice(0,3);
+    return {text:L("কোন গিফটের দাম জানতে চান? ফুল, চকলেট, ঘড়ি, কম্বো — নামটা বললেই দাম বলছি। জনপ্রিয় কয়েকটা:\n","Kon gift-er dam jante chan? Flower, chocolate, watch, combo — naam-ta bollei dam bolchi. Popular koyekta:\n","Which gift's price? Say flower, chocolate, watch or combo and I will tell you. A few popular ones:\n")+
+      (pop.length?pop:[cheap]).filter(Boolean).map(prodLine).join("\n")};
+  }
+  if(has("custom","special request","alada","আলাদা","design","nijer moto","নিজের মতো","photo diye","ছবি দিয়ে"))
+    return {needsHuman:true, text:L("অবশ্যই, কাস্টম গিফটের ব্যাপারে মডারেটর ভালো বলতে পারবেন — আমি জানিয়ে দিচ্ছি। কী রকম গিফট চান, বাজেট কত — এখানে লিখুন। "+waNote,
+      "Obosshoi, custom gift-er bepare moderator valo bolte parben — ami janiye dicchi. Ki rokom gift chan, budget koto — ekhane likhun. "+waNote,
+      "Of course — our moderator can help best with a custom gift, I have flagged this. Please write what kind of gift you want and your budget. "+waNote)};
+
+  /* fallback */
+  return {text:L("বুঝতে পেরেছি 😊 আমি গিফটের দাম, ডেলিভারি, পেমেন্ট আর অর্ডারের ব্যাপারে সাথে সাথে সাহায্য করতে পারি। যেমন লিখুন: \"ফুলের বুকেট দাম কত?\" বা \"ডেলিভারি চার্জ?\"। অন্য কিছু হলে বিস্তারিত লিখুন, মডারেটরও দেখবেন।",
+    "Bujhte perechi 😊 Ami gift-er dam, delivery, payment ar order-er bepare shathe shathe help korte pari. Jemon likhun: \"flower bouquet dam koto?\" ba \"delivery charge?\". Onno kichu hole details likhun, moderator-o dekhben.",
+    "Got it 😊 I can help instantly with gift prices, delivery, payment and ordering. Try: \"flower bouquet price?\" or \"delivery charge?\". For anything else, write the details and our moderator will also see it.")};
+}
+function quickChipsHTML(){
+  const chips = LANG==="bn"
+    ? ["দাম কত?","ডেলিভারি চার্জ?","পেমেন্ট কীভাবে?","অর্ডার কীভাবে করবো?","অফার আছে?"]
+    : ["Dam koto?","Delivery charge koto?","Payment kivabe?","Order kivabe korbo?","Offer ache?"];
+  return `<div class="quick-chips">${chips.map(c=>`<button type="button" class="f-chip" onclick="quickChat('${c}')">${c}</button>`).join("")}</div>`;
+}
+function chatMsgHTML(m){
+  const who = m.from==="me" ? t("you") : (m.from==="bot" ? "🎁 "+t("assistant") : t("moderator"));
+  return `<div class="msg ${m.from==="me"?"me":""} ${m.from==="bot"?"bot":""}">
+    ${m.text?esc(m.text).replace(/\n/g,"<br>"):""}
+    ${m.img?`<img src="${m.img}" alt="Chat photo">`:""}
+    ${m.voice?`<audio controls src="${m.voice}"></audio>`:""}
+    <div class="muted" style="font-size:11px;margin-top:4px">${who} • ${new Date(m.at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div></div>`;
+}
 function vChat(){
-  const pinned = S.orders[0];
-  return `${pageHead("Customer Help Chat","profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted" style="margin:-8px 0 10px">● Moderator • Online</div>
+  loadMyChat();
+  const pinned = myOrdersList()[0];
+  return `${pageHead(t("helpChat"),"profile",'<a class="round-btn" href="tel:+966593481426">📞</a>')}<div class="muted" style="margin:-8px 0 10px">● ${t("assistantOnline")}</div>
   ${pinned?`<div class="panel pinned-order"><span class="status">📌 Pinned Order</span> <strong style="color:var(--navy)">${pinned.id}</strong> <span class="status amber" style="float:right">${esc(pinned.status)}</span>
   <div class="muted">💐 ${esc(pinned.product)} • ${esc(pinned.city)}<br>🚚 Delivery: ${esc(pinned.date)} ${esc(pinned.time)} • Baki ${money(pinned.total-pinned.paid)}</div></div>`:""}
   <div class="panel"><div class="chat-box" id="chatBox">
-  ${S.chat.map(m=>`<div class="msg ${m.from==="me"?"me":""}">
-    ${m.text?esc(m.text):""}
-    ${m.img?`<img src="${m.img}" alt="Chat photo">`:""}
-    ${m.voice?`<audio controls src="${m.voice}"></audio>`:""}
-    <div class="muted" style="font-size:11px;margin-top:4px">${m.from==="me"?"Apni":"Moderator"} • ${new Date(m.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div></div>`).join("")}
+  ${S.chat.map(chatMsgHTML).join("")}
   </div>
+  ${quickChipsHTML()}
   <form class="chat-input" onsubmit="sendChat(event)">
     <label class="round" style="display:flex;align-items:center;justify-content:center;cursor:pointer" title="Photo pathan">📷
       <input type="file" accept="image/*" hidden onchange="sendChatPhoto(this)"></label>
-    <input type="text" id="chatText" placeholder="Message likhun..." autocomplete="off">
+    <input type="text" id="chatText" placeholder="${t("chatPh")}" autocomplete="off">
     <button type="button" class="round" id="voiceBtn" onclick="toggleVoice()" title="Voice message">🎤</button>
     <button class="round" style="background:var(--pink);color:#fff" title="Pathan">➤</button>
   </form>
   <a class="btn btn-wa btn-block big-btn" target="_blank" rel="noopener" href="${waLink("Assalamu alaikum, amar order niye help lagbe")}">${WA_ICON} WhatsApp-e Kotha Bolun</a></div>`;
 }
+function pushAssistantReply(userText){
+  const reply = assistantReply(userText);
+  setTimeout(()=>{
+    const msg = {from:"bot", text:reply.text, at:Date.now(), needsHuman:!!reply.needsHuman};
+    S.chat.push(msg); save();
+    sbInsertChat(reply.text, {role:"bot", needsHuman:!!reply.needsHuman}).then(row=>{ if(row && row.id){ msg.sbId=row.id; save(); } });
+    if(view.name==="chat") render();
+  }, 700);
+}
+function sendChatText(text){
+  text = String(text||"").trim(); if(!text) return;
+  if(isStaffRole()){
+    const msg = {from:"mod", text:text, at:Date.now()};
+    S.chat.push(msg); save(); render();
+    sbInsertChat(text).then(row=>{ if(row && row.id){ msg.sbId=row.id; save(); } });
+    return;
+  }
+  const msg = {from:"me", text:text, at:Date.now()};
+  S.chat.push(msg); save(); render();
+  sbInsertChat(text).then(row=>{ if(row && row.id){ msg.sbId=row.id; save(); } });
+  pushAssistantReply(text);
+}
 function sendChat(e){
   e.preventDefault();
   const inp=document.getElementById("chatText"), text=inp.value.trim(); if(!text)return;
-  S.chat.push({from:"me",text,at:Date.now()}); save(); render(); sbInsertChat(text);
-  setTimeout(()=>{ S.chat.push({from:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah.",at:Date.now()}); save(); if(view.name==="chat")render(); },900);
+  sendChatText(text);
 }
+function quickChat(text){ sendChatText(text); }
 function sendChatPhoto(input){
   const file=input.files&&input.files[0]; if(!file)return;
-  const r=new FileReader(); r.onload=()=>{S.chat.push({from:"me",img:r.result,at:Date.now()});save();render();};
+  const r=new FileReader(); r.onload=()=>{
+    S.chat.push({from:"me",img:r.result,at:Date.now()}); save(); render();
+    sbInsertChat("[Photo pathano hoyeche]", {needsHuman:true});
+    if(!isStaffRole()) setTimeout(()=>{
+      const msg={from:"bot",text:LANG==="bn"?"ছবিটা পেয়েছি 📷 মডারেটর দেখে reply দেবেন। সাথে কিছু লিখতে চাইলে লিখুন।":"Photo-ta peyechi 📷 Moderator dekhe reply diben. Shathe kichu likhte chaile likhun.",at:Date.now(),needsHuman:true};
+      S.chat.push(msg); save(); sbInsertChat(msg.text,{role:"bot",needsHuman:true});
+      if(view.name==="chat") render();
+    },700);
+  };
   r.readAsDataURL(file);
 }
 async function toggleVoice(){
@@ -2011,10 +2270,88 @@ async function toggleVoice(){
       stream.getTracks().forEach(t=>t.stop());
       const url=URL.createObjectURL(new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}));
       S.chat.push({from:"me",voice:url,at:Date.now()}); save(); render();
+      sbInsertChat("[Voice message pathano hoyeche]", {needsHuman:true});
       toast("Voice message pathano hoyeche");
+      if(!isStaffRole()) setTimeout(()=>{
+        const msg={from:"bot",text:LANG==="bn"?"ভয়েস মেসেজটা পেয়েছি 🎤 মডারেটর শুনে reply দেবেন।":"Voice message-ta peyechi 🎤 Moderator shune reply diben.",at:Date.now(),needsHuman:true};
+        S.chat.push(msg); save(); sbInsertChat(msg.text,{role:"bot",needsHuman:true});
+        if(view.name==="chat") render();
+      },700);
     };
     recorder.start(); if(btn)btn.textContent="⏹️"; toast("Recording hocche... thamate abar tap korun");
   }catch(e){ toast("Microphone permission pawa jay nai"); }
+}
+
+/* ---------- Admin chat inbox (Admin/Moderator/Staff) ---------- */
+async function loadAdminChat(force){
+  if(!isStaffRole() || !supabaseReady() || !sbToken() || adminChatState.loading) return;
+  const key = String((S.user&&S.user.email)||S.role);
+  if(!force && adminChatState.loadedFor===key && adminChatState.rows) return;
+  adminChatState.loading = true;
+  try{
+    const rows = await sbFetch("/rest/v1/chat_messages?select=*&order=created_at.desc&limit=300", {method:"GET"});
+    adminChatState.rows = (rows||[]).slice().reverse();
+    adminChatState.error = ""; adminChatState.loadedFor = key;
+  }catch(err){
+    adminChatState.rows = null; adminChatState.error = err.message; adminChatState.loadedFor = key;
+  }finally{
+    adminChatState.loading = false;
+    if(view.name==="admin" && adminTab==="chat") render();
+  }
+}
+function chatThreads(){
+  const map = {};
+  (adminChatState.rows||[]).forEach(r=>{
+    const key = r.thread_id || r.customer_email || r.customer_phone || r.customer_name || "unknown";
+    if(!map[key]) map[key] = {key:key, name:r.customer_name||"", email:r.customer_email||"", phone:r.customer_phone||"", msgs:[], needsHuman:false, lastAt:0};
+    const th = map[key];
+    if(r.customer_name) th.name = r.customer_name;
+    if(r.customer_email) th.email = r.customer_email;
+    if(r.customer_phone) th.phone = r.customer_phone;
+    th.msgs.push(r);
+    th.lastAt = Math.max(th.lastAt, r.created_at ? new Date(r.created_at).getTime() : 0);
+    if(r.needs_human) th.needsHuman = true;
+    if(["admin","moderator","staff","support"].includes(r.sender_role) && r.sender_name!=="ROYAL Assistant") th.needsHuman = false;
+  });
+  return Object.values(map).sort((a,b)=>b.lastAt-a.lastAt);
+}
+function adminChat(){
+  if(!isStaffRole()) return `<div class="empty">🔒 ${t("usersPrivacy")}</div>`;
+  const threads = chatThreads();
+  const sel = threads.find(th=>th.key===adminChatThread) || threads[0];
+  let body = "";
+  if(adminChatState.loading && !adminChatState.rows) body = `<div class="notice">${t("loadingChat")}</div>`;
+  else if(!adminChatState.rows) body = `<div class="notice">⚠️ ${t("chatSqlNote")}${adminChatState.error?"<br><small>"+esc(adminChatState.error)+"</small>":""}</div>
+    <div class="panel"><div class="chat-box">${S.chat.map(chatMsgHTML).join("")}</div></div>`;
+  else if(!threads.length) body = `<div class="empty">${t("noThreads")}</div>`;
+  else body = threads.map(th=>`<div class="panel thread-row ${sel&&th.key===sel.key?"sel":""}" onclick="adminChatThread='${esc(th.key)}';render()">
+      <div><strong style="color:var(--navy)">${esc(th.name||th.email||th.phone||"Customer")}</strong>
+      ${th.needsHuman?`<span class="status amber">🙋 ${t("needsHuman")}</span>`:""}
+      <div class="muted">${th.email?esc(th.email)+" ":""}${th.phone?esc(th.phone):""}<br>${t("lastMessage")}: ${esc(String((th.msgs[th.msgs.length-1]||{}).text||"").slice(0,90))}</div></div>
+      <span class="status blue">💬 ${th.msgs.length}</span></div>`).join("") +
+    (sel?`<div class="panel"><h3>${esc(sel.name||sel.email||sel.phone||"Customer")}</h3>
+      <div class="chat-box">${sel.msgs.map(r=>chatMsgHTML({from:r.sender_role==="customer"?"me":(r.sender_role==="bot"||r.sender_name==="ROYAL Assistant"?"bot":"mod"),text:r.text,at:r.created_at?new Date(r.created_at).getTime():Date.now()})).join("")}</div>
+      <form class="chat-input" onsubmit="sendAdminChatReply(event,'${esc(sel.key)}')">
+        <input type="text" id="adminChatText" placeholder="${t("replyPh")}" autocomplete="off">
+        <button class="btn btn-pink">${t("sendReply")}</button>
+      </form>
+      ${sel.phone?`<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="https://wa.me/${digitsOnly(sel.phone)}">${WA_ICON} WhatsApp</a>`:""}
+    </div>`:`<div class="empty">${t("selectThread")}</div>`);
+  return `<div class="row-wrap" style="justify-content:space-between;align-items:center"><h3>💬 ${t("adminInbox")}</h3>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="loadAdminChat(true)">🔄 ${t("refreshChat")}</button></div>${body}`;
+}
+async function sendAdminChatReply(e, threadKey){
+  e.preventDefault();
+  if(!isStaffRole()){ toast("Shudhu Admin/Moderator/Staff reply dite parbe"); return; }
+  const inp = document.getElementById("adminChatText");
+  const text = inp ? inp.value.trim() : ""; if(!text) return;
+  const th = chatThreads().find(x=>x.key===threadKey) || {};
+  const row = await sbInsertChat(text, {role:String(S.role).toLowerCase(), threadId:threadKey,
+    customerEmail:th.email||"", customerPhone:th.phone||"", customerName:th.name||""});
+  if(row){
+    toast("✅ Reply pathano hoyeche");
+    adminChatState.loadedFor = ""; loadAdminChat(true);
+  }else toast("⚠️ Reply backend-e jay nai — SQL run + login check korun, WhatsApp-e reply din");
 }
 
 /* ---------- Router ---------- */

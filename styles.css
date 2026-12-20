@@ -469,3 +469,9 @@ body.auth-mode .topbar,body.auth-mode .bottom-nav{display:none}
 .user-meta{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right}
 .user-meta small{color:#7a7f96;font-size:12px}
 @media(max-width:480px){.users-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ROYAL Assistant chat */
+.quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.msg.bot{border-color:#f3c6dc;background:linear-gradient(180deg,#fff,#fff7fb)}
+.thread-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;cursor:pointer}
+.thread-row.sel{border:2px solid var(--pink)}
