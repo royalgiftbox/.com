@@ -267,7 +267,7 @@ function brandBadge(method){
   return '<span class="brand-badge generic">🎁</span>';
 }
 
-function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" alt="ROYAL GIFT BOX SA"><span class="brand-text"><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></span></span>`; }
+function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" alt="ROYAL GIFT BOX SA"><span class="brand-text"><span class="brand-crown" aria-hidden="true">♛</span><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></span></span>`; }
 
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
@@ -867,7 +867,7 @@ function submitPayment(e,id,stayDetail){
 function authBrand(){
   return `<div class="auth-brand">
     <img class="auth-logo" src="logo-icon.png" alt="ROYAL GIFT BOX SA logo">
-    <div class="auth-name"><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></div>
+    <div class="auth-name"><span class="brand-crown" aria-hidden="true">♛</span><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></div>
   </div>`;
 }
 function showAuth(mode){ authMode = mode; view = {name:"profile"}; render(); window.scrollTo({top:0}); }
