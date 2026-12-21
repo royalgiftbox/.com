@@ -58,13 +58,15 @@ function seedState(){
       supabase:{url:"",anonKey:""}, deliveryConfirmed:false
     },
     user:null, savedReceiver:null, role:"Customer",
-    favs:[],
+    favs:[], cart:[],
     chat:[{from:"bot",text:"Assalamu alaikum! Ami ROYAL Assistant 🎁 Gift, dam, delivery ba payment niye jekono proshno korun — ami ekhoni answer dicchi. Moderator-o achen, dorkar hole WhatsApp-e kotha bolte parben.",at:Date.now()}]
   };
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)) || seedState(); }catch(e){ S = seedState(); }
 if(!Array.isArray(S.favs)) S.favs=[];
+if(!Array.isArray(S.cart)) S.cart=[];
+S.cart=S.cart.filter(c=>c&&c.id&&+c.qty>0).map(c=>({id:String(c.id),qty:Math.max(1,parseInt(c.qty,10)||1),name:c.name||"",price:+c.price||0,sar:+c.sar||0,img:c.img||"",cat:c.cat||""}));
 if(!Array.isArray(S.moderators)) S.moderators=[];
 S.settings = S.settings || {};
 if(!S.settings.supabase) S.settings.supabase = {url:"",anonKey:""};
@@ -222,6 +224,8 @@ Object.assign(T.bn,{assistant:"রয়্যাল অ্যাসিস্ট
 Object.assign(T.en,{assistant:"ROYAL Assistant",assistantOnline:"ROYAL Assistant • Online — moderator is also available",chatPh:"Write a message...",you:"You",moderator:"Moderator",adminInbox:"Customer Chat Inbox",needsHuman:"Needs moderator",refreshChat:"Refresh Chat",loadingChat:"Loading chat...",noThreads:"No customer chats yet",chatSqlNote:"Backend chat could not load — re-run the updated supabase-setup.sql once and refresh while logged in as Admin. Until then chat stays local on this phone; WhatsApp is the backup.",replyPh:"Write a reply to the customer...",sendReply:"Send Reply",selectThread:"Select a customer thread above",lastMessage:"Last message"});
 Object.assign(T.bn,{district:"বাংলাদেশের জেলা",selectDistrict:"জেলা সিলেক্ট করুন",selectCity:"শহর সিলেক্ট করুন",otherCity:"অন্য শহর",otherCityPh:"শহরের নাম লিখুন",noteLabel:"নোট",notePh:"বিশেষ কোনো নোট থাকলে লিখুন...",selectedProduct:"সিলেক্ট করা প্রোডাক্ট / কম্বো",unitPrice:"দাম",deliveryServiceCharge:"ডেলিভারি সার্ভিস চার্জ",chargePending:"Admin কনফার্ম করবেন",chargePendingNote:"ডেলিভারি চার্জ Admin অর্ডারে কনফার্ম করে জানাবেন — মোটের সাথে যোগ হবে।",payRequest:"অনুগ্রহ করে মোট {amt} পেমেন্ট করুন",orderPayment:"অর্ডার পেমেন্ট (bKash / Nagad / Rocket)",payNowAmount:"এখন কত টাকা পেমেন্ট করবেন?",amountPh:"টাকার পরিমাণ লিখুন",amountInvalid:"সঠিক পরিমাণ লিখুন — ০-এর বেশি ও মোটের বেশি নয়",bakiAfter:"পেমেন্টের পর বাকি থাকবে",adminNoNumber:"Admin এখনো নম্বর add করেননি",sendMoneyTo:"এই নম্বরে Send Money করুন",datePast:"ডেলিভারির তারিখ আজ বা পরের দিন হতে হবে",districtCityRequired:"জেলা ও শহর সিলেক্ট করুন",secondPayTitle:"ডেলিভারি হয়ে গেছে ✅ বাকি টাকা পেমেন্ট করুন",secondPayBody:"আপনার গিফট ডেলিভারি হয়েছে (উপরে ডেলিভারি ফটো প্রুফ দেখুন)। বাকি {amt} এখন bKash / Nagad / Rocket-এ পেমেন্ট করে স্ক্রিনশট / TrxID দিন — Admin যাচাই করে Full Paid কনফার্ম করবেন।",waBakiBtn:"WhatsApp-এ বাকি পেমেন্টের মেসেজ পাঠান",paymentRecorded:"পেমেন্ট রেকর্ড হয়েছে — Admin যাচাই করবেন",customerDistrict:"কাস্টমারের জেলা",orderNote:"নোট"});
 Object.assign(T.en,{district:"Bangladesh District (Jela)",selectDistrict:"Select district",selectCity:"Select city",otherCity:"Other City",otherCityPh:"Write city name",noteLabel:"Note",notePh:"Write any special note...",selectedProduct:"Selected Product / Combo",unitPrice:"Price",deliveryServiceCharge:"Delivery Service Charge",chargePending:"Admin will confirm",chargePendingNote:"Admin will confirm the delivery charge with your order — it will be added to the total.",payRequest:"Please pay total {amt}",orderPayment:"Order Payment (bKash / Nagad / Rocket)",payNowAmount:"How much will you pay now?",amountPh:"Type the amount",amountInvalid:"Type a valid amount — more than 0 and not more than the total",bakiAfter:"Remaining after this payment",adminNoNumber:"Admin ekhono number add kore nai",sendMoneyTo:"Send Money to this number",datePast:"Delivery date must be today or later",districtCityRequired:"Please select district and city",secondPayTitle:"Delivery Done ✅ Please pay the remaining amount",secondPayBody:"Your gift has been delivered (see delivery photo proof above). Please pay the remaining {amt} now by bKash / Nagad / Rocket and give screenshot / TrxID — Admin will verify and confirm Full Paid.",waBakiBtn:"Send baki payment message on WhatsApp",paymentRecorded:"Payment recorded — Admin will verify",customerDistrict:"Customer District",orderNote:"Note"});
+Object.assign(T.bn,{cart:"কার্ট",addToCart:"কার্টে যোগ করুন",addedToCart:"কার্টে যোগ হয়েছে",inCart:"কার্টে আছে",myCart:"আমার কার্ট",cartEmpty:"আপনার কার্ট খালি",cartEmptySub:"পছন্দের গিফট কার্টে যোগ করুন, তারপর একসাথে অর্ডার করুন।",browseGifts:"গিফট দেখুন",removeItem:"সরান",clearCart:"কার্ট খালি করুন",cartCleared:"কার্ট খালি করা হয়েছে",checkout:"চেকআউট — অর্ডার করুন",continueShopping:"আরো কেনাকাটা করুন",waCartOrder:"WhatsApp-এ কার্ট অর্ডার করুন",cartItems:"টি আইটেম",eachPrice:"প্রতিটি",lineTotal:"মোট"});
+Object.assign(T.en,{cart:"Cart",addToCart:"Add to Cart",addedToCart:"Added to cart",inCart:"In cart",myCart:"My Cart",cartEmpty:"Your cart is empty",cartEmptySub:"Add your favourite gifts to the cart, then order together.",browseGifts:"Browse Gifts",removeItem:"Remove",clearCart:"Clear Cart",cartCleared:"Cart cleared",checkout:"Checkout — Order Now",continueShopping:"Continue Shopping",waCartOrder:"Order Cart on WhatsApp",cartItems:"items",eachPrice:"each",lineTotal:"Total"});
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.en[k] || T.bn[k] || k; }
 function catLabel(c){ return t("cat"+String(c).replace(/[^A-Za-z0-9]/g,"")) || c; }
 function catCircleHTML(c){ return CAT_IMG[c] ? `<img src="${CAT_IMG[c]}" alt="${c}">` : (CAT_ICON[c]||"🎁"); }
@@ -246,6 +250,7 @@ function iconSvg(name, cls){
     shield:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 11.5 2.2 2.2L15.5 9.4"/>',
     truck:'<path d="M2.5 6h12v10h-12z"/><path d="M14.5 10h4l3 3.5V16h-7"/><circle cx="6.5" cy="18" r="1.9"/><circle cx="17.5" cy="18" r="1.9"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>',
+    cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/>',
     crown:'<path d="M3 18h18M4 17l-1.2-9L8 12l4-6.5L16 12l5.2-4L20 17z"/>'
   }[name]||"";
   return '<svg class="'+(cls||"ui-svg")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P+'</svg>';
@@ -271,6 +276,85 @@ function isStaffRole(){ return !!S.user && ["Admin","Moderator","Staff","Rider",
 function goOrders(){ if(isStaffRole()){ adminTab="offers"; go("admin"); } else go("myorders"); } /* staff: middle nav = Offer management; admin orders Admin Panel theke */
 function goAdminTab(tab){ adminTab=tab; go("admin"); }
 function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S.favs.splice(i,1); else S.favs.push(id); save(); render(); }
+
+/* ---------- Add to Cart (Mahmud, 2026-12-21) ---------- */
+function cartResolved(){
+  return (S.cart||[]).map(c=>{
+    const pr = productById(c.id);
+    return {id:c.id, qty:c.qty,
+      name: pr?productName(pr):(c.name||"Gift"), price: pr?+pr.price||0:+c.price||0,
+      sar: pr?+pr.sar||0:+c.sar||0, img: pr?(pr.img||c.img||""):(c.img||""), cat: pr?(pr.cat||c.cat||""):(c.cat||"")};
+  }).filter(x=>x.qty>0);
+}
+function cartCount(){ return (S.cart||[]).reduce((a,c)=>a+(+c.qty||0),0); }
+function cartSubtotal(){ return cartResolved().reduce((a,x)=>a+x.price*x.qty,0); }
+function cartSarTotal(){ const items=cartResolved(); const sar=items.reduce((a,x)=>a+x.sar*x.qty,0); return sar||Math.round(cartSubtotal()/(S.settings.sarRate||24.5)); }
+function cartQtyOf(id){ const c=(S.cart||[]).find(x=>x.id===id); return c?c.qty:0; }
+function updateCartBadge(){
+  const badge=document.querySelector(".top-actions .icon-btn .count");
+  if(!badge) return;
+  const btn=badge.closest("button");
+  if(btn){ btn.setAttribute("onclick","go('cart')"); btn.setAttribute("aria-label",t("cart")); btn.title=t("cart"); }
+  const n=cartCount();
+  badge.textContent=n; badge.style.display=n>0?"flex":"none";
+}
+function addToCart(id, fromDetail){
+  const pr=productById(id); if(!pr) return;
+  let qty=1;
+  if(fromDetail) qty=Math.max(1,parseInt(document.getElementById("qty")?.value||"1",10)||1);
+  S.cart=S.cart||[];
+  const ex=S.cart.find(c=>c.id===id);
+  if(ex){ ex.qty+=qty; ex.name=productName(pr); ex.price=+pr.price||0; ex.sar=+pr.sar||0; ex.img=pr.img||""; ex.cat=pr.cat||""; }
+  else S.cart.push({id, qty, name:productName(pr), price:+pr.price||0, sar:+pr.sar||0, img:pr.img||"", cat:pr.cat||""});
+  save(); render();
+  toast("🛒 "+t("addedToCart")+": "+productName(pr)+" × "+cartQtyOf(id));
+}
+function setCartQty(id,d){
+  const c=(S.cart||[]).find(x=>x.id===id); if(!c) return;
+  c.qty+=d;
+  if(c.qty<=0) S.cart=S.cart.filter(x=>x.id!==id);
+  save(); render();
+}
+function removeCartItem(id){ S.cart=(S.cart||[]).filter(x=>x.id!==id); save(); render(); }
+function clearCart(){ S.cart=[]; save(); render(); toast(t("cartCleared")); }
+function cartWaText(){
+  const items=cartResolved();
+  return "Assalamu alaikum, ami ROYAL GIFT BOX SA theke cart order korte chai:\n"+
+    items.map((x,i)=>(i+1)+". "+x.name+" x"+x.qty+" — "+money(x.price*x.qty)).join("\n")+
+    "\nSubtotal: "+money(cartSubtotal())+" | SAR "+cartSarTotal()+"\nDelivery charge Admin confirm korben.";
+}
+function checkoutCart(){
+  const items=cartResolved(); if(!items.length){ toast(t("cartEmpty")); return; }
+  pendingOrder={cart:true, items,
+    product: items.map(x=>x.name+" x"+x.qty).join(", "),
+    productId:items[0].id, productImage:items[0].img||"",
+    qty:items.reduce((a,x)=>a+x.qty,0), addons:[], unit:cartSubtotal(), sar:cartSarTotal(), qtyIsItems:true};
+  go("order");
+}
+function vCart(){
+  const items=cartResolved();
+  if(!items.length) return `${pageHead(t("myCart"),"catalog")}
+  <div class="empty cart-empty"><div class="cart-empty-icon">🛒</div><h3>${t("cartEmpty")}</h3>
+  <p class="muted">${t("cartEmptySub")}</p>
+  <button class="btn btn-pink" onclick="go('catalog')">${t("browseGifts")} →</button></div>`;
+  const sub=cartSubtotal(), sar=cartSarTotal();
+  return `${pageHead(t("myCart")+" ("+cartCount()+" "+t("cartItems")+")","catalog")}
+  <div class="panel cart-panel">
+  ${items.map(x=>`<div class="cart-row">
+    ${x.img?`<img class="cart-img" src="${esc(x.img)}" alt="${esc(x.name)}" onclick="go('product','${x.id}')">`:`<span class="cart-img cart-img-emoji">${CAT_ICON[x.cat]||"🎁"}</span>`}
+    <div class="cart-info"><b onclick="go('product','${x.id}')">${esc(x.name)}</b>
+    <div class="muted">${money(x.price)} ${t("eachPrice")}${x.sar?` | SAR ${x.sar}`:""}</div>
+    <div class="cart-row-actions"><span class="qty-stepper cart-stepper"><button type="button" onclick="setCartQty('${x.id}',-1)" aria-label="-">−</button><input type="number" min="1" value="${x.qty}" readonly><button type="button" class="plus" onclick="setCartQty('${x.id}',1)" aria-label="+">+</button></span>
+    <button type="button" class="cart-remove" onclick="removeCartItem('${x.id}')">🗑️ ${t("removeItem")}</button></div></div>
+    <div class="cart-line-total">${money(x.price*x.qty)}</div></div>`).join("")}
+  <div class="summary-line total"><span>${t("subtotal")}</span><span>${money(sub)} <small>| SAR ${sar}</small></span></div>
+  <div class="summary-line"><span>🚚 ${t("deliveryServiceCharge")}</span><span>${S.settings.deliveryConfirmed?t("deliveryCharge")+" checkout-e jog hobe":t("chargePending")}</span></div>
+  ${S.settings.deliveryConfirmed?"":`<div class="notice">ℹ️ ${t("chargePendingNote")}</div>`}
+  <button class="btn btn-pink btn-block big-btn" style="margin-top:14px" onclick="checkoutCart()">🛒 ${t("checkout")} →</button>
+  <a class="btn btn-wa btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink(cartWaText())}">${WA_ICON} ${t("waCartOrder")}</a>
+  <div class="cart-foot"><button type="button" class="btn btn-ghost btn-sm" onclick="go('catalog')">${t("continueShopping")}</button>
+  <button type="button" class="cart-remove" onclick="clearCart()">${t("clearCart")}</button></div></div>`;
+}
 function pageHead(title, back, right){ return `<div class="page-head"><button class="round-btn" onclick="go('${back||"home"}')" aria-label="Back">‹</button><h2>${title}</h2><span class="page-head-right">${right||'<span class="gift-badge">🎁</span>'}</span></div>`; }
 function deliverySARFor(city){
   const d = S.settings.deliverySAR || {};
@@ -320,6 +404,7 @@ function productCard(p){
     <h3 onclick="go('product','${p.id}')">${esc(productName(p))}</h3><div class="card-sub">${esc(sub)}</div>
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
     <button class="btn btn-ghost btn-block btn-sm view-product-btn" onclick="go('product','${p.id}')"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${t("viewProduct")}</button>
+    <button class="btn btn-cart btn-block btn-sm" onclick="addToCart('${p.id}')">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` • ${t("inCart")} (${cartQtyOf(p.id)})`:""}</button>
     <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5L5 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
 }
 function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
@@ -505,7 +590,8 @@ function vProduct(id){
   <h3 class="mini-head">${t("addons")}</h3>
   ${[["Extra Flower","Add more beauty",450,19,"💐"],["Cake","500g • Any Flavor",850,29,"🎂"],["Balloon","Helium Balloon (2 Pcs)",300,12,"🎈"]].map(a=>`<label class="addon-row"><span class="addon-emoji">${a[4]}</span><span class="addon-text"><b>${a[0]}</b><small>${a[1]}</small></span><span class="addon-price">+ ${money(a[2])} | SAR ${a[3]}</span><input type="checkbox" class="addon" value="${a[0]}|${a[2]}"></label>`).join("")}
   </div>
-  <div class="sticky-actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(waText)}">${WA_ICON} ${t("waOrder")}</a>
+  <div class="sticky-actions sticky-cart"><a class="btn btn-wa wa-sticky-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink(waText)}">${WA_ICON}</a>
+  <button class="btn btn-cart" onclick="addToCart('${p.id}',true)">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` (${cartQtyOf(p.id)})`:""}</button>
   <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div>`;
 }
 function stepQty(d){ const el=document.getElementById("qty"); if(el) el.value=Math.max(1,(parseInt(el.value||"1",10)||1)+d); }
@@ -526,7 +612,7 @@ function phoneField(prefix,label,val){
 }
 function orderTotals(city, couponCode){
   const p = pendingOrder || {unit:0,qty:1,addons:[]};
-  const subtotal = p.unit*p.qty + (p.addons||[]).reduce((a,x)=>a+x.price,0);
+  const subtotal = (p.cart ? p.unit : p.unit*p.qty) + (p.addons||[]).reduce((a,x)=>a+x.price,0);
   const offer = activeOffers().find(o=>String(o.code||"").toUpperCase()===String(couponCode||"").trim().toUpperCase());
   const discount = offer ? Math.round(subtotal*(offer.pct||0)/100) : 0;
   const pending = !S.settings.deliveryConfirmed;
@@ -579,11 +665,14 @@ function vOrder(){
     `<option value="__other" ${!cityKnown&&savedCity?"selected":""}>${t("otherCity")}</option>`;
   return `${pageHead(t("orderForm"),"catalog")}
   <div class="panel order-product-panel"><h3>🎁 ${t("selectedProduct")}</h3>
-  <div class="order-product-head">
+  ${(p.items&&p.items.length)?p.items.map(x=>`<div class="cart-row order-cart-row">
+    ${x.img?`<img class="cart-img" src="${esc(x.img)}" alt="${esc(x.name)}">`:`<span class="cart-img cart-img-emoji">${CAT_ICON[x.cat]||"🎁"}</span>`}
+    <div class="cart-info"><b>${esc(x.name)} × ${x.qty}</b><div class="muted">${money(x.price)} ${t("eachPrice")}${x.sar?` | SAR ${x.sar}`:""}</div></div>
+    <div class="cart-line-total">${money(x.price*x.qty)}</div></div>`).join(""):`<div class="order-product-head">
     ${img?`<img src="${esc(img)}" alt="${esc(p.product)}">`:`<span class="summary-emoji">🎁</span>`}
     <div><h3 style="margin:0">${esc(p.product)} × ${p.qty}</h3>
     <div class="muted">${t("unitPrice")}: <b style="color:var(--pink)">${money(p.unit)}</b>${p.sar?` <small>| SAR ${p.sar}</small>`:""} × ${p.qty}</div></div>
-  </div>
+  </div>`}
   ${p.addons.map(a=>`<div class="summary-line"><span>${esc(a.name)}</span><span>${money(a.price)}</span></div>`).join("")}
   <div class="summary-line total"><span>${t("subtotal")}</span><span id="ordSubtotal">${money(tt.subtotal)}</span></div></div>
   <form class="panel" onsubmit="submitOrder(event)">
@@ -645,7 +734,7 @@ function submitOrder(e){
   const senderPhone = f.get("senderCode")+f.get("senderPhone");
   let orderCode = "RGB-"+(1000+S.orders.length+1);
   while(S.orders.some(o=>o.id===orderCode)) orderCode = "RGB-"+Math.floor(1000+Math.random()*9000);
-  const order = {id:orderCode, product:p.product, productId:p.productId||"", productImage:p.productImage||"", qty:p.qty, addons:p.addons,
+  const order = {id:orderCode, product:p.product, productId:p.productId||"", productImage:p.productImage||"", qty:p.qty, addons:p.addons, items:p.items||null,
     customerId:(S.user&&S.user.id)||"", customerEmail:(S.user&&S.user.email)||"",
     customerName:f.get("sender"), customerPhone:(S.user&&S.user.phone)||senderPhone,
     district, note:String(f.get("note")||"").trim(),
@@ -659,13 +748,15 @@ function submitOrder(e){
     secondPaymentProof:"", secondPaymentMethod:"", secondPaymentTrxid:"", secondPaymentAmount:0};
   S.orders.unshift(order);
   if(f.get("saveAddr")) S.savedReceiver={name:order.receiver,phone:String(f.get("receiverPhone")),city,address:order.address,district};
+  if(p.cart) S.cart=[];
   save(); pendingOrder=null; payMode="advance"; myOrdersLoadedFor="";
   toast("Order toiri hoyeche: "+order.id+" • "+t("paymentRecorded"));
   go("payment", order.id);
   sbInsertOrder(order).then(()=>sbSyncPaymentProof(order)); /* backend best-effort; fail hole WhatsApp flow cholbe */
 }
 function orderSummaryText(o){
-  return `Assalamu alaikum, amar order ${o.id}\nProduct: ${o.product} x${o.qty}\nCustomer: ${o.sender||o.customerName||""}${o.district?" ("+o.district+")":""}\nReceiver: ${o.receiver} (${o.receiverPhone})\nCity: ${o.city}\nAddress: ${o.address}\nDelivery: ${o.date} ${o.time}\nTotal: ${money(o.total)}${o.deliveryPending?" + delivery charge (Admin confirm korbe)":""}\nPaid: ${money(o.paid)} | Baki: ${money(Math.max(o.total-o.paid,0))}\nPayment: ${o.method||"-"}${o.trxid?" TrxID: "+o.trxid:""}\nNote: ${o.note||"-"}\nCard: ${o.card||"-"}`;
+  const itemLines = (o.items&&o.items.length) ? o.items.map((x,i)=>(i+1)+". "+x.name+" x"+x.qty+" — "+money(x.price*x.qty)).join("\n") : o.product+" x"+o.qty;
+  return `Assalamu alaikum, amar order ${o.id}\nProduct:\n${itemLines}\nCustomer: ${o.sender||o.customerName||""}${o.district?" ("+o.district+")":""}\nReceiver: ${o.receiver} (${o.receiverPhone})\nCity: ${o.city}\nAddress: ${o.address}\nDelivery: ${o.date} ${o.time}\nTotal: ${money(o.total)}${o.deliveryPending?" + delivery charge (Admin confirm korbe)":""}\nPaid: ${money(o.paid)} | Baki: ${money(Math.max(o.total-o.paid,0))}\nPayment: ${o.method||"-"}${o.trxid?" TrxID: "+o.trxid:""}\nNote: ${o.note||"-"}\nCard: ${o.card||"-"}`;
 }
 
 /* ---------- Payment ---------- */
@@ -1674,7 +1765,7 @@ function orderPayload(o){
     receiver_city:o.city||"", receiver_address:o.address||"",
     delivery_date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:null,
     delivery_time:o.time||"", card_message:o.card||"",
-    items:[{product:o.product, productId:o.productId||"", image:o.productImage||"", qty:o.qty||1, addons:o.addons||[], district:o.district||"", note:o.note||"", deliveryPending:!!o.deliveryPending}],
+    items:(o.items&&o.items.length)?o.items.map(x=>({product:x.name, productId:x.id||"", image:x.img||"", qty:x.qty||1, price:x.price||0, sar:x.sar||0, cat:x.cat||"", district:o.district||"", note:o.note||"", deliveryPending:!!o.deliveryPending})):[{product:o.product, productId:o.productId||"", image:o.productImage||"", qty:o.qty||1, addons:o.addons||[], district:o.district||"", note:o.note||"", deliveryPending:!!o.deliveryPending}],
     qty:o.qty||1, subtotal:o.subtotal==null?o.total:o.subtotal,
     delivery_charge:o.delivery||0, discount:o.discount||0, coupon:o.coupon||"",
     total:o.total||0, paid:o.paid||0, pay_status:o.payStatus||"Unpaid",
@@ -1689,7 +1780,8 @@ function rowToOrder(r){
   const local = S.orders.find(o=>o.id===r.order_code);
   const item = (Array.isArray(r.items)&&r.items[0])||{};
   return Object.assign({}, local||{}, {id:r.order_code, supabaseId:r.id, demo:false,
-    product:item.product||(local&&local.product)||"Gift", productId:item.productId||(local&&local.productId)||"", productImage:item.image||(local&&local.productImage)||"", qty:r.qty||item.qty||1,
+    product:(Array.isArray(r.items)&&r.items.length>1)?r.items.map(x=>(x.product||"Gift")+" x"+(x.qty||1)).join(", "):(item.product||(local&&local.product)||"Gift"), productId:item.productId||(local&&local.productId)||"", productImage:item.image||(local&&local.productImage)||"", qty:r.qty||item.qty||1,
+    items:(Array.isArray(r.items)&&r.items.length>1)?r.items.map(x=>({id:x.productId||"",name:x.product||"Gift",qty:x.qty||1,price:+x.price||0,sar:+x.sar||0,img:x.image||"",cat:x.cat||""})):((local&&local.items)||null),
     addons:item.addons||(local&&local.addons)||[],
     subtotal:+r.subtotal||0, delivery:+r.delivery_charge||0, discount:+r.discount||0,
     coupon:r.coupon||"", total:+r.total||0, paid:+r.paid||0,
@@ -2528,8 +2620,9 @@ function render(){
     v==="home"?vHome(): v==="catalog"?vCatalog(): v==="offers"?vOffers():
     v==="product"?vProduct(view.param): v==="order"?vOrder(): v==="payment"?vPayment(view.param):
     v==="profile"?vProfile(): v==="myorders"?vMyOrders(): v==="orderdetail"?vOrderDetail(view.param): v==="admin"?vAdmin():
-    v==="chat"?vChat(): vHome();
+    v==="chat"?vChat(): v==="cart"?vCart(): vHome();
   renderFilterSheet();
+  updateCartBadge();
 }
 render();
 loadBackendCatalog(false); /* Supabase connect thakle product/offer backend theke ashbe, na thakle local */
