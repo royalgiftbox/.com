@@ -243,6 +243,10 @@ function applyChrome(){
 /* ---------- Official-style brand logos (inline SVG, no hotlinks) ---------- */
 const WA_PATH = '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.93C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/>';
 const WA_ICON = '<span class="wa-badge"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">'+WA_PATH+'</svg></span>';
+/* Original WhatsApp logo: official white telephone-in-speech-bubble glyph
+   (bubble outline + tail + handset, WA_PATH) on official green #25D366 circle.
+   Not a generic phone/chat icon. */
+const WA_ROUND_ICON = '<span class="wa-round-logo" role="img" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true" focusable="false">'+WA_PATH+'</svg></span>';
 function iconSvg(name, cls){
   const P = {
     sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
@@ -405,7 +409,7 @@ function productCard(p){
     <div class="price">${money(p.price)} <small>| SAR ${p.sar}</small></div>
     <button class="btn btn-ghost btn-block btn-sm view-product-btn" onclick="go('product','${p.id}')"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${t("viewProduct")}</button>
     <button class="btn btn-cart btn-block btn-sm" onclick="addToCart('${p.id}')">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` • ${t("inCart")} (${cartQtyOf(p.id)})`:""}</button>
-    <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5L5 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ICON}</a></div></div></article>`;
+    <div class="card-actions"><button class="btn btn-pink btn-sm order-now-btn" onclick="startOrder('${p.id}',true)"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 13.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5L5 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> ${t("orderNow")}</button><a class="btn btn-wa btn-sm wa-mini wa-round" target="_blank" rel="noopener" aria-label="${t("waOrder")}" title="${t("waOrder")}" href="${waLink("Assalamu alaikum, ami \""+productName(p)+"\" order korte chai. Price: "+money(p.price)+" / SAR "+p.sar)}">${WA_ROUND_ICON}</a></div></div></article>`;
 }
 function activeOffers(){ return (S.offers||[]).filter(o=>o.active!==false); }
 function offerCard(o){
@@ -438,12 +442,32 @@ const OCC_ICON = {Birthday:"🎂",Anniversary:"💍",Love:"❤️",Eid:"🌙",So
 function occLabel(o){ return o==="All" ? t("catAll") : t("occ"+o); }
 function priceLabel(v){ return {all:t("priceAll"),under:t("priceUnder"),mid:t("priceMid"),over:t("priceOver")}[v]||v; }
 function sortLabel(v){ return {popular:t("sortPopular"),low:t("sortLow"),high:t("sortHigh")}[v]||v; }
+/* Category naam jekhan thekei ashuk (DB code / full naam / case alada) ek canonical naam-e ano,
+   jate category click-e sudhu oi category-r product-i show hoy */
+const CAT_ALIAS = {flower:"Flower",choco:"Chocolate",chocolate:"Chocolate",bday:"Birthday",birthday:"Birthday",
+  watch:"Watch",combo:"Gift Combo","gift combo":"Gift Combo",giftcombo:"Gift Combo",shirt:"Shirt",
+  tshirt:"T-Shirt","t-shirt":"T-Shirt","t shirt":"T-Shirt",tee:"T-Shirt",hoodie:"Hoodie",hudi:"Hoodie",
+  punjabi:"Punjabi",panjabi:"Punjabi"};
+function normalizeCat(c){
+  const k = String(c||"").trim().toLowerCase();
+  if(CAT_ALIAS[k]) return CAT_ALIAS[k];
+  return CATS.find(x=>x.toLowerCase()===k) || String(c||"").trim();
+}
+/* Home category logo/circle ba catalog chip-e click: sudhu oi category-r product show hobe.
+   Ager search/price/occasion filter lege thakle product lukiye jete pare bole segulo reset hoy.
+   "All" click-e sob product show hoy. */
+function openCategory(c){
+  catalogCat = (c==="All" || CATS.includes(c)) ? c : "All";
+  catalogQ = ""; catalogSort = "popular";
+  filters = {occasion:"All", price:"all", inStock:false, best:false};
+  go("catalog");
+}
 function filteredProducts(f){
   f = f || {cat:catalogCat, occasion:filters.occasion, price:filters.price,
             inStock:filters.inStock, best:filters.best, sort:catalogSort, q:catalogQ};
   const q = String(f.q||"").toLowerCase();
   let list = S.products.filter(p=>!p.hidden
-    && (f.cat==="All" || p.cat===f.cat)
+    && (f.cat==="All" || normalizeCat(p.cat)===normalizeCat(f.cat))
     && (f.occasion==="All" || !(p.occasion||[]).length || (p.occasion||[]).includes(f.occasion)) /* backend product-e occasion data na thakle sob occasion-e match */
     && (f.price==="all" || (f.price==="under"&&p.price<1500) || (f.price==="mid"&&p.price>=1500&&p.price<=2500) || (f.price==="over"&&p.price>2500))
     && (!f.inStock || (p.stock||0)>0)
@@ -546,7 +570,7 @@ function vHome(){
   return `<div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')"></div>
   ${filterBtnHTML()}</div>
   <section class="hero-img" onclick="go('catalog')" role="button" aria-label="${t("orderNow")}"><img src="hero.jpg" alt="Saudi-te Surprise Gift Pathan — ROYAL GIFT BOX SA"></section>
-  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle">${catCircleHTML(c)}</span>${catLabel(c)}</button>`).join("")}</div>
+  <div class="cats">${CATS.map(c=>`<button type="button" class="cat" aria-label="${catLabel(c)}" onclick="openCategory('${c}')"><span class="cat-circle">${catCircleHTML(c)}</span>${catLabel(c)}</button>`).join("")}</div>
   <div class="section-head"><h2>${t("popular")} <span class="crown">👑</span></h2><button class="see-all" onclick="go('catalog')">${t("seeAll")} ›</button></div>
   <div class="grid">${pop.map(productCard).join("")}</div>
   <div class="section-head"><h2>${t("offerCard")} 🏷️</h2><button class="see-all" onclick="go('offers')">${t("allOffers")} ›</button></div>
@@ -558,10 +582,10 @@ function vCatalog(){
   return `${pageHead(t("productCatalog"),"home")}
   <div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value;renderCatalogList()"></div>
   ${filterBtnHTML()}</div>
-  <div class="filters">${["All",...CATS].map(c=>`<button class="chip ${catalogCat===c?"active":""}" onclick="catalogCat='${c}';render()">${c==="All"?t("catAll"):catLabel(c)}</button>`).join("")}</div>
+  <div class="filters">${["All",...CATS].map(c=>`<button type="button" class="chip ${catalogCat===c?"active":""}" aria-pressed="${catalogCat===c}" onclick="openCategory('${c}')">${c==="All"?t("catAll"):catLabel(c)}</button>`).join("")}</div>
   ${activeChipsHTML()}
   <p class="muted result-count">${list.length} ${t("results")}</p>
-  <div id="catalogList"><div class="grid">${list.map(productCard).join("")||'<div class="empty">'+t("noProduct")+'</div>'}</div></div>`;
+  <div id="catalogList"><div class="grid">${list.map(productCard).join("")||'<div class="empty">'+t("noProduct")+(catalogCat!=="All"?' — '+esc(catLabel(catalogCat)):'')+'<br><br><button type="button" class="btn btn-pink" onclick="openCategory(\'All\')">'+t("catAll")+' →</button></div>'}</div></div>`;
 }
 function renderCatalogList(){ const el=document.getElementById("catalogList"); if(el) render(); const inp=document.querySelector('input[type=search]'); if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);} }
 function vOffers(){ return `${pageHead(t("offerCard"),"home")}${activeOffers().map(offerCard).join("")||'<div class="empty">'+t("noOffers")+'</div>'}`; }
@@ -590,7 +614,7 @@ function vProduct(id){
   <h3 class="mini-head">${t("addons")}</h3>
   ${[["Extra Flower","Add more beauty",450,19,"💐"],["Cake","500g • Any Flavor",850,29,"🎂"],["Balloon","Helium Balloon (2 Pcs)",300,12,"🎈"]].map(a=>`<label class="addon-row"><span class="addon-emoji">${a[4]}</span><span class="addon-text"><b>${a[0]}</b><small>${a[1]}</small></span><span class="addon-price">+ ${money(a[2])} | SAR ${a[3]}</span><input type="checkbox" class="addon" value="${a[0]}|${a[2]}"></label>`).join("")}
   </div>
-  <div class="sticky-actions sticky-cart"><a class="btn btn-wa wa-sticky-mini" target="_blank" rel="noopener" aria-label="${t("waOrder")}" href="${waLink(waText)}">${WA_ICON}</a>
+  <div class="sticky-actions sticky-cart"><a class="btn btn-wa wa-sticky-mini wa-round" target="_blank" rel="noopener" aria-label="${t("waOrder")}" title="${t("waOrder")}" href="${waLink(waText)}">${WA_ROUND_ICON}</a>
   <button class="btn btn-cart" onclick="addToCart('${p.id}',true)">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` (${cartQtyOf(p.id)})`:""}</button>
   <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div>`;
 }
@@ -1717,7 +1741,7 @@ function backendNote(result, counts){
 /* Existing Supabase products table (Mahmud-er real 30 product):
    cat codes flower/choco/bday/watch/combo/shirt/tshirt/hoodie/punjabi, name_bn/name_en,
    price + prices{SA,...}, image_url. cost column kokhono select/display na. */
-const CAT_DB_TO_APP = {flower:"Flower",choco:"Chocolate",bday:"Birthday",watch:"Watch",combo:"Gift Combo",shirt:"Shirt",tshirt:"T-Shirt","t-shirt":"T-Shirt",tee:"T-Shirt",hoodie:"Hoodie",hudi:"Hoodie",punjabi:"Punjabi",panjabi:"Punjabi"};
+const CAT_DB_TO_APP = {flower:"Flower",choco:"Chocolate",chocolate:"Chocolate",bday:"Birthday",birthday:"Birthday",watch:"Watch",combo:"Gift Combo","gift combo":"Gift Combo",giftcombo:"Gift Combo",shirt:"Shirt",tshirt:"T-Shirt","t-shirt":"T-Shirt","t shirt":"T-Shirt",tee:"T-Shirt",hoodie:"Hoodie",hudi:"Hoodie",punjabi:"Punjabi",panjabi:"Punjabi"};
 const CAT_APP_TO_DB = {Flower:"flower",Chocolate:"choco",Birthday:"bday",Watch:"watch","Gift Combo":"combo",Shirt:"shirt","T-Shirt":"tshirt",Hoodie:"hoodie",Punjabi:"punjabi"};
 const PRODUCT_COLS = "id,cat,icon,name_bn,name_en,price,active,created_at,image_url,images,sizes,colors,stock,description,old_price,prices,combo_items,category,image";
 function productPayload(p){
@@ -1732,7 +1756,7 @@ function productPayload(p){
   return payload; /* cost kokhono pathano hoy na */
 }
 function rowToProduct(r, i){
-  const cat = CAT_DB_TO_APP[String(r.cat||"").toLowerCase()] || CAT_DB_TO_APP[String(r.category||"").toLowerCase()] || (CATS.includes(r.category)?r.category:"Gift Combo");
+  const cat = CAT_DB_TO_APP[String(r.cat||"").trim().toLowerCase()] || CAT_DB_TO_APP[String(r.category||"").trim().toLowerCase()] || (CATS.includes(String(r.category||"").trim())?String(r.category).trim():"Gift Combo");
   const price = +((r.prices && r.prices.SA) || r.price) || 0;
   const combo = Array.isArray(r.combo_items)
     ? r.combo_items.map(x=> typeof x==="string" ? x : (x && (x.name||x.title||x.label)) || "").filter(Boolean) : [];
