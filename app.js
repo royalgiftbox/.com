@@ -1682,7 +1682,11 @@ const STAFF_ROLES = ["Admin","Moderator","Staff","Rider","Support"];
 function supabaseCfg(){
   const fileCfg = (typeof window!=="undefined" && window.RGB_SUPABASE) || {};
   const local = (S.settings && S.settings.supabase) || {};
-  return {url: local.url || fileCfg.url || "", anonKey: local.anonKey || fileCfg.anonKey || ""};
+  /* Deploy kora supabase-config.js-i asol config. Phone-er localStorage-e purono/bhul
+     override thakle seta diye fetch fail kore catalog khali/1 product hoye jeto —
+     tai file config thakle setai use hobe, local override sudhu file na thakle. */
+  if(fileCfg.url && fileCfg.anonKey) return {url:fileCfg.url, anonKey:fileCfg.anonKey};
+  return {url: local.url || "", anonKey: local.anonKey || ""};
 }
 function supabaseReady(){ const c=supabaseCfg(); return !!(c.url && c.anonKey); }
 function sbToken(){ try{ return sessionStorage.getItem("rgb_sb_token")||""; }catch(e){ return ""; } }
@@ -1876,16 +1880,36 @@ function rowToOrder(r){
     deliveryPhoto:r.delivery_photo_url||(local&&local.deliveryPhoto)||(local&&local.photo)||"",
     photo:r.delivery_photo_url||(local&&local.photo)||""});
 }
-async function loadBackendCatalog(manual){
+async function fetchBackendProducts(){
+  try{
+    return await sbFetch("/rest/v1/products?select="+PRODUCT_COLS+"&active=eq.true&order=created_at.asc", {method:"GET", anon:true});
+  }catch(e1){
+    /* Kono column DB-te na thakle minimal column diye abar try — catalog khali thakbe na */
+    return await sbFetch("/rest/v1/products?select=id,cat,name_bn,name_en,price,active,image_url,stock,description,old_price,prices&active=eq.true&order=created_at.asc", {method:"GET", anon:true});
+  }
+}
+async function loadBackendCatalog(manual, attempt){
   if(!supabaseReady()) return false;
+  attempt = attempt||0;
   try{
     const [products, offers, settings] = await Promise.all([
-      sbFetch("/rest/v1/products?select="+PRODUCT_COLS+"&active=eq.true&order=created_at.asc", {method:"GET", anon:true}),
+      fetchBackendProducts(),
       sbFetch("/rest/v1/offers?select=*&order=created_at.asc", {method:"GET", anon:true}).catch(()=>[]), /* add-on SQL na run hole offers table nai */
       sbFetch("/rest/v1/app_settings?select=*", {method:"GET", anon:true}).catch(()=>[])
     ]);
     let changed = false;
-    if(Array.isArray(products) && products.length){ S.products = products.map(rowToProduct); changed = true; } /* save() diye localStorage cache */
+    if(Array.isArray(products) && products.length){
+      const backendProducts = products.map(rowToProduct);
+      /* Local-e add kora (backend-e ekhono sync hoy nai) product harabe na,
+         abar backend-e thaka product duplicate-o hobe na (id ba naam+dam mile gele bad) */
+      const backendIds = new Set(backendProducts.map(p=>String(p.id)));
+      const backendKeys = new Set(backendProducts.map(p=>String(p.nameEn||p.name||"").trim().toLowerCase()+"|"+(+p.price||0)));
+      const localOnly = (S.products||[]).filter(p=>p && !p.backend && !p.supabaseId
+        && !backendIds.has(String(p.id))
+        && !backendKeys.has(String(p.nameEn||p.name||"").trim().toLowerCase()+"|"+(+p.price||0))
+        && !/^p\d+$/.test(String(p.id))); /* seed product backend ashle bad */
+      S.products = localOnly.concat(backendProducts); changed = true;
+    }
     if(Array.isArray(offers) && offers.length){
       const pulled=offers.map(rowToOffer);
       const localOnly=(S.offers||[]).filter(o=>!pulled.some(x=>String(x.code).toUpperCase()===String(o.code).toUpperCase()));
@@ -1907,6 +1931,7 @@ async function loadBackendCatalog(manual){
     return true;
   }catch(err){
     backendNote("Catalog pull fail: "+err.message);
+    if(attempt<3){ setTimeout(()=>loadBackendCatalog(manual, attempt+1), 1500*(attempt+1)); return false; }
     if(manual) toast("Backend load fail: "+err.message+" — local product dekhacche");
     return false;
   }
