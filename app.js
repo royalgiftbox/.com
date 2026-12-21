@@ -275,7 +275,7 @@ function logoChip(){ return `<span class="logo-chip"><img src="logo-icon.png" al
 
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
-function go(name, param){ view={name,param}; render(); window.scrollTo({top:0}); }
+function go(name, param){ view={name,param}; render(); window.scrollTo({top:0,behavior:'instant'}); }
 function isStaffRole(){ return !!S.user && ["Admin","Moderator","Staff","Rider","Support"].includes(S.role); }
 function goOrders(){ if(isStaffRole()){ adminTab="offers"; go("admin"); } else go("myorders"); } /* staff: middle nav = Offer management; admin orders Admin Panel theke */
 function goAdminTab(tab){ adminTab=tab; go("admin"); }
@@ -629,7 +629,7 @@ function vProduct(id){
   const waText = `Assalamu alaikum, ami "${productName(p)}" order korte chai. Price: ${money(p.price)} / SAR ${p.sar}. Delivery city: Riyadh.`;
   const savePct = p.old>p.price ? Math.round((1-p.price/p.old)*100) : 0;
   const occIcon = {Birthday:"🎂",Anniversary:"💍",Love:"❤️",Sorry:"😊",Eid:"🌙"};
-  return `${pageHead(t("productDetails"),"catalog",`<button class="round-btn" onclick="toggleFav('${p.id}')">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`)}
+  return `<div class="detail-page">${pageHead(t("productDetails"),"catalog",`<button class="round-btn" onclick="toggleFav('${p.id}')">${(S.favs||[]).includes(p.id)?"❤️":"🤍"}</button>`)}
   ${thumb(p,"detail-thumb")}
   <div class="gallery-thumbs">${[CAT_ICON[p.cat]||"🎁","💐","🍫","🎁"].map((e,i)=>`<div class="g-thumb ${i===0?"sel":""}" style="background:linear-gradient(135deg,hsl(${(p.hue||330)+i*18} 85% 84%),hsl(${(p.hue||330)+i*18} 75% 62%))">${e}</div>`).join("")}</div>
   <div class="detail-body">
@@ -656,7 +656,7 @@ function vProduct(id){
   </div>
   <div class="sticky-actions sticky-cart"><a id="detailWaBtn" class="btn btn-wa wa-sticky-mini wa-round" target="_blank" rel="noopener" aria-label="${t("waOrder")}" title="${t("waOrder")}" href="${waLink(waText)}">${WA_ROUND_ICON}</a>
   <button class="btn btn-cart" onclick="addToCart('${p.id}',true)">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` (${cartQtyOf(p.id)})`:""}</button>
-  <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div>`;
+  <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div></div>`;
 }
 function stepQty(d){ const el=document.getElementById("qty"); if(el) el.value=Math.max(1,(parseInt(el.value||"1",10)||1)+d); }
 function startOrder(id, withAddons){
@@ -935,7 +935,7 @@ function authBrand(){
     <div class="auth-name"><span class="brand-crown" aria-hidden="true">♛</span><span class="brand-royal">ROYAL</span><span class="brand-giftbox">GIFT BOX</span><span class="brand-sa"><i></i>SA<i></i></span></div>
   </div>`;
 }
-function showAuth(mode){ authMode = mode; view = {name:"profile"}; render(); window.scrollTo({top:0}); }
+function showAuth(mode){ authMode = mode; view = {name:"profile"}; render(); window.scrollTo({top:0,behavior:'instant'}); }
 function vAuth(){
   const langBtns = `<div class="auth-lang lang-toggle" role="group" aria-label="Language / ভাষা">
     <button class="${LANG==="bn"?"active":""}" onclick="setLang('bn')">বাংলা</button><button class="${LANG==="en"?"active":""}" onclick="setLang('en')">EN</button></div>`;
@@ -1631,7 +1631,7 @@ function addProduct(e){
   save(); toast("Product publish hoyeche"); render(); sbSyncProduct(S.products[0]);
 }
 function editProduct(id,key,val){ const p=productById(id); if(p){p[key]=val; if(key==="price") p.sar=Math.max(1,Math.round(val/(S.settings.sarRate||24.5))); save();toast("Product update hoyeche");render(); sbSyncProduct(p);} }
-function deleteProduct(id){ if(confirm("Product delete korben?")){const p=productById(id);S.products=S.products.filter(p=>p.id!==id);save();render(); if(p) sbDeleteProduct(p);} }
+function deleteProduct(id){ if(!isOwner()){ toast("Shudhu Owner Admin product delete korte parbe"); return; } const p=productById(id); if(!p) return; const nm=productName(p); if(!confirm("⚠️ Product DELETE korben?\n\n"+nm+"\n\nDelete korle Supabase backend thekeo muche jabe, ferot asbe na. Sudhu lukate chaile Cancel diye Hide Korun chap din.")) return; if(prompt("Sure hole product-er naam likhun: "+nm)!==nm){ toast("Naam mile nai — delete cancel hoyeche"); return; } S.products=S.products.filter(x=>x.id!==id);save();render(); sbDeleteProduct(p); }
 function offerThemeOptions(sel){
   return [["hero","Hero — Navy/Pink 20% OFF"],["light","Light — Free Delivery"],["pink","Pink — Birthday"],["navy","Navy — Eid"],["world","World — Probashi"]]
     .map(x=>`<option value="${x[0]}" ${sel===x[0]?"selected":""}>${x[1]}</option>`).join("");
@@ -2022,6 +2022,9 @@ async function sbSyncProduct(p){
   }catch(err){ backendNote("Product sync fail: "+err.message); toast("⚠️ Product backend sync fail: "+err.message+" (local-e save ache)"); }
 }
 async function sbDeleteProduct(p){
+  /* SAFETY: backend product delete shudhu Owner-er explicit deleteProduct() thekei hobe.
+     Sync/pull/push kokhono local list-e na thaka backend product delete korbe na. */
+  if(!isOwner()) return;
   if(!supabaseReady() || !sbToken()) return;
   if(!p.supabaseId){ toast("Product local theke delete hoyeche (backend-e chilo na)"); return; }
   try{ await sbFetch("/rest/v1/products?id=eq."+encodeURIComponent(p.supabaseId), {method:"DELETE"});
