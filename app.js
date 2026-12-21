@@ -2,10 +2,10 @@
 /* ROYAL GIFT BOX SA — public app. Data localStorage-e save hoy. */
 const WA = "966593481426";
 const KEY = "rgb_public_app_v1";
-const CATS = ["Flower","Chocolate","Birthday","Watch","Gift Combo","Shirt"];
-const CAT_ICON = {Flower:"💐",Chocolate:"🍫",Birthday:"🎂",Watch:"⌚","Gift Combo":"🎁",Shirt:"👕"};
-const CAT_IMG = {Flower:"cat-flower.jpg",Chocolate:"cat-chocolate.jpg",Birthday:"cat-birthday.jpg",Watch:"cat-watch.jpg","Gift Combo":"cat-combo.jpg",Shirt:"cat-shirt.jpg"};
-const CAT_BG = {Flower:"#ffe4ef",Chocolate:"#f3e2d3",Birthday:"#ffe9d6",Watch:"#e3e9f7","Gift Combo":"#ffe0ee",Shirt:"#e0eefb"};
+const CATS = ["Flower","Chocolate","Birthday","Watch","Gift Combo","Shirt","T-Shirt","Hoodie","Punjabi"];
+const CAT_ICON = {Flower:"💐",Chocolate:"🍫",Birthday:"🎂",Watch:"⌚","Gift Combo":"🎁",Shirt:"👔","T-Shirt":"👕",Hoodie:"🧥",Punjabi:"🕌"};
+const CAT_IMG = {Flower:"cat-flower.jpg",Chocolate:"cat-chocolate.jpg",Birthday:"cat-birthday.jpg",Watch:"cat-watch.jpg","Gift Combo":"cat-combo.jpg",Shirt:"cat-shirt.jpg","T-Shirt":"cat-tshirt.jpg",Hoodie:"cat-hoodie.jpg",Punjabi:"cat-punjabi.jpg"};
+const CAT_BG = {Flower:"#ffe4ef",Chocolate:"#f3e2d3",Birthday:"#ffe9d6",Watch:"#e3e9f7","Gift Combo":"#ffe0ee",Shirt:"#e0eefb","T-Shirt":"#e6f7ee",Hoodie:"#efe6fb",Punjabi:"#e8f6ec"};
 const STATUSES = ["Confirmed","Packing","Rider Niyeche","On Delivery","Delivered"];
 /* Bangladesh-er 64 jela (customer district selector) */
 const BD_DISTRICTS = [["Bagerhat","বাগেরহাট"],["Bandarban","বান্দরবান"],["Barguna","বরগুনা"],["Barishal","বরিশাল"],["Bhola","ভোলা"],["Bogura","বগুড়া"],["Brahmanbaria","ব্রাহ্মণবাড়িয়া"],["Chandpur","চাঁদপুর"],["Chapai Nawabganj","চাঁপাইনবাবগঞ্জ"],["Chattogram","চট্টগ্রাম"],["Chuadanga","চুয়াডাঙ্গা"],["Cox's Bazar","কক্সবাজার"],["Cumilla","কুমিল্লা"],["Dhaka","ঢাকা"],["Dinajpur","দিনাজপুর"],["Faridpur","ফরিদপুর"],["Feni","ফেনী"],["Gaibandha","গাইবান্ধা"],["Gazipur","গাজীপুর"],["Gopalganj","গোপালগঞ্জ"],["Habiganj","হবিগঞ্জ"],["Jamalpur","জামালপুর"],["Jashore","যশোর"],["Jhalokati","ঝালকাঠি"],["Jhenaidah","ঝিনাইদহ"],["Joypurhat","জয়পুরহাট"],["Khagrachhari","খাগড়াছড়ি"],["Khulna","খুলনা"],["Kishoreganj","কিশোরগঞ্জ"],["Kurigram","কুড়িগ্রাম"],["Kushtia","কুষ্টিয়া"],["Lakshmipur","লক্ষ্মীপুর"],["Lalmonirhat","লালমনিরহাট"],["Madaripur","মাদারীপুর"],["Magura","মাগুরা"],["Manikganj","মানিকগঞ্জ"],["Meherpur","মেহেরপুর"],["Moulvibazar","মৌলভীবাজার"],["Munshiganj","মুন্সীগঞ্জ"],["Mymensingh","ময়মনসিংহ"],["Naogaon","নওগাঁ"],["Narail","নড়াইল"],["Narayanganj","নারায়ণগঞ্জ"],["Narsingdi","নরসিংদী"],["Natore","নাটোর"],["Netrokona","নেত্রকোণা"],["Nilphamari","নীলফামারী"],["Noakhali","নোয়াখালী"],["Pabna","পাবনা"],["Panchagarh","পঞ্চগড়"],["Patuakhali","পটুয়াখালী"],["Pirojpur","পিরোজপুর"],["Rajbari","রাজবাড়ী"],["Rajshahi","রাজশাহী"],["Rangamati","রাঙ্গামাটি"],["Rangpur","রংপুর"],["Satkhira","সাতক্ষীরা"],["Shariatpur","শরীয়তপুর"],["Sherpur","শেরপুর"],["Sirajganj","সিরাজগঞ্জ"],["Sunamganj","সুনামগঞ্জ"],["Sylhet","সিলেট"],["Tangail","টাঙ্গাইল"],["Thakurgaon","ঠাকুরগাঁও"]];
@@ -107,7 +107,7 @@ heroKicker:"— রিয়াদে বাংলাদেশিদের জ�
 heroSub:"রিয়াদ থেকে প্রিয় মানুষের কাছে,<br>একই দিনে ডেলিভারি",orderNow:"এখানে অর্ডার করুন",fast:"দ্রুত ডেলিভারি",cod:"ক্যাশ অন ডেলিভারি",waOrder:"WhatsApp অর্ডার",viewProduct:"প্রোডাক্ট দেখুন",
 popular:"জনপ্রিয় গিফট",seeAll:"সব দেখুন",offerCard:"অফার কার্ড",allOffers:"সব অফার",coupon:"কুপন কোড",copy:"কপি",valid:"মেয়াদ",
 orderToday:"আজই অর্ডার করুন",offerOrder:"অফার নিতে অর্ডার করুন",limited:"— সীমিত সময় —",
-catFlower:"ফুল",catChocolate:"চকলেট",catBirthday:"জন্মদিন",catWatch:"ঘড়ি",catGiftCombo:"গিফট কম্বো",catShirt:"শার্ট",catAll:"সব",
+catFlower:"ফুল",catChocolate:"চকলেট",catBirthday:"জন্মদিন",catWatch:"ঘড়ি",catGiftCombo:"গিফট কম্বো",catShirt:"শার্ট",catTShirt:"টি-শার্ট",catHoodie:"হুডি",catPunjabi:"পাঞ্জাবি",catAll:"সব",
 productCatalog:"প্রোডাক্ট ক্যাটালগ",sortPopular:"জনপ্রিয়",sortLow:"দাম কম → বেশি",sortHigh:"দাম বেশি → কম",noProduct:"কোনো প্রোডাক্ট পাওয়া যায়নি",
 productDetails:"প্রোডাক্টের বিবরণ",bestSeller:"বেস্ট সেলার",inStock:"স্টকে আছে",outStock:"স্টক শেষ",premium:"প্রিমিয়াম",desc:"প্রোডাক্টের বিবরণ",
 includes:"কী কী থাকবে",occasion:"উপলক্ষ",deliveryInfo:"ডেলিভারি তথ্য",deliveryCity:"ডেলিভারি শহর",deliveryTime:"ডেলিভারি সময়",sameDay:"একই দিনে (রাত ৮টার আগে অর্ডার)",deliveryCharge:"ডেলিভারি চার্জ",
@@ -137,7 +137,7 @@ heroKicker:"— FOR BANGLADESHI IN RIYADH —",hero1:"Saudi-te",hero2:"Surprise 
 heroSub:"From Riyadh to your loved one,<br>same day delivery",orderNow:"Order Here",fast:"Fast Delivery",cod:"Cash on Delivery",waOrder:"WhatsApp Order",viewProduct:"View Product",
 popular:"Popular Gift",seeAll:"See All",offerCard:"Offer Card",allOffers:"All Offers",coupon:"Coupon Code",copy:"Copy",valid:"Valid",
 orderToday:"Order Today",offerOrder:"Order to Get Offer",limited:"— LIMITED TIME —",
-catFlower:"Flower",catChocolate:"Chocolate",catBirthday:"Birthday",catWatch:"Watch",catGiftCombo:"Gift Combo",catShirt:"Shirt",catAll:"All",
+catFlower:"Flower",catChocolate:"Chocolate",catBirthday:"Birthday",catWatch:"Watch",catGiftCombo:"Gift Combo",catShirt:"Shirt",catTShirt:"T-Shirt",catHoodie:"Hoodie",catPunjabi:"Punjabi",catAll:"All",
 productCatalog:"Product Catalog",sortPopular:"Popular",sortLow:"Price Low → High",sortHigh:"Price High → Low",noProduct:"No product found",
 productDetails:"Product Details",bestSeller:"BEST SELLER",inStock:"In Stock",outStock:"Out of Stock",premium:"Premium",desc:"Description",
 includes:"What's Included",occasion:"Occasion",deliveryInfo:"Delivery Info",deliveryCity:"Delivery City",deliveryTime:"Delivery Time",sameDay:"Same Day (Order by 8 PM)",deliveryCharge:"Delivery Charge",
@@ -223,7 +223,8 @@ Object.assign(T.en,{assistant:"ROYAL Assistant",assistantOnline:"ROYAL Assistant
 Object.assign(T.bn,{district:"বাংলাদেশের জেলা",selectDistrict:"জেলা সিলেক্ট করুন",selectCity:"শহর সিলেক্ট করুন",otherCity:"অন্য শহর",otherCityPh:"শহরের নাম লিখুন",noteLabel:"নোট",notePh:"বিশেষ কোনো নোট থাকলে লিখুন...",selectedProduct:"সিলেক্ট করা প্রোডাক্ট / কম্বো",unitPrice:"দাম",deliveryServiceCharge:"ডেলিভারি সার্ভিস চার্জ",chargePending:"Admin কনফার্ম করবেন",chargePendingNote:"ডেলিভারি চার্জ Admin অর্ডারে কনফার্ম করে জানাবেন — মোটের সাথে যোগ হবে।",payRequest:"অনুগ্রহ করে মোট {amt} পেমেন্ট করুন",orderPayment:"অর্ডার পেমেন্ট (bKash / Nagad / Rocket)",payNowAmount:"এখন কত টাকা পেমেন্ট করবেন?",amountPh:"টাকার পরিমাণ লিখুন",amountInvalid:"সঠিক পরিমাণ লিখুন — ০-এর বেশি ও মোটের বেশি নয়",bakiAfter:"পেমেন্টের পর বাকি থাকবে",adminNoNumber:"Admin এখনো নম্বর add করেননি",sendMoneyTo:"এই নম্বরে Send Money করুন",datePast:"ডেলিভারির তারিখ আজ বা পরের দিন হতে হবে",districtCityRequired:"জেলা ও শহর সিলেক্ট করুন",secondPayTitle:"ডেলিভারি হয়ে গেছে ✅ বাকি টাকা পেমেন্ট করুন",secondPayBody:"আপনার গিফট ডেলিভারি হয়েছে (উপরে ডেলিভারি ফটো প্রুফ দেখুন)। বাকি {amt} এখন bKash / Nagad / Rocket-এ পেমেন্ট করে স্ক্রিনশট / TrxID দিন — Admin যাচাই করে Full Paid কনফার্ম করবেন।",waBakiBtn:"WhatsApp-এ বাকি পেমেন্টের মেসেজ পাঠান",paymentRecorded:"পেমেন্ট রেকর্ড হয়েছে — Admin যাচাই করবেন",customerDistrict:"কাস্টমারের জেলা",orderNote:"নোট"});
 Object.assign(T.en,{district:"Bangladesh District (Jela)",selectDistrict:"Select district",selectCity:"Select city",otherCity:"Other City",otherCityPh:"Write city name",noteLabel:"Note",notePh:"Write any special note...",selectedProduct:"Selected Product / Combo",unitPrice:"Price",deliveryServiceCharge:"Delivery Service Charge",chargePending:"Admin will confirm",chargePendingNote:"Admin will confirm the delivery charge with your order — it will be added to the total.",payRequest:"Please pay total {amt}",orderPayment:"Order Payment (bKash / Nagad / Rocket)",payNowAmount:"How much will you pay now?",amountPh:"Type the amount",amountInvalid:"Type a valid amount — more than 0 and not more than the total",bakiAfter:"Remaining after this payment",adminNoNumber:"Admin ekhono number add kore nai",sendMoneyTo:"Send Money to this number",datePast:"Delivery date must be today or later",districtCityRequired:"Please select district and city",secondPayTitle:"Delivery Done ✅ Please pay the remaining amount",secondPayBody:"Your gift has been delivered (see delivery photo proof above). Please pay the remaining {amt} now by bKash / Nagad / Rocket and give screenshot / TrxID — Admin will verify and confirm Full Paid.",waBakiBtn:"Send baki payment message on WhatsApp",paymentRecorded:"Payment recorded — Admin will verify",customerDistrict:"Customer District",orderNote:"Note"});
 function t(k){ return (T[LANG]&&T[LANG][k]) || T.en[k] || T.bn[k] || k; }
-function catLabel(c){ return t("cat"+String(c).replace(/\s+/g,"")) || c; }
+function catLabel(c){ return t("cat"+String(c).replace(/[^A-Za-z0-9]/g,"")) || c; }
+function catCircleHTML(c){ return CAT_IMG[c] ? `<img src="${CAT_IMG[c]}" alt="${c}">` : (CAT_ICON[c]||"🎁"); }
 function statusLabel(s){ return {"Confirmed":t("stConfirmed"),"Packing":t("stPacking"),"Rider Niyeche":t("stRider"),"On Delivery":t("stOnDelivery"),"Delivered":t("stDelivered")}[s]||s; }
 function payLabel(s){ return {"Unpaid":t("psUnpaid"),"Advance Paid":t("psAdvance"),"Full Paid":t("psFull")}[s]||s; }
 function setLang(l){ LANG=["bn","en"].includes(l)?l:"en"; try{localStorage.setItem("rgb_lang",LANG);}catch(e){} render(); }
@@ -436,7 +437,7 @@ function renderFilterSheet(){
     <h4 class="f-head">${t("category")}</h4>
     <div class="f-cats">
       <button type="button" class="f-cat ${d.cat==="All"?"active":""}" onclick="draftSet('cat','All')"><span class="f-cat-circle">🎁</span>${t("catAll")}</button>
-      ${CATS.map(c=>`<button type="button" class="f-cat ${d.cat===c?"active":""}" onclick="draftSet('cat','${c}')"><span class="f-cat-circle"><img src="${CAT_IMG[c]}" alt="${c}"></span>${catLabel(c)}</button>`).join("")}
+      ${CATS.map(c=>`<button type="button" class="f-cat ${d.cat===c?"active":""}" onclick="draftSet('cat','${c}')"><span class="f-cat-circle">${catCircleHTML(c)}</span>${catLabel(c)}</button>`).join("")}
     </div>
     <h4 class="f-head">${t("occasionF")}</h4>
     <div class="f-chips">${chip("occasion","All",t("catAll"))}${OCCASIONS.map(o=>chip("occasion",o,occLabel(o),OCC_ICON[o]+" ")).join("")}</div>
@@ -460,7 +461,7 @@ function vHome(){
   return `<div class="searchbar"><div class="search-box"><span>🔍</span><input type="search" placeholder="${t("search")}" value="${esc(catalogQ)}" oninput="catalogQ=this.value" onkeydown="if(event.key==='Enter')go('catalog')"></div>
   ${filterBtnHTML()}</div>
   <section class="hero-img" onclick="go('catalog')" role="button" aria-label="${t("orderNow")}"><img src="hero.jpg" alt="Saudi-te Surprise Gift Pathan — ROYAL GIFT BOX SA"></section>
-  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle"><img src="${CAT_IMG[c]}" alt="${c}"></span>${catLabel(c)}</button>`).join("")}</div>
+  <div class="cats">${CATS.map(c=>`<button class="cat" onclick="catalogCat='${c}';go('catalog')"><span class="cat-circle">${catCircleHTML(c)}</span>${catLabel(c)}</button>`).join("")}</div>
   <div class="section-head"><h2>${t("popular")} <span class="crown">👑</span></h2><button class="see-all" onclick="go('catalog')">${t("seeAll")} ›</button></div>
   <div class="grid">${pop.map(productCard).join("")}</div>
   <div class="section-head"><h2>${t("offerCard")} 🏷️</h2><button class="see-all" onclick="go('offers')">${t("allOffers")} ›</button></div>
@@ -1451,7 +1452,8 @@ function adminProducts(){
   <h3>Sob Product (${S.products.length})</h3>
   ${S.products.map(p=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
     <strong style="color:var(--navy)">${esc(productName(p))}</strong><span class="status ${p.hidden?"grey":"green"}">${p.hidden?"Hidden":"Live"}</span></div>
-    <div class="muted">${esc(p.cat)} • ${money(p.price)} / SAR ${p.sar} • Stock ${p.stock}</div>
+    <div class="muted">${esc(catLabel(p.cat))} • ${money(p.price)} / SAR ${p.sar} • Stock ${p.stock}</div>
+    <label>Category</label><select onchange="editProduct('${p.id}','cat',this.value)">${CATS.map(c=>`<option value="${c}" ${p.cat===c?"selected":""}>${catLabel(c)}</option>`).join("")}</select>
     <div class="row"><div><label>Price ৳</label><input type="number" value="${p.price}" onchange="editProduct('${p.id}','price',+this.value)"></div>
     <div><label>Price SAR</label><input type="number" value="${p.sar}" onchange="editProduct('${p.id}','sar',+this.value)"></div>
     <div><label>Stock</label><input type="number" value="${p.stock}" onchange="editProduct('${p.id}','stock',+this.value)"></div></div>
@@ -1622,10 +1624,10 @@ function backendNote(result, counts){
   save();
 }
 /* Existing Supabase products table (Mahmud-er real 30 product):
-   cat codes flower/choco/bday/watch/combo/shirt, name_bn/name_en,
+   cat codes flower/choco/bday/watch/combo/shirt/tshirt/hoodie/punjabi, name_bn/name_en,
    price + prices{SA,...}, image_url. cost column kokhono select/display na. */
-const CAT_DB_TO_APP = {flower:"Flower",choco:"Chocolate",bday:"Birthday",watch:"Watch",combo:"Gift Combo",shirt:"Shirt"};
-const CAT_APP_TO_DB = {Flower:"flower",Chocolate:"choco",Birthday:"bday",Watch:"watch","Gift Combo":"combo",Shirt:"shirt"};
+const CAT_DB_TO_APP = {flower:"Flower",choco:"Chocolate",bday:"Birthday",watch:"Watch",combo:"Gift Combo",shirt:"Shirt",tshirt:"T-Shirt","t-shirt":"T-Shirt",tee:"T-Shirt",hoodie:"Hoodie",hudi:"Hoodie",punjabi:"Punjabi",panjabi:"Punjabi"};
+const CAT_APP_TO_DB = {Flower:"flower",Chocolate:"choco",Birthday:"bday",Watch:"watch","Gift Combo":"combo",Shirt:"shirt","T-Shirt":"tshirt",Hoodie:"hoodie",Punjabi:"punjabi"};
 const PRODUCT_COLS = "id,cat,icon,name_bn,name_en,price,active,created_at,image_url,images,sizes,colors,stock,description,old_price,prices,combo_items,category,image";
 function productPayload(p){
   const price = +p.price||0;
@@ -1639,7 +1641,7 @@ function productPayload(p){
   return payload; /* cost kokhono pathano hoy na */
 }
 function rowToProduct(r, i){
-  const cat = CAT_DB_TO_APP[String(r.cat||"").toLowerCase()] || "Gift Combo";
+  const cat = CAT_DB_TO_APP[String(r.cat||"").toLowerCase()] || CAT_DB_TO_APP[String(r.category||"").toLowerCase()] || (CATS.includes(r.category)?r.category:"Gift Combo");
   const price = +((r.prices && r.prices.SA) || r.price) || 0;
   const combo = Array.isArray(r.combo_items)
     ? r.combo_items.map(x=> typeof x==="string" ? x : (x && (x.name||x.title||x.label)) || "").filter(Boolean) : [];
@@ -1651,7 +1653,7 @@ function rowToProduct(r, i){
     old:+r.old_price||0, desc:r.description||"", includes:combo,
     occasion: cat==="Birthday" ? ["Birthday"] : [], /* occasion data nai: filter-e sob match */
     prices:r.prices||{}, img:typeof img==="string"?img:"",
-    hue:{Flower:330,Chocolate:25,Birthday:35,Watch:220,"Gift Combo":330,Shirt:205}[cat]||330,
+    hue:{Flower:330,Chocolate:25,Birthday:35,Watch:220,"Gift Combo":330,Shirt:205,"T-Shirt":150,Hoodie:265,Punjabi:140}[cat]||330,
     stock:r.stock==null?20:+r.stock, hidden:r.active===false,
     best:(i||0)<4, rating:"5.0", orders:0};
 }
@@ -2299,6 +2301,9 @@ function assistantReply(rawText){
     ["Birthday",["birthday","jonmodin","জন্মদিন","cake","কেক"]],
     ["Watch",["watch","ghori","ঘড়ি","gori"]],
     ["Gift Combo",["combo","কম্বো","gift box","surprise","সারপ্রাইজ"]],
+    ["T-Shirt",["t-shirt","tshirt","t shirt","টি-শার্ট","টিশার্ট"]],
+    ["Hoodie",["hoodie","hudi","হুডি"]],
+    ["Punjabi",["punjabi","panjabi","পাঞ্জাবি"]],
     ["Shirt",["shirt","শার্ট","sart"]]
   ];
   let catHit = null;
