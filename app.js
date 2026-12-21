@@ -113,7 +113,7 @@ catFlower:"ফুল",catChocolate:"চকলেট",catBirthday:"জন্ম�
 productCatalog:"প্রোডাক্ট ক্যাটালগ",sortPopular:"জনপ্রিয়",sortLow:"দাম কম → বেশি",sortHigh:"দাম বেশি → কম",noProduct:"কোনো প্রোডাক্ট পাওয়া যায়নি",
 productDetails:"প্রোডাক্টের বিবরণ",bestSeller:"বেস্ট সেলার",inStock:"স্টকে আছে",outStock:"স্টক শেষ",premium:"প্রিমিয়াম",desc:"প্রোডাক্টের বিবরণ",
 includes:"কী কী থাকবে",occasion:"উপলক্ষ",deliveryInfo:"ডেলিভারি তথ্য",deliveryCity:"ডেলিভারি শহর",deliveryTime:"ডেলিভারি সময়",sameDay:"একই দিনে (রাত ৮টার আগে অর্ডার)",deliveryCharge:"ডেলিভারি চার্জ",
-qty:"পরিমাণ",onlyLeft:"মাত্র",left:"টি বাকি",addons:"অ্যাড-অন অপশন",orderForm:"অর্ডার ফর্ম",subtotal:"সাবটোটাল",delNote:"ডেলিভারি চার্জ শহর অনুযায়ী পেমেন্ট পেজে যোগ হবে।",
+qty:"পরিমাণ",onlyLeft:"মাত্র",left:"টি বাকি",addons:"অ্যাড-অন অপশন",addonSearch:"অ্যাড-অন প্রোডাক্ট খুঁজুন...",addonAllCats:"সব ক্যাটাগরির প্রোডাক্ট থেকে বেছে নিন",addonNone:"অন্য প্রোডাক্ট নেই",orderForm:"অর্ডার ফর্ম",subtotal:"সাবটোটাল",delNote:"ডেলিভারি চার্জ শহর অনুযায়ী পেমেন্ট পেজে যোগ হবে।",
 senderInfo:"কাস্টমারের তথ্য",senderName:"কাস্টমারের নাম",senderPhone:"কাস্টমারের ফোন / WhatsApp",receiverInfo:"প্রাপকের তথ্য",receiverName:"প্রাপকের নাম",receiverPhone:"প্রাপকের ফোন / WhatsApp",
 city:"সৌদির শহর (রিসিভার যেখানে থাকেন)",address:"ঠিকানা (বাসা / বিল্ডিং / রাস্তা / এলাকা)",date:"ডেলিভারির তারিখ",time:"ডেলিভারির সময়",cardMsg:"কার্ড মেসেজ",cardPh:"প্রিয় মানুষের জন্য মেসেজ লিখুন...",
 couponLabel:"কুপন কোড (থাকলে)",saveAddr:"প্রাপকের ঠিকানা সেভ করে রাখুন",confirmPay:"অর্ডার ও পেমেন্ট কনফার্ম করুন",
@@ -143,7 +143,7 @@ catFlower:"Flower",catChocolate:"Chocolate",catBirthday:"Birthday",catWatch:"Wat
 productCatalog:"Product Catalog",sortPopular:"Popular",sortLow:"Price Low → High",sortHigh:"Price High → Low",noProduct:"No product found",
 productDetails:"Product Details",bestSeller:"BEST SELLER",inStock:"In Stock",outStock:"Out of Stock",premium:"Premium",desc:"Description",
 includes:"What's Included",occasion:"Occasion",deliveryInfo:"Delivery Info",deliveryCity:"Delivery City",deliveryTime:"Delivery Time",sameDay:"Same Day (Order by 8 PM)",deliveryCharge:"Delivery Charge",
-qty:"Quantity",onlyLeft:"Only",left:"left",addons:"Add-On Options",orderForm:"Order Form",subtotal:"Subtotal",delNote:"Delivery charge will be added on the payment page by city.",
+qty:"Quantity",onlyLeft:"Only",left:"left",addons:"Add-On Options",addonSearch:"Search add-on product...",addonAllCats:"Choose from all category products",addonNone:"No other product",orderForm:"Order Form",subtotal:"Subtotal",delNote:"Delivery charge will be added on the payment page by city.",
 senderInfo:"Customer Information",senderName:"Customer Name",senderPhone:"Customer Phone / WhatsApp",receiverInfo:"Receiver Information",receiverName:"Receiver Name",receiverPhone:"Receiver Phone / WhatsApp",
 city:"Saudi City (where receiver lives)",address:"Address (House / Building / Street / Area)",date:"Delivery Date",time:"Delivery Time",cardMsg:"Card Message",cardPh:"Write a message for your loved one...",
 couponLabel:"Coupon Code (if any)",saveAddr:"Save receiver address",confirmPay:"Confirm Order & Payment",
@@ -261,9 +261,9 @@ function iconSvg(name, cls){
 }
 function brandBadge(method){
   const m = String(method||"");
-  if(/bkash/i.test(m)) return '<span class="brand-badge bkash" title="bKash"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M34.5 7.5c-6.8 1.2-12.4 5.2-15.7 11.2L9 35.4c-.6 1.1.5 2.3 1.6 1.8l7.6-3.4c1-.5 1.5-1.6 1.2-2.7l-.7-2.4 5.7 3.6c1 .6 2.3.1 2.6-1l3-10.2c.3-1-.4-2-1.4-2.2l-4.2-.8 12.4-7.6c1.2-.7.8-2.5-.6-2.6l-1.7-.4zM16.8 28.6l-2.5 1.1 4.2-7.2 1 3.2-2.7 2.9z"/></svg><b>bKash</b></span>';
-  if(/nagad/i.test(m)) return '<span class="brand-badge nagad" title="Nagad নগদ"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M14 38V12.5c0-1.4 1.7-2.1 2.7-1.1L31 25.6V12.5c0-1.2 1-2.2 2.2-2.2h.6c1.2 0 2.2 1 2.2 2.2V38c0 1.4-1.7 2.1-2.7 1.1L19 24.9V38c0 1.2-1 2.2-2.2 2.2h-.6C15 40.2 14 39.2 14 38z"/><path fill="#fff" opacity=".85" d="M35.5 6.5c2.8 3.4 2.4 7.6-.8 10.6.4-3.6-.6-6.8-2.9-9.4 1.5.2 2.7-.2 3.7-1.2z"/></svg><b>Nagad</b></span>';
-  if(/rocket/i.test(m)) return '<span class="brand-badge rocket" title="Rocket"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M33.5 5.5c3.2.4 6 1.7 8 3.7-.2 4.6-1.8 9-4.6 12.7l-9.6 9.6-6.7-6.7 9.6-9.6c.9-3.7 2-7 3.3-9.7zM19 28.5l-7.8 2.2c-1 .3-1.9-.6-1.6-1.6l2.2-7.8 3.6 3.6 3.6 3.6zm-4.2 6.9 3.6 3.6-4.6 4.6c-.8.8-2.2.8-3 0l-2.2-2.2c-.8-.8-.8-2.2 0-3l4.6-4.6 1.6 1.6z"/><circle cx="30" cy="15" r="3.4" fill="#8c3494"/><circle cx="30" cy="15" r="1.7" fill="#fff"/></svg><b>Rocket</b></span>';
+  if(/bkash/i.test(m)) return '<span class="brand-badge bkash" title="bKash"><img class="pay-logo-img" src="pay-bkash.jpg" alt="bKash"><b>bKash</b></span>';
+  if(/nagad/i.test(m)) return '<span class="brand-badge nagad" title="Nagad নগদ"><img class="pay-logo-img" src="pay-nagad.jpg" alt="Nagad"><b>Nagad</b></span>';
+  if(/rocket/i.test(m)) return '<span class="brand-badge rocket" title="Rocket"><img class="pay-logo-img pay-logo-wide" src="pay-rocket.jpg" alt="Rocket"><b>Rocket</b></span>';
   if(/islami/i.test(m)) return '<span class="brand-badge islami" title="Islami Bank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M24 6c1 4.8 4.2 7 8.5 8.4L40 17H8l7.5-2.6C19.8 13 23 10.8 24 6zm-13 14h4v13h-4zm8.5 0h4v13h-4zm8.5 0h4v13h-4zM8 36h32v4H8z"/></svg><b>Islami Bank</b></span>';
   if(/stc|saudi/i.test(m)) return '<span class="brand-badge stcpay" title="stc pay"><b>stc<em>pay</em></b></span>';
   if(/cash/i.test(m)) return '<span class="brand-badge cod" title="Cash on Delivery"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="14" width="38" height="21" rx="3" fill="#fff"/><circle cx="24" cy="24.5" r="6.5" fill="#1e9e57"/><text x="24" y="28.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">৳</text><circle cx="11" cy="20" r="2.2" fill="#1e9e57"/><circle cx="37" cy="29" r="2.2" fill="#1e9e57"/></svg><b>COD</b></span>';
@@ -284,10 +284,13 @@ function toggleFav(id){ S.favs=S.favs||[]; const i=S.favs.indexOf(id); if(i>=0)S
 /* ---------- Add to Cart (Mahmud, 2026-12-21) ---------- */
 function cartResolved(){
   return (S.cart||[]).map(c=>{
-    const pr = productById(c.id);
+    const isAddon=String(c.id||"").startsWith("addon:");
+    const pr = productById(isAddon?String(c.id).slice(6):c.id);
     return {id:c.id, qty:c.qty,
-      name: pr?productName(pr):(c.name||"Gift"), price: pr?+pr.price||0:+c.price||0,
-      sar: pr?+pr.sar||0:+c.sar||0, img: pr?(pr.img||c.img||""):(c.img||""), cat: pr?(pr.cat||c.cat||""):(c.cat||"")};
+      name: (pr?productName(pr):(c.name||"Gift"))+(isAddon?" (Add-On)":""),
+      price: isAddon?(+c.price|| (pr?addonPriceOf(pr):0)):(pr?+pr.price||0:+c.price||0),
+      sar: isAddon?(+c.sar|| (pr?addonSarOf(pr):0)):(pr?+pr.sar||0:+c.sar||0),
+      img: pr?(pr.img||c.img||""):(c.img||""), cat: pr?(pr.cat||c.cat||""):(c.cat||"")};
   }).filter(x=>x.qty>0);
 }
 function cartCount(){ return (S.cart||[]).reduce((a,c)=>a+(+c.qty||0),0); }
@@ -302,16 +305,49 @@ function updateCartBadge(){
   const n=cartCount();
   badge.textContent=n; badge.style.display=n>0?"flex":"none";
 }
+
+/* Add-On: sob category-r active product + custom add-on price (Mahmud, 2026-12-22) */
+function addonPriceOf(pr){ const c=+((pr&&pr.addonPrice)||0); return c>0?c:(+((pr&&pr.price)||0)); }
+function addonSarOf(pr){ return Math.max(1,Math.round(addonPriceOf(pr)/(S.settings.sarRate||24.5))); }
+function addonProducts(currentId){
+  return (S.products||[]).filter(x=>!x.hidden && x.id!==currentId)
+    .sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat)) || productName(a).localeCompare(productName(b)));
+}
+function collectAddons(){
+  return [...document.querySelectorAll(".addon:checked")].map(c=>{
+    const pr=productById(c.value);
+    return pr?{id:pr.id,name:productName(pr),price:addonPriceOf(pr),sar:addonSarOf(pr),img:pr.img||"",cat:pr.cat||"",qty:1,customAddonPrice:+pr.addonPrice>0}:null;
+  }).filter(Boolean);
+}
+function filterAddons(q){
+  q=String(q||"").trim().toLowerCase();
+  document.querySelectorAll(".addon-row").forEach(r=>{ r.style.display=(!q||r.dataset.search.includes(q))?"flex":"none"; });
+}
+function addonTotalUpdate(currentId){
+  const p=productById(currentId); if(!p) return;
+  const qty=Math.max(1,parseInt(document.getElementById("qty")?.value||"1",10)||1);
+  const adds=collectAddons(), addTotal=adds.reduce((a,x)=>a+x.price,0);
+  const el=document.getElementById("addonTotal");
+  if(el) el.innerHTML=adds.length?`Add-On: <b>+ ${money(addTotal)}</b> &nbsp;•&nbsp; Total: <b>${money(p.price*qty+addTotal)}</b>`:"";
+  const wa=document.getElementById("detailWaBtn");
+  if(wa){
+    const lines=adds.map(x=>"+ Add-On: "+x.name+" ("+x.cat+") — "+money(x.price)).join("\n");
+    wa.href=waLink(`Assalamu alaikum, ami "${productName(p)}" x${qty} order korte chai. Price: ${money(p.price*qty)} / SAR ${p.sar*qty}.${lines?"\n"+lines+"\nTotal: "+money(p.price*qty+addTotal):""}`);
+  }
+}
 function addToCart(id, fromDetail){
   const pr=productById(id); if(!pr) return;
   let qty=1;
   if(fromDetail) qty=Math.max(1,parseInt(document.getElementById("qty")?.value||"1",10)||1);
+  const adds=fromDetail?collectAddons():[];
   S.cart=S.cart||[];
-  const ex=S.cart.find(c=>c.id===id);
-  if(ex){ ex.qty+=qty; ex.name=productName(pr); ex.price=+pr.price||0; ex.sar=+pr.sar||0; ex.img=pr.img||""; ex.cat=pr.cat||""; }
-  else S.cart.push({id, qty, name:productName(pr), price:+pr.price||0, sar:+pr.sar||0, img:pr.img||"", cat:pr.cat||""});
+  const pushCart=(item,q,price,sar,cartId)=>{ const cid=cartId||item.id; const ex=S.cart.find(c=>c.id===cid);
+    if(ex){ ex.qty+=q; ex.name=productName(item); ex.price=price; ex.sar=sar; ex.img=item.img||""; ex.cat=item.cat||""; }
+    else S.cart.push({id:cid, qty:q, name:productName(item), price:price, sar:sar, img:item.img||"", cat:item.cat||""}); };
+  pushCart(pr,qty,+pr.price||0,+pr.sar||0);
+  adds.forEach(a=>{ const ap=productById(a.id); if(ap) pushCart(ap,1,addonPriceOf(ap),addonSarOf(ap),"addon:"+ap.id); });
   save(); render();
-  toast("🛒 "+t("addedToCart")+": "+productName(pr)+" × "+cartQtyOf(id));
+  toast("🛒 "+t("addedToCart")+": "+productName(pr)+" × "+cartQtyOf(id)+(adds.length?" + "+adds.length+" Add-On":""));
 }
 function setCartQty(id,d){
   const c=(S.cart||[]).find(x=>x.id===id); if(!c) return;
@@ -609,11 +645,16 @@ function vProduct(id){
   <div class="d-row"><span>📍 ${t("deliveryCity")}</span><b>Riyadh / Jeddah / Dammam</b></div>
   <div class="d-row"><span>🕐 ${t("deliveryTime")}</span><b>${t("sameDay")}</b></div>
   <div class="d-row"><span>🚚 ${t("deliveryCharge")}</span><b>${S.settings.deliveryConfirmed?("SAR "+deliverySARFor("Riyadh")+" ("+money(deliveryBDT("Riyadh"))+")"):t("chargePending")}</b></div></div>
-  <div class="qty-row"><b>${t("qty")}</b><span class="qty-stepper"><button type="button" onclick="stepQty(-1)">−</button><input id="qty" type="number" min="1" value="1"><button type="button" class="plus" onclick="stepQty(1)">+</button></span><span class="only-left">${t("onlyLeft")} ${p.stock||8} ${t("left")}! 🔥</span></div>
+  <div class="qty-row"><b>${t("qty")}</b><span class="qty-stepper"><button type="button" onclick="stepQty(-1);addonTotalUpdate('${p.id}')">−</button><input id="qty" type="number" min="1" value="1" onchange="addonTotalUpdate('${p.id}')"><button type="button" class="plus" onclick="stepQty(1);addonTotalUpdate('${p.id}')">+</button></span><span class="only-left">${t("onlyLeft")} ${p.stock||8} ${t("left")}! 🔥</span></div>
   <h3 class="mini-head">${t("addons")}</h3>
-  ${[["Extra Flower","Add more beauty",450,19,"💐"],["Cake","500g • Any Flavor",850,29,"🎂"],["Balloon","Helium Balloon (2 Pcs)",300,12,"🎈"]].map(a=>`<label class="addon-row"><span class="addon-emoji">${a[4]}</span><span class="addon-text"><b>${a[0]}</b><small>${a[1]}</small></span><span class="addon-price">+ ${money(a[2])} | SAR ${a[3]}</span><input type="checkbox" class="addon" value="${a[0]}|${a[2]}"></label>`).join("")}
+  <p class="muted addon-note">${t("addonAllCats")} (${addonProducts(p.id).length})</p>
+  <input type="search" class="addon-search" placeholder="${t("addonSearch")}" oninput="filterAddons(this.value)">
+  <div class="addon-list">
+  ${addonProducts(p.id).map(a=>`<label class="addon-row" data-search="${esc((productName(a)+" "+a.cat+" "+catLabel(a.cat)).toLowerCase())}">${a.img?`<img class="addon-img" src="${esc(a.img)}" alt="${esc(productName(a))}">`:`<span class="addon-emoji">${CAT_ICON[a.cat]||"🎁"}</span>`}<span class="addon-text"><b>${esc(productName(a))}</b><small>${esc(catLabel(a.cat))}</small></span><span class="addon-price">+ ${money(addonPriceOf(a))} | SAR ${addonSarOf(a)}${+a.addonPrice>0?` <small class="addon-custom-tag">Custom</small>`:""}</span><input type="checkbox" class="addon" value="${a.id}" onchange="addonTotalUpdate('${p.id}')"></label>`).join("")||`<div class="empty">${t("addonNone")}</div>`}
   </div>
-  <div class="sticky-actions sticky-cart"><a class="btn btn-wa wa-sticky-mini wa-round" target="_blank" rel="noopener" aria-label="${t("waOrder")}" title="${t("waOrder")}" href="${waLink(waText)}">${WA_ROUND_ICON}</a>
+  <div id="addonTotal" class="addon-total"></div>
+  </div>
+  <div class="sticky-actions sticky-cart"><a id="detailWaBtn" class="btn btn-wa wa-sticky-mini wa-round" target="_blank" rel="noopener" aria-label="${t("waOrder")}" title="${t("waOrder")}" href="${waLink(waText)}">${WA_ROUND_ICON}</a>
   <button class="btn btn-cart" onclick="addToCart('${p.id}',true)">${iconSvg("cart","btn-svg")} ${t("addToCart")}${cartQtyOf(p.id)?` (${cartQtyOf(p.id)})`:""}</button>
   <button class="btn btn-pink" onclick="startOrder('${p.id}',true)">${t("orderNow")} →</button></div>`;
 }
@@ -623,7 +664,7 @@ function startOrder(id, withAddons){
   let addons = [], qty = 1;
   if(withAddons){
     qty = Math.max(1, parseInt(document.getElementById("qty")?.value||"1",10)||1);
-    addons = [...document.querySelectorAll(".addon:checked")].map(c=>{const [n,v]=c.value.split("|");return{name:n,price:+v};});
+    addons = collectAddons();
   }
   pendingOrder = {productId:id, product:productName(p), productImage:p.img||"", qty, addons, unit:p.price, sar:p.sar};
   go("order");
@@ -696,7 +737,7 @@ function vOrder(){
     <div><h3 style="margin:0">${esc(p.product)} × ${p.qty}</h3>
     <div class="muted">${t("unitPrice")}: <b style="color:var(--pink)">${money(p.unit)}</b>${p.sar?` <small>| SAR ${p.sar}</small>`:""} × ${p.qty}</div></div>
   </div>`}
-  ${p.addons.map(a=>`<div class="summary-line"><span>${esc(a.name)}</span><span>${money(a.price)}</span></div>`).join("")}
+  ${p.addons.map(a=>`<div class="summary-line"><span>+ ${esc(a.name)}${a.cat?` <small>(${esc(catLabel(a.cat))})</small>`:""}</span><span>${money(a.price)}</span></div>`).join("")}
   <div class="summary-line total"><span>${t("subtotal")}</span><span id="ordSubtotal">${money(tt.subtotal)}</span></div></div>
   <form class="panel" onsubmit="submitOrder(event)">
   <h3>${t("senderInfo")}</h3>
@@ -778,7 +819,8 @@ function submitOrder(e){
   sbInsertOrder(order).then(()=>sbSyncPaymentProof(order)); /* backend best-effort; fail hole WhatsApp flow cholbe */
 }
 function orderSummaryText(o){
-  const itemLines = (o.items&&o.items.length) ? o.items.map((x,i)=>(i+1)+". "+x.name+" x"+x.qty+" — "+money(x.price*x.qty)).join("\n") : o.product+" x"+o.qty;
+  const itemLines = ((o.items&&o.items.length) ? o.items.map((x,i)=>(i+1)+". "+x.name+" x"+x.qty+" — "+money(x.price*x.qty)).join("\n") : o.product+" x"+o.qty)
+    + ((o.addons&&o.addons.length)?"\nAdd-On:\n"+o.addons.map(a=>"+ "+a.name+(a.cat?" ("+a.cat+")":"")+" — "+money(a.price)).join("\n"):"");
   return `Assalamu alaikum, amar order ${o.id}\nProduct:\n${itemLines}\nCustomer: ${o.sender||o.customerName||""}${o.district?" ("+o.district+")":""}\nReceiver: ${o.receiver} (${o.receiverPhone})\nCity: ${o.city}\nAddress: ${o.address}\nDelivery: ${o.date} ${o.time}\nTotal: ${money(o.total)}${o.deliveryPending?" + delivery charge (Admin confirm korbe)":""}\nPaid: ${money(o.paid)} | Baki: ${money(Math.max(o.total-o.paid,0))}\nPayment: ${o.method||"-"}${o.trxid?" TrxID: "+o.trxid:""}\nNote: ${o.note||"-"}\nCard: ${o.card||"-"}`;
 }
 
@@ -1558,6 +1600,8 @@ function adminProducts(){
   <div><label>Price SAR</label><input name="sar" type="number" min="1" required></div>
   <div><label>Old Price ৳</label><input name="old" type="number" min="0"></div>
   <div><label>Stock</label><input name="stock" type="number" min="0" value="20"></div></div>
+  <label>➕ Add-On Price ৳ (custom, optional)</label><input name="addonPrice" type="number" min="0" placeholder="Khali rakhle normal price-i Add-On-e dekhabe">
+  <p class="muted" style="margin:4px 0 8px">Onno product-er Add-On Options-e ei product select korle ekhane deya custom price jog hobe. Khali = normal Price ৳.</p>
   <label>Product-er Biboron</label><textarea name="desc" rows="3" required placeholder="Product somporke sundor kore likhun..."></textarea>
   <label>Ki Ki Thakbe (proti line-e ekta)</label><textarea name="includes" rows="3" placeholder="Fresh Flower&#10;Chocolate&#10;Greeting Card"></textarea>
   <label>Occasion (comma diye)</label><input name="occasion" placeholder="Birthday, Anniversary, Love">
@@ -1566,11 +1610,12 @@ function adminProducts(){
   <h3>Sob Product (${S.products.length})</h3>
   ${S.products.map(p=>`<div class="panel"><div class="row-wrap" style="justify-content:space-between">
     <strong style="color:var(--navy)">${esc(productName(p))}</strong><span class="status ${p.hidden?"grey":"green"}">${p.hidden?"Hidden":"Live"}</span></div>
-    <div class="muted">${esc(catLabel(p.cat))} • ${money(p.price)} / SAR ${p.sar} • Stock ${p.stock}</div>
+    <div class="muted">${esc(catLabel(p.cat))} • ${money(p.price)} / SAR ${p.sar} • Stock ${p.stock}${+p.addonPrice>0?` • <b style="color:var(--pink)">Add-On custom: + ${money(p.addonPrice)}</b>`:""}</div>
     <label>Category</label><select onchange="editProduct('${p.id}','cat',this.value)">${CATS.map(c=>`<option value="${c}" ${p.cat===c?"selected":""}>${catLabel(c)}</option>`).join("")}</select>
     <div class="row"><div><label>Price ৳</label><input type="number" value="${p.price}" onchange="editProduct('${p.id}','price',+this.value)"></div>
     <div><label>Price SAR</label><input type="number" value="${p.sar}" onchange="editProduct('${p.id}','sar',+this.value)"></div>
-    <div><label>Stock</label><input type="number" value="${p.stock}" onchange="editProduct('${p.id}','stock',+this.value)"></div></div>
+    <div><label>Stock</label><input type="number" value="${p.stock}" onchange="editProduct('${p.id}','stock',+this.value)"></div>
+    <div><label>➕ Add-On Price ৳ (custom)</label><input type="number" min="0" value="${+p.addonPrice||""}" placeholder="Khali = normal price" onchange="editProduct('${p.id}','addonPrice',+this.value)"></div></div>
     <div class="row-wrap" style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="go('product','${p.id}')">Dekhun</button>
     <button class="btn btn-ghost btn-sm" onclick="editProduct('${p.id}','hidden',${!p.hidden})">${p.hidden?"Show Korun":"Hide Korun"}</button>
     <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join("")}`;
@@ -1579,7 +1624,7 @@ function addProduct(e){
   e.preventDefault(); const f=new FormData(e.target);
   const photo=document.getElementById("newProdPhoto");
   S.products.unshift({id:uid("p"),name:f.get("name"),nameBn:f.get("name"),nameEn:f.get("name"),cat:f.get("cat"),price:+f.get("price"),sar:+f.get("sar"),
-    old:+f.get("old")||0,stock:+f.get("stock")||0,desc:f.get("desc"),
+    old:+f.get("old")||0,addonPrice:+f.get("addonPrice")||0,stock:+f.get("stock")||0,desc:f.get("desc"),
     includes:String(f.get("includes")||"").split("\n").map(s=>s.trim()).filter(Boolean),
     occasion:String(f.get("occasion")||"").split(",").map(s=>s.trim()).filter(Boolean),
     img:photo?.dataset?.data||"",hue:330,best:!!f.get("best"),hidden:false,rating:"5.0",orders:0});
@@ -1750,7 +1795,7 @@ function productPayload(p){
     description:p.desc||"",
     image_url:(p.img && !String(p.img).startsWith("data:")) ? p.img : "",
     stock:+p.stock||0, active:!p.hidden,
-    prices:Object.assign({}, p.prices||{}, {SA:price})};
+    prices:(()=>{ const pr=Object.assign({}, p.prices||{}, {SA:price}); if(+p.addonPrice>0) pr.ADDON=+p.addonPrice; else delete pr.ADDON; return pr; })()};
   if(!p.supabaseId) payload.combo_items = p.includes||[];
   return payload; /* cost kokhono pathano hoy na */
 }
@@ -1766,7 +1811,7 @@ function rowToProduct(r, i){
     sar:Math.max(1, Math.round(price/(S.settings.sarRate||24.5))), /* approx */
     old:+r.old_price||0, desc:r.description||"", includes:combo,
     occasion: cat==="Birthday" ? ["Birthday"] : [], /* occasion data nai: filter-e sob match */
-    prices:r.prices||{}, img:typeof img==="string"?img:"",
+    prices:r.prices||{}, addonPrice:+((r.prices&&r.prices.ADDON)||0)||0, img:typeof img==="string"?img:"",
     hue:{Flower:330,Chocolate:25,Birthday:35,Watch:220,"Gift Combo":330,Shirt:205,"T-Shirt":150,Hoodie:265,Punjabi:140}[cat]||330,
     stock:r.stock==null?20:+r.stock, hidden:r.active===false,
     best:(i||0)<4, rating:"5.0", orders:0};
