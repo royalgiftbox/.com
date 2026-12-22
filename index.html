@@ -467,7 +467,7 @@ $("#ab").onclick=async()=>{if(S.role){await loadOrders();S.tab="admin"}else if(S
 <div id="rgbHelp"><div class="sheet">
 <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">💬 Help Chat</b><button id="rgbHelpX" style="border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div>
 <div id="rgbHelpMsgs"></div>
-<a href="https://wa.me/966593481426" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:12px;font-weight:700;margin:8px 0">WhatsApp-e Kotha Bolun</a>
+<a href="https://wa.me/966593481426" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:12px;font-weight:700;margin:8px 0">📞 WhatsApp Helpline-e Message Korun</a>
 <div style="display:flex;gap:8px"><input id="rgbHelpIn" placeholder="Message likhun..." style="flex:1;border:1px solid #ffd3e0;border-radius:999px;padding:12px 15px;font-size:15px"><button id="rgbHelpSend" style="border:0;background:#e75480;color:#fff;border-radius:999px;padding:0 20px;font-weight:700;cursor:pointer">Send</button></div>
 </div></div>
 <script>
@@ -682,10 +682,12 @@ function rgbDeliveredCard(o){
 function rgbEnhance2(){
   const app=document.getElementById("app");if(!app||typeof S==="undefined")return;
   const wa=document.getElementById("wa");
-  if(wa){wa.href=rgbWa;wa.textContent="💬 WhatsApp"}
-  if([].includes(S.tab)&&!app.querySelector(".rgb-helpline-top")){
-    const a=document.createElement("a");a.className="rgb-helpline rgb-helpline-top";a.href=rgbWa;a.target="_blank";a.rel="noopener";
-    a.textContent="💬 WhatsApp";
+  const waMsg=rgbWa+"?text="+encodeURIComponent("Assalamu Alaikum, ROYAL GIFT BOX SA theke help chai.");
+  if(wa){wa.href=waMsg;wa.textContent="💬 WhatsApp Helpline"}
+  if(["home","my","acct","login"].includes(S.tab)&&!app.querySelector(".rgb-helpline-top")){
+    const a=document.createElement("a");a.className="rgb-helpline rgb-helpline-top";a.href=waMsg;a.target="_blank";a.rel="noopener";
+    a.innerHTML="📞 WhatsApp Helpline<br><small style='font-weight:600'>+966 59 348 1426 · Message korte tap korun</small>";
+    a.style.flexDirection="column";a.style.gap="2px";a.style.textAlign="center";
     app.insertBefore(a,app.firstChild);
   }
   if(S.tab==="admin"&&S.role&&!app.querySelector("[data-rgbdel]")){
