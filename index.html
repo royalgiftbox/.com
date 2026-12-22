@@ -755,5 +755,196 @@ document.getElementById("rgbMuseIn").addEventListener("keydown",e=>{if(e.key==="
 document.querySelectorAll("#rgbMuse .rgb-muse-quick button").forEach(b=>b.onclick=()=>send(b.dataset.q));
 })();
 </script>
+<style>
+#rgbHelp2,#rgbMod{position:fixed;inset:0;background:#fff5f8;z-index:10000;display:none;overflow:auto}
+.rgbh-head{position:sticky;top:0;background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffd3e0;z-index:2}
+.rgbh-head b{font-size:19px;color:#14205a}.rgbh-on{color:#2e7d32;font-size:13px;font-weight:700}
+.rgbh-icon{margin-left:auto;width:42px;height:42px;border-radius:50%;border:0;background:#ffe0ea;color:#e75480;font-size:19px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.rgbh-pin{margin:14px;background:#fff;border:1px solid #ffd3e0;border-radius:18px;padding:14px}
+.rgbh-pin .st{background:#fff3e0;color:#e65100;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;float:right}
+#rgbHelp2Msgs{padding:4px 14px 190px}
+.rgbh-row{display:flex;gap:8px;margin:12px 0;align-items:flex-end}.rgbh-row.me{justify-content:flex-end}
+.rgbh-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14205a,#e75480);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.rgbh-bub{max-width:78%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.45;background:#fff;border:1px solid #ffd3e0;border-bottom-left-radius:4px}
+.rgbh-row.me .rgbh-bub{background:linear-gradient(135deg,#f06292,#e75480);color:#fff;border:0;border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+.rgbh-bub small{display:block;text-align:right;opacity:.75;font-size:11px;margin-top:4px}
+.rgbh-bub img{max-width:220px;width:100%;border-radius:12px;display:block}
+.rgbh-foot{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ffd3e0}
+.rgbh-inrow{display:flex;gap:8px;align-items:center}
+.rgbh-inrow input[type=text]{flex:1;border:1px solid #ffd3e0;border-radius:999px;padding:13px 15px;font-size:15px}
+.rgbh-round{width:44px;height:44px;border-radius:50%;border:1px solid #ffd3e0;background:#fff;font-size:19px;cursor:pointer;flex:none}
+.rgbh-send{background:#e75480!important;color:#fff;border:0!important}
+.rgbh-wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:14px;font-weight:800;margin-top:10px;font-size:16px}
+.rgbm-wrap{padding:14px 14px 40px}.rgbm-card{background:#fff;border:1px solid #ffd3e0;border-radius:18px;padding:16px;margin-bottom:14px}
+.rgbm-card label{font-size:13px;color:#777;font-weight:700}.rgbm-card input{width:100%;box-sizing:border-box;border:1px solid #ffd3e0;border-radius:12px;padding:13px;font-size:16px;margin:6px 0 14px}
+.rgbm-roles{display:flex;gap:8px;flex-wrap:wrap}.rgbm-role{border:1px solid #ffd3e0;background:#fff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.rgbm-role.on{background:#14205a;color:#fff}.rgbm-perm{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #ffe0ea;font-weight:600}
+.rgbm-tog{width:54px;height:30px;border-radius:99px;border:0;background:#ddd;position:relative;cursor:pointer;flex:none}
+.rgbm-tog i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.rgbm-tog.on{background:#e75480}.rgbm-tog.on i{left:27px}
+.rgbm-invite{width:100%;border:0;border-radius:999px;padding:16px;background:linear-gradient(135deg,#f06292,#e75480);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.rgbm-member{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ffe0ea}
+.rgbm-pill{margin-left:auto;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800;color:#fff;background:#e75480}
+</style>
+<div id="rgbHelp2">
+ <div class="rgbh-head"><button class="rgbh-round" id="rgbHelp2X">←</button><div><b>Customer Help Chat</b><div class="rgbh-on">● Moderator • Online</div></div>
+ <a class="rgbh-icon" href="tel:+966593481426">📞</a><button class="rgbh-icon" style="margin-left:0" id="rgbHelp2Dots">•••</button></div>
+ <div id="rgbHelp2Pin"></div>
+ <div id="rgbHelp2Msgs"></div>
+ <div class="rgbh-foot">
+  <div class="rgbh-inrow">
+   <button class="rgbh-round" id="rgbHelp2Attach">＋</button>
+   <input type="file" id="rgbHelp2File" accept="image/*" hidden>
+   <input type="text" id="rgbHelp2In" placeholder="Message likhun...">
+   <button class="rgbh-round" id="rgbHelp2Mic">🎤</button>
+   <button class="rgbh-round rgbh-send" id="rgbHelp2Send">➤</button>
+  </div>
+  <a class="rgbh-wa" href="https://wa.me/966593481426?text=Assalamu%20Alaikum%2C%20help%20chai" target="_blank" rel="noopener">WhatsApp-e Kotha Bolun ›</a>
+ </div>
+</div>
+<div id="rgbMod">
+ <div class="rgbh-head"><button class="rgbh-round" id="rgbModX">←</button><div><b>Moderator Add Korun</b><div style="color:#e75480;font-size:13px;font-weight:700">Owner Admin Panel</div></div><span style="margin-left:auto;font-size:24px">👑</span></div>
+ <div class="rgbm-wrap">
+  <div class="rgbm-card">
+   <label>Name</label><input id="rgbModName" placeholder="Moderator er naam">
+   <label>Phone / WhatsApp Number</label><input id="rgbModPhone" placeholder="+966 5X XXX XXXX" inputmode="tel">
+   <label>Role Select Korun</label>
+   <div class="rgbm-roles" id="rgbModRoles"></div>
+  </div>
+  <div class="rgbm-card"><b style="color:#14205a;font-size:17px">🛡️ Permission</b><div id="rgbModPerms"></div></div>
+  <button class="rgbm-invite" id="rgbModInvite">➤ Moderator Invite Pathan</button>
+  <div class="rgbm-card" style="margin-top:14px"><b style="color:#14205a;font-size:17px">Team Members</b> <span id="rgbModCount" style="float:right;color:#e75480;font-weight:800"></span><div id="rgbModTeam"></div></div>
+ </div>
+</div>
+<script>
+(function(){
+const WA="966593481426";
+const nowT=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const esc2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// ---------- Help Chat ----------
+function hData(){try{return JSON.parse(localStorage.getItem("rgb_help_chat2")||"[]")}catch(e){return[]}}
+function hSave(m){try{localStorage.setItem("rgb_help_chat2",JSON.stringify(m.slice(-60)))}catch(e){}}
+function hPin(){
+ const pin=document.getElementById("rgbHelp2Pin");
+ const o=(typeof S!=="undefined"&&Array.isArray(S.my)&&S.my[0])||null;
+ if(!o){pin.innerHTML="";return}
+ const item=((o.items||[])[0]||{}).name||"Gift Order";
+ const img=((o.items||[])[0]||{}).img||o.product_proof_url||"";
+ pin.innerHTML=`<div class="rgbh-pin"><div style="color:#e75480;font-weight:800">📌 Pinned Order</div>
+ <div style="display:flex;gap:12px;margin-top:10px;align-items:center">${img?`<img src="${esc2(img)}" style="width:58px;height:58px;object-fit:cover;border-radius:12px">`:`<div style="width:58px;height:58px;border-radius:12px;background:#ffe0ea;display:flex;align-items:center;justify-content:center;font-size:28px">🎁</div>`}
+ <div style="flex:1"><span class="st">${esc2(o.status||"")}</span><b style="color:#14205a;font-size:18px">RGB-${esc2(o.id)}</b>
+ <div>${esc2(item)} • ${esc2(o.city||"")}</div>
+ <div style="color:#555">🚚 Delivery: ${esc2(o.ddate||"date janano hobe")}</div></div></div>
+ <div style="text-align:right"><a href="#" id="rgbHelp2View" style="color:#e75480;font-weight:800;text-decoration:none">View ›</a></div></div>`;
+ const v=document.getElementById("rgbHelp2View");
+ if(v)v.onclick=e=>{e.preventDefault();closeHelp();if(typeof S!=="undefined"){S.tab="my";render()}};
+}
+function hRender(){
+ const box=document.getElementById("rgbHelp2Msgs");const ms=hData();
+ const greet={who:"mod",text:"Assalamu Alaikum! Royal Gift Box SA theke. Kivabe help korte pari? 😊",time:""};
+ const all=ms.length?ms:[greet];
+ box.innerHTML=all.map(m=>{
+  let inner="";
+  if(m.img)inner+=`<img src="${m.img}">`;
+  if(m.audio)inner+=`<audio controls src="${m.audio}" style="max-width:220px"></audio>`;
+  if(m.text)inner+=esc2(m.text);
+  inner+=`<small>${esc2(m.time||"")}${m.who==="me"?" ✓✓":""}</small>`;
+  return m.who==="me"
+   ?`<div class="rgbh-row me"><div class="rgbh-bub">${inner}</div></div>`
+   :`<div class="rgbh-row"><div class="rgbh-av">M</div><div class="rgbh-bub">${inner}</div></div>`;
+ }).join("");
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function autoReply(){
+ setTimeout(()=>{const m=hData();m.push({who:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah.",time:nowT()});hSave(m);hRender()},800);
+}
+function pushMsg(m){const ms=hData();ms.push(Object.assign({who:"me",time:nowT()},m));hSave(ms);hRender();autoReply()}
+function openHelp(){document.getElementById("rgbHelp2").style.display="block";hPin();hRender();setTimeout(()=>document.getElementById("rgbHelp2In").focus(),80)}
+function closeHelp(){document.getElementById("rgbHelp2").style.display="none"}
+document.addEventListener("click",e=>{
+ if(e.target.closest&&e.target.closest("[data-rgbhelp]")){e.stopPropagation();e.preventDefault();openHelp()}
+},true);
+document.getElementById("rgbHelp2X").onclick=closeHelp;
+document.getElementById("rgbHelp2Dots").onclick=()=>alert("Moderator online ache. WhatsApp-eo kotha bolte paren: +966 59 348 1426");
+function sendText(){const i=document.getElementById("rgbHelp2In"),v=i.value.trim();if(!v)return;i.value="";pushMsg({text:v})}
+document.getElementById("rgbHelp2Send").onclick=sendText;
+document.getElementById("rgbHelp2In").addEventListener("keydown",e=>{if(e.key==="Enter")sendText()});
+document.getElementById("rgbHelp2Attach").onclick=()=>document.getElementById("rgbHelp2File").click();
+document.getElementById("rgbHelp2File").addEventListener("change",e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement("canvas"),sc=Math.min(1,640/img.width);
+  c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);pushMsg({img:c.toDataURL("image/jpeg",0.7)})};
+ img.onerror=()=>alert("Chobi load hoyni, abar try korun.");
+ img.src=url;
+});
+let rec=null,chunks=[];
+document.getElementById("rgbHelp2Mic").onclick=async function(){
+ if(rec&&rec.state==="recording"){rec.stop();this.textContent="🎤";return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){alert("Ei phone-e voice record hobe na. WhatsApp-e voice pathan.");return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+   if(blob.size>900000){alert("Voice onek boro, chhoto kore bolun.");return}
+   const r=new FileReader();r.onload=()=>pushMsg({audio:r.result});r.readAsDataURL(blob)};
+  rec.start();this.textContent="⏹️";alert("Recording hocche... sesh hole ⏹️ chap din.");
+ }catch(e){alert("Microphone permission din, na hole WhatsApp-e voice pathan.")}
+};
+// ---------- Moderator Add ----------
+const ROLES=["Admin","Moderator","Rider","Support"];
+const PERMS=[["order","📋 Order Dekhte Parbe"],["product","📦 Product Add Korte Parbe"],["payment","💳 Payment Verify"],["chat","💬 Customer Chat"],["delivery","🚚 Delivery Update"]];
+let selRole="Moderator";
+const perms={order:true,product:true,payment:true,chat:true,delivery:false};
+function teamData(){try{return JSON.parse(localStorage.getItem("rgb_team")||"[]")}catch(e){return[]}}
+function renderMod(){
+ document.getElementById("rgbModRoles").innerHTML=ROLES.map(r=>`<button class="rgbm-role ${r===selRole?"on":""}" data-rgbrole="${r}">${r==="Admin"?"👑 ":""}${r}</button>`).join("");
+ document.getElementById("rgbModPerms").innerHTML=PERMS.map(p=>`<div class="rgbm-perm"><span>${p[1]}</span><button class="rgbm-tog ${perms[p[0]]?"on":""}" data-rgbperm="${p[0]}"><i></i></button></div>`).join("");
+ const local=teamData();
+ const staff=(typeof S!=="undefined"&&Array.isArray(S.staff))?S.staff.map(m=>({name:m.email,role:m.role==="owner"?"Admin":m.role==="manager"?"Moderator":"Support",sub:m.email})):[];
+ const all=local.concat(staff.filter(s=>!local.some(l=>l.name===s.name)));
+ document.getElementById("rgbModCount").textContent=all.length+" Members";
+ const colors={Admin:"#e75480",Moderator:"#1e88e5",Rider:"#fb8c00",Support:"#8e24aa"};
+ document.getElementById("rgbModTeam").innerHTML=all.length?all.map(m=>`<div class="rgbm-member"><div class="rgbh-av">${esc2((m.name||"?")[0].toUpperCase())}</div><div><b>${esc2(m.name)}</b><div style="color:#777;font-size:13px">${esc2(m.sub||m.phone||"")} ${m.online?"• Online":""}</div></div><span class="rgbm-pill" style="background:${colors[m.role]||"#e75480"}">${esc2(m.role)}</span></div>`).join(""):`<p style="color:#777">Ekhono team member nai. Upor theke invite pathan.</p>`;
+}
+document.addEventListener("click",e=>{
+ const r=e.target.closest&&e.target.closest("[data-rgbrole]");if(r){selRole=r.dataset.rgbrole;renderMod();return}
+ const p=e.target.closest&&e.target.closest("[data-rgbperm]");if(p){perms[p.dataset.rgbperm]=!perms[p.dataset.rgbperm];renderMod();return}
+ if(e.target.closest&&e.target.closest("[data-rgbmod]")){
+  if(typeof S==="undefined"||!S.role){alert("Moderator Add shudhu Admin/Owner login-e khulbe.");return}
+  document.getElementById("rgbMod").style.display="block";renderMod();window.scrollTo(0,0);return}
+});
+document.getElementById("rgbModX").onclick=()=>document.getElementById("rgbMod").style.display="none";
+document.getElementById("rgbModInvite").onclick=()=>{
+ const name=document.getElementById("rgbModName").value.trim();
+ const phone=document.getElementById("rgbModPhone").value.replace(/[^\d]/g,"");
+ if(!name||phone.length<9){alert("Name ar sothik WhatsApp number din.");return}
+ const team=teamData();
+ team.unshift({name,phone,role:selRole,perms:Object.assign({},perms),online:false});
+ try{localStorage.setItem("rgb_team",JSON.stringify(team))}catch(e){}
+ renderMod();
+ const permTxt=PERMS.filter(p=>perms[p[0]]).map(p=>p[1].replace(/^\S+ /,"")).join(", ");
+ const msg=`Assalamu Alaikum ${name}! ROYAL GIFT BOX SA team-e apnake ${selRole} hishebe invite kora hocche.\nPermission: ${permTxt}\nApp link: https://royalgiftbox.github.io/.com/\nLogin kore janaben In Sha Allah.`;
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
+};
+// admin button
+function addModBtn(){
+ const app=document.getElementById("app");
+ if(!app||typeof S==="undefined"||S.tab!=="admin"||!S.role)return;
+ if(app.querySelector("[data-rgbmod]"))return;
+ const b=document.createElement("button");b.className="btn";b.setAttribute("data-rgbmod","");
+ b.textContent="👑 Moderator Add Korun";b.style.margin="0 12px 12px";
+ const del=app.querySelector("[data-rgbdel]");
+ if(del&&del.nextSibling)app.insertBefore(b,del.nextSibling);else app.insertBefore(b,app.firstChild);
+}
+const prevRender=render;
+render=function(){prevRender();try{addModBtn()}catch(e){}};
+try{addModBtn()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
