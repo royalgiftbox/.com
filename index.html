@@ -28,7 +28,7 @@ header{flex-wrap:wrap;row-gap:6px}
 .goog-te-banner-frame,.skiptranslate>iframe{display:none!important}
 body{top:0!important}
 .wa{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
-.wa.fm{background:#0084ff;bottom:calc(142px + env(safe-area-inset-bottom,0px))!important}
+
 body{padding-bottom:160px!important}
 .seg{display:flex;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
 .seg button{flex:1;border:0;border-radius:9px;padding:10px;background:none;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
@@ -107,7 +107,7 @@ header{align-items:center;flex-wrap:nowrap!important}
 #bnw .ic{background:#25d366;color:#fff}
 #bnw{color:#128c4a!important}
 #wa{display:none!important}
-.wa.fm{bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+
 </style>
 <style>
 .loc{white-space:normal!important;text-align:left}
@@ -145,7 +145,6 @@ header{align-items:center;flex-wrap:nowrap!important}
 <div id="gte" style="display:none"></div>
 <nav id="bn"><button id="bnh"></button><button id="bnc"></button><button id="bno"></button><button id="bnw"></button><button id="bna"></button></nav>
 <a class="wa" id="wa" target="_blank" rel="noopener">💬 WhatsApp</a>
-<a class="wa fm" id="fm" target="_blank" rel="noopener">💬 Messenger</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // ====== SETUP: Supabase-er Project Settings > API theke ei duto boshao ======
@@ -173,7 +172,6 @@ const WA_NUMBER="966593481426"; // WhatsApp: 0593481426 // এখানে আ�
 const sb=supabase.createClient(SB_URL,SB_KEY);
 sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.tab="reset";render()}});
 document.getElementById("wa").href="https://wa.me/"+WA_NUMBER;
-const FB_PAGE="royalgiftboxsa";{const fm=document.getElementById("fm");if(FB_PAGE&&FB_PAGE!=="YOUR_PAGE_USERNAME")fm.href="https://m.me/"+FB_PAGE;else fm.style.display="none"}
 const L={bn:{search:"পণ্য খুঁজুন...",add:"কার্টে যোগ",empty:"কার্ট খালি",total:"মোট",dl:"ডেলিভারি চার্জ",area:"ডেলিভারি এলাকা",name:"পুরো নাম",phone:"সৌদি মোবাইল (05XXXXXXXX)",addr:"পূর্ণ ঠিকানা (শহরের নাম সহ)",order:"অর্ডার জমা দিন",fill:"সব ঘর সঠিকভাবে পূরণ করুন",done:"অর্ডার জমা হয়েছে! bKash পেমেন্ট যাচাই করে আমরা ফোন করব।",home:"হোম",orders:"অর্ডার",prods:"প্রোডাক্ট",team:"টিম",login:"লগইন",logout:"লগআউট",email:"ইমেইল",pass:"পাসওয়ার্ড (৬+ অক্ষর)",signup:"নতুন অ্যাকাউন্ট",newp:"নতুন প্রোডাক্ট",pbn:"নাম (বাংলা)",pen:"Name (English)",ppr:"দাম (৳)",save:"সেভ",del:"মুছুন",none:"কিছু নেই",refresh:"রিফ্রেশ",report:"রিপোর্ট",pur:"ক্রয়/SAR",dlv:"ডেলিভারি চার্জ",exp:"খরচ",combo:"🎁 কম্বো যোগ",addm:"মেম্বার যোগ করুন (আগে সে সাইন-আপ করবে)",st:{new:"নতুন",confirmed:"নিশ্চিত",delivered:"ডেলিভারি হয়েছে",cancelled:"বাতিল"},cats:{all:"🛍️ সব",combo:"🎁 সারপ্রাইজ গিফট কম্বো",anniv:"💑 অ্যানিভার্সারি গিফট",bday:"🎂 বার্থডে গিফট",choco:"🍫 চকলেট বুকে",flower:"💐 ফুলের বুকে",shirt:"👔 শার্ট",panjabi:"👘 পাঞ্জাবি",polo:"👕 পোলো টি-শার্ট",genji:"🎽 গেঞ্জি",watch:"⌚ ওয়াচ",wallet:"👛 ওয়ালেট",perfume:"🧴 পারফিউম",sunglass:"🕶️ সানগ্লাস",hoodie:"🧥 হুডি",jacket:"🧥 জ্যাকেট",blazer:"🤵 ব্লেজার"},err:"সমস্যা হয়েছে: ",cod:"অগ্রিম পেমেন্ট, বাকি ডেলিভারিতে",half:"অগ্রিম পেমেন্ট",adv:"এখন পেমেন্ট",due:"ডেলিভারিতে বাকি",payhow:"প্রথমে bKash অ্যাপে {n} নম্বরে অগ্রিম টাকা Send Money করুন। তারপর নিচে আপনার bKash নম্বর ও TrxID লিখুন।",bks:"যে bKash নম্বর থেকে টাকা পাঠিয়েছেন",trx:"TrxID (bKash মেসেজে আছে)",badbk:"bKash নম্বর সঠিক নয়",badtx:"TrxID সঠিক নয়। bKash মেসেজ দেখে লিখুন",dupt:"এই TrxID আগেই ব্যবহার হয়েছে",pmin:"সর্বনিম্ন ৳",pmax:"সর্বোচ্চ ৳",sort:{def:"সাজান",new:"নতুন আগে",lo:"দাম: কম → বেশি",hi:"দাম: বেশি → কম"},cnt:"টি পণ্য",clr:"ফিল্টার মুছুন",offer:"অফার",oldp:"পুরনো দাম (অফার হলে)",allst:"সব",osr:"নাম বা ফোন খুঁজুন...",myorders:"আমার অর্ডার",lnote:"কাস্টমার: নতুন অ্যাকাউন্ট খুলে লগইন করলে আপনার অর্ডারের হিস্টোরি দেখতে পাবেন।"},
 en:{search:"Search products...",add:"Add to cart",empty:"Cart is empty",total:"Total",dl:"Delivery charge",area:"Delivery area",name:"Full name",phone:"Saudi mobile (05XXXXXXXX)",addr:"Full address (with city name)",order:"Place order",fill:"Please fill all fields correctly",done:"Order placed! We will verify your bKash payment and call you.",home:"Home",orders:"Orders",prods:"Products",team:"Team",login:"Login",logout:"Logout",email:"Email",pass:"Password (6+ chars)",signup:"Create account",newp:"New product",pbn:"Name (Bangla)",pen:"Name (English)",ppr:"Price (৳)",save:"Save",del:"Delete",none:"Nothing here",refresh:"Refresh",report:"Report",pur:"Purchases",dlv:"Delivery charge",exp:"Expenses",combo:"🎁 Add combo",addm:"Add member (they must sign up first)",st:{new:"New",confirmed:"Confirmed",delivered:"Delivered",cancelled:"Cancelled"},cats:{all:"🛍️ All",combo:"🎁 Surprise Gift Combo",anniv:"💑 Anniversary Gift",bday:"🎂 Birthday Gift",choco:"🍫 Chocolate Bouquet",flower:"💐 Flower Bouquet",shirt:"👔 Shirt",panjabi:"👘 Panjabi",polo:"👕 Polo T-shirt",genji:"🎽 Genji",watch:"⌚ Watch",wallet:"👛 Wallet",perfume:"🧴 Perfume",sunglass:"🕶️ Sunglass",hoodie:"🧥 Hoodie",jacket:"🧥 Jacket",blazer:"🤵 Blazer"},err:"Error: ",cod:"Advance payment, rest on delivery",half:"Advance payment",adv:"Paying now",due:"Due on delivery",payhow:"First send the advance to {n} using Send Money in the bKash app. Then enter your bKash number and TrxID below.",bks:"bKash number you paid from",trx:"TrxID (in your bKash message)",badbk:"Invalid bKash number",badtx:"Invalid TrxID. Check your bKash message",dupt:"This TrxID was already used",pmin:"Min ৳",pmax:"Max ৳",sort:{def:"Sort",new:"Newest first",lo:"Price: low → high",hi:"Price: high → low"},cnt:"products",clr:"Clear filters",offer:"Offers only",oldp:"Old price (for offers)",allst:"All",osr:"Search name or phone...",myorders:"My orders",lnote:"Customers: create an account and log in to see your order history."}};
 L.bn.dash="📊 ড্যাশবোর্ড";L.en.dash="📊 Dashboard";
@@ -320,8 +318,8 @@ if(S.tab==="home"){
  const bn=S.lang==="bn",u=S.user;
  a.innerHTML=`<div class="pad"><h2>👤 ${bn?"অ্যাকাউন্ট":"Account"}</h2>`+(u?`<div class="box"><div style="font-size:18px;font-weight:700">${esc((u.user_metadata||{}).name||"")}</div><div class="note">${esc(u.email||"")}</div></div><button class="btn s" id="acm" style="margin-top:10px">${S.role?"⚙️ "+x.orders:"📦 "+x.myorders}</button>`:`<button class="btn blk" id="acl">${bn?"লগইন / সাইন আপ":"Login / Sign up"}</button>`)+`<div class="box" style="margin-top:14px"><div class="note">🌐 ${bn?"ভাষা":"Language"}</div><select id="lgsel">${LANGS.map(([c,n])=>`<option value="${c}" ${c===(S.glang||S.lang)?"selected":""}>${n}</option>`).join("")}</select><div class="note" style="margin-top:6px">🌍 ${bn?"দেশ":"Country"}</div><select id="cnsel">${DC.map(c=>`<option value="${c.k}" ${c.k===(S.pc||S.country)?"selected":""}>${c.f} ${esc(c.n)}${COUNTRIES.some(z=>z.k===c.k)?" ✅":""}</option>`).join("")}</select><div class="note" style="margin-top:8px">${S.pc?(bn?"🚫 এই দেশে এখনো ডেলিভারি চালু নেই। অর্ডার করতে চাইলে WhatsApp-এ জানান।":"🚫 Delivery is not available in this country yet. Please contact us on WhatsApp."):(bn?"✅ এই দেশে ডেলিভারি চালু আছে (✅ চিহ্নিত দেশ)":"✅ Delivery is available in this country")}</div></div></div>`+(u?`<button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button>`:"")+`</div>`;
 }else if(S.tab==="login"){
- const m=S.lm,LH=k=>`<img src="${document.querySelector('header .hl img').src}" alt="ROYAL GIFT BOX SA" style="display:block;width:min(300px,80%);margin:8px auto 0;mix-blend-mode:multiply"><h2 style="text-align:center;font-size:22px">${S.lang==="bn"?"হ্যালো! শুরু করা যাক":"Hala! Let's get started"}</h2><div class="seg"><button class="${k==="in"?"on":""}" data-lm="in">${x.login}</button><button class="${k==="up"?"on":""}" data-lm="up">${x.signup}</button></div>`,E=`<input id="le" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${x.email} (Gmail)" autocomplete="email">`,P=w=>`<input id="lp" type="password" placeholder="${x.pass}" autocomplete="${w}">`;
- a.innerHTML=(S.user&&m!=="vf")?`<div class="pad"><button class="btn s" data-go="home">← ${x.home}</button><h2>⚙️ ${S.lang==="bn"?"সেটিং":"Settings"}</h2><div class="box"><div style="font-size:18px;font-weight:700">${esc((S.user.user_metadata||{}).name||"")}</div><div class="note">${esc(S.user.email||"")}</div></div><button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button></div>`:m==="vf"?`<div class="pad"><button class="btn s" data-lm="up">← ফিরে যান</button><h2>📩 ভেরিফিকেশন কোড</h2><p class="note">${esc(S.vem||"")} ইমেইলে একটি কোড পাঠানো হয়েছে। কোডটি এখানে লিখুন।</p><input id="vc" inputmode="numeric" maxlength="8" placeholder="ভেরিফিকেশন কোড" autocomplete="one-time-code"><button class="btn" id="vf">✅ ভেরিফাই করুন</button><button class="chip" id="rs" style="margin-top:14px">🔁 কোড আবার পাঠান</button></div>`:m==="up"?`<div class="pad">${LH("up")}${E}${P("new-password")}<button class="btn" id="su">${x.signup}</button></div>`:`<div class="pad">${LH("in")}${E}${P("current-password")}<button class="btn" id="li">${x.login}</button><button class="chip" id="fg" style="margin-top:14px">🔑 পাসওয়ার্ড ভুলে গেছেন?</button></div>`;
+ const m=S.lm,AT=localStorage.getItem("rgb_acct_type")||"Customer",LH=k=>`<div class="iglogin"><img src="${document.querySelector('header .hl img').src}" alt="ROYAL GIFT BOX SA"><div class="igname">ROYAL GIFT BOX SA</div><div class="igpills">${["Customer","Admin","Moderator"].map(v=>`<button type="button" class="igpill ${AT===v?"on":""}" data-atype="${v}">${v}</button>`).join("")}</div></div>`,E=`<input class="igin" id="le" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email (Gmail)" autocomplete="email">`,P=w=>`<input class="igin" id="lp" type="password" placeholder="Password" autocomplete="${w}">`;
+ a.innerHTML=(S.user&&m!=="vf")?`<div class="pad"><button class="btn s" data-go="home">← ${x.home}</button><h2>⚙️ ${S.lang==="bn"?"সেটিং":"Settings"}</h2><div class="box"><div style="font-size:18px;font-weight:700">${esc((S.user.user_metadata||{}).name||"")}</div><div class="note">${esc(S.user.email||"")}</div></div><button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button></div>`:m==="vf"?`<div class="pad"><button class="btn s" data-lm="up">← ফিরে যান</button><h2>📩 ভেরিফিকেশন কোড</h2><p class="note">${esc(S.vem||"")} ইমেইলে একটি কোড পাঠানো হয়েছে। কোডটি এখানে লিখুন।</p><input id="vc" inputmode="numeric" maxlength="8" placeholder="ভেরিফিকেশন কোড" autocomplete="one-time-code"><button class="btn" id="vf">✅ ভেরিফাই করুন</button><button class="chip" id="rs" style="margin-top:14px">🔁 কোড আবার পাঠান</button></div>`:m==="up"?`<div class="igwrap">${LH("up")}<input class="igin" id="ln" placeholder="Full Name" autocomplete="name">${E}${P("new-password")}<button class="igbtn" id="su">Create new account</button><button class="igbtn" id="ou" style="background:#fff;color:#000;margin-top:10px">📩 Gmail-e Code diye Account Khulun</button><button class="iglink" data-lm="in">Log in</button></div>`:`<div class="igwrap">${LH("in")}${E}${P("current-password")}<button class="igbtn" id="li">Log in</button><button class="igbtn" id="oi" style="background:#fff;color:#000;margin-top:10px">📩 Gmail-e Code diye Login</button><button class="iglink" id="fg">Forgot password?</button><button class="igcreate" data-lm="up">Create new account</button></div>`;
 }else if(S.tab==="reset"){
  a.innerHTML=`<div class="pad"><h2>🔑 নতুন পাসওয়ার্ড দিন</h2><input id="np" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"><button class="btn" id="srp">সেভ করুন</button></div>`;
 }else if(S.tab==="my"){
@@ -375,11 +373,11 @@ else if(id==="rf"){await loadOrders();render()}
 else if(id==="lo"){await sb.auth.signOut();S.role=null;S.user=null;S.my=[];S.tab="home";render()}
 else if(id==="li"||id==="su"){const em=$("#le").value.trim().toLowerCase(),pw=$("#lp").value;
  let r;if(id==="su"){const n0=em.split("@")[0];if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6)return alert("সঠিক ইমেইল (Gmail) ও ৬+ অক্ষরের পাসওয়ার্ড দিন");
- r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n0}}});if(r.error)return fail(r.error);if(!r.data.session){S.lm="vf";S.vem=em;render();return}}
+ r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n0}}});if(r.error)return fail(r.error);if(!r.data.session){S.lm="vf";S.vem=em;S.vtype="signup";render();return}}
  else{r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)return fail(r.error)}await loadRole();if(S.role){await loadOrders();await loadProds();S.tab="admin"}else{await loadMy();S.tab="my"}render()}
-else if(id==="vf"){const c=$("#vc").value.replace(/\D/g,"");if(c.length<6)return alert("ইমেইলে আসা কোডটি লিখুন");const r=await sb.auth.verifyOtp({email:S.vem,token:c,type:"signup"});if(r.error)return fail(r.error);await loadRole();if(S.role){await loadOrders();await loadProds();S.tab="admin"}else{await loadMy();S.tab="my"}S.lm="in";render()}
-else if(id==="rs"){const r=await sb.auth.resend({type:"signup",email:S.vem});if(r.error)return fail(r.error);alert("✅ নতুন কোড পাঠানো হয়েছে")}
-else if(id==="oi"||id==="ou"){const em=$("#le").value.trim().toLowerCase(),up=id==="ou",n0=up?$("#ln").value.trim():"";if(!/^\S+@\S+\.\S+$/.test(em)||(up&&!n0))return alert("নাম ও সঠিক Gmail দিন");const r=await sb.auth.signInWithOtp({email:em,options:up?{shouldCreateUser:true,data:{name:n0}}:{shouldCreateUser:false}});if(r.error)return up?fail(r.error):alert("এই Gmail-এ অ্যাকাউন্ট পাওয়া যায়নি। আগে সাইন আপ করুন।\n("+r.error.message+")");S.vem=em;S.vup=up;S.vnm=n0;S.lm="vf";render()}
+else if(id==="vf"){const c=$("#vc").value.replace(/\D/g,"");if(c.length<6)return alert("ইমেইলে আসা কোডটি লিখুন");const r=await sb.auth.verifyOtp({email:S.vem,token:c,type:S.vtype||"signup"});if(r.error)return fail(r.error);await loadRole();if(S.role){await loadOrders();await loadProds();S.tab="admin"}else{await loadMy();S.tab="my"}S.lm="in";render()}
+else if(id==="rs"){const r=S.vtype==="email"?await sb.auth.signInWithOtp({email:S.vem,options:{shouldCreateUser:!!S.vup}}):await sb.auth.resend({type:"signup",email:S.vem});if(r.error)return fail(r.error);alert("✅ নতুন কোড পাঠানো হয়েছে")}
+else if(id==="oi"||id==="ou"){const em=$("#le").value.trim().toLowerCase(),up=id==="ou",n0=up?$("#ln").value.trim():"";if(!/^\S+@\S+\.\S+$/.test(em)||(up&&!n0))return alert("নাম ও সঠিক Gmail দিন");const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,data:{name:n0||em.split("@")[0]}}});if(r.error)return up?fail(r.error):alert("এই Gmail-এ অ্যাকাউন্ট পাওয়া যায়নি। আগে সাইন আপ করুন।\n("+r.error.message+")");S.vem=em;S.vup=up;S.vnm=n0;S.vtype="email";S.lm="vf";render();alert("📩 আপনার Gmail-এ ৬ ডিজিটের কোড পাঠানো হয়েছে। Inbox ও Spam দেখুন।")}
 else if(id==="po"){const n=$("#fn").value.trim(),p=$("#fp").value.trim().replace(/[\s-]/g,""),ad=$("#fa").value.trim(),z=zone(),bk=$("#fb").value.trim(),tx=$("#ft").value.trim().toUpperCase();
  const rn=S.f.rn.trim(),rp=S.f.rp.trim().replace(/[\s-]/g,"");if(!n||!/^01\d{9}$/.test(p)||!S.f.dv||!S.f.ds||!ad||!rn||!/^\+?\d{7,15}$/.test(rp)||!S.f.c||!S.f.dd)return alert(x.fill);const rph=rp.startsWith("+")?rp:"+"+CN(S.country).d+rp.replace(/^0/,"");
  if(!/^01\d{9}$/.test(bk))return alert(x.badbk);
@@ -437,5 +435,276 @@ $("#ab").onclick=async()=>{if(S.role){await loadOrders();S.tab="admin"}else if(S
 (async()=>{render();await Promise.all([loadProds(),loadDel()]);await loadRole();if(S.role)await loadOrders();else if(S.user)await loadMy();render();setInterval(async()=>{if(S.tab==="admin"&&S.atab==="orders"&&document.activeElement.id!=="oq"&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){await loadOrders();render()}},30000)})();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+
+<style>
+.igwrap{background:#000;color:#fff;margin:-14px;padding:56px 22px 90px;min-height:78vh;text-align:center}
+.iglogin img{width:min(240px,75%);max-height:150px;object-fit:contain;background:#fff;border-radius:22px;padding:10px}
+.igname{font-size:21px;font-weight:800;letter-spacing:1px;margin:16px 0 18px}
+.igpills{display:flex;gap:8px;justify-content:center;margin:0 0 34px;flex-wrap:wrap}
+.igpill{border:1px solid #e75480;background:transparent;color:#ffb6c9;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer}
+.igpill.on{background:#e75480;color:#fff;font-weight:700}
+.igin{width:100%;background:#111!important;color:#fff!important;border:1px solid #444!important;border-radius:16px!important;padding:17px 16px!important;font-size:16px;margin:0 0 14px!important;box-sizing:border-box}
+.igin::placeholder{color:#999}
+.igbtn{width:100%;background:#0095f6;color:#fff;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:600;cursor:pointer}
+.iglink{display:block;margin:24px auto;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+.igcreate{width:100%;margin-top:70px;background:none;border:1px solid #0095f6;color:#0095f6;border-radius:999px;padding:15px;font-size:16px;font-weight:600;cursor:pointer}
+.rgb-track{margin-top:12px;background:#fff5f8;border:1px solid #ffd3e0;border-radius:14px;padding:12px}
+.rgb-steps{display:flex;justify-content:space-between;gap:2px;margin-top:8px}
+.rgb-step{flex:1;text-align:center;font-size:10px;color:#999}
+.rgb-step i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;background:#eee;font-style:normal;font-weight:700}
+.rgb-step.done{color:#c2185b;font-weight:700}.rgb-step.done i{background:#e75480;color:#fff}
+.rgb-bar{height:6px;background:#ffe0ea;border-radius:99px;margin-top:10px;overflow:hidden}.rgb-bar b{display:block;height:100%;background:#e75480}
+.rgb-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rgb-btns a,.rgb-btns button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:10px 6px;font-size:13px;font-weight:700;cursor:pointer}
+#rgbHelp{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none}
+#rgbHelp .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;background:#fff5f8;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column}
+#rgbHelpMsgs{overflow:auto;flex:1;min-height:220px;padding:6px 2px}
+.rgb-msg{max-width:82%;padding:10px 13px;border-radius:18px;margin:8px 0;font-size:14px;line-height:1.45}
+.rgb-msg.me{background:#e75480;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.rgb-msg.mod{background:#fff;border:1px solid #ffd3e0;margin-right:auto;border-bottom-left-radius:4px}
+.rgb-msg small{display:block;opacity:.75;font-size:11px;margin-top:4px}
+</style>
+<div id="rgbHelp"><div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">💬 Help Chat</b><button id="rgbHelpX" style="border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div>
+<div id="rgbHelpMsgs"></div>
+<a href="https://wa.me/966593481426" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:12px;font-weight:700;margin:8px 0">WhatsApp-e Kotha Bolun</a>
+<div style="display:flex;gap:8px"><input id="rgbHelpIn" placeholder="Message likhun..." style="flex:1;border:1px solid #ffd3e0;border-radius:999px;padding:12px 15px;font-size:15px"><button id="rgbHelpSend" style="border:0;background:#e75480;color:#fff;border-radius:999px;padding:0 20px;font-weight:700;cursor:pointer">Send</button></div>
+</div></div>
+<script>
+// ===== Enhancement: account pills, tracking, help chat, coupon cards =====
+document.addEventListener("click",e=>{
+  const p=e.target.closest&&e.target.closest("[data-atype]");
+  if(p){localStorage.setItem("rgb_acct_type",p.dataset.atype);document.querySelectorAll(".igpill").forEach(b=>b.classList.toggle("on",b===p));return}
+  if(e.target.closest&&e.target.closest("[data-rgbhelp]")){rgbOpenHelp();return}
+  const cp=e.target.closest&&e.target.closest("[data-rgbcopy]");
+  if(cp){const c=cp.dataset.rgbcopy;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{cp.textContent=c+" · Copied ✓"}).catch(()=>alert(c));return}
+  const pay=e.target.closest&&e.target.closest("[data-rgbpay]");
+  if(pay){alert("Pay Now: bKash-e Send Money kore order khule TrxID din. Baki taka delivery-r por.");return}
+});
+function rgbHelpData(){try{return JSON.parse(localStorage.getItem("rgb_help_chat")||"[]")}catch(e){return[]}}
+function rgbHelpRender(){const box=document.getElementById("rgbHelpMsgs");if(!box)return;const ms=rgbHelpData();
+  box.innerHTML=ms.length?ms.map(m=>`<div class="rgb-msg ${m.who==="me"?"me":"mod"}">${esc(m.text)}<small>${m.who==="me"?"Apni":"Moderator"} · ${esc(m.time||"")}</small></div>`).join(""):`<div class="rgb-msg mod">Assalamu Alaikum! Kivabe help korte pari?<small>Moderator</small></div>`;
+  box.scrollTop=box.scrollHeight}
+function rgbOpenHelp(){document.getElementById("rgbHelp").style.display="block";rgbHelpRender();setTimeout(()=>document.getElementById("rgbHelpIn").focus(),80)}
+document.getElementById("rgbHelpX").onclick=()=>document.getElementById("rgbHelp").style.display="none";
+document.getElementById("rgbHelp").addEventListener("click",e=>{if(e.target.id==="rgbHelp")e.target.style.display="none"});
+function rgbHelpSend(){const inp=document.getElementById("rgbHelpIn"),v=inp.value.trim();if(!v)return;inp.value="";
+  const ms=rgbHelpData(),now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  ms.push({who:"me",text:v,time:now});localStorage.setItem("rgb_help_chat",JSON.stringify(ms));rgbHelpRender();
+  setTimeout(()=>{const m2=rgbHelpData();m2.push({who:"mod",text:"Dhonnobad! Apnar message peyechi. Moderator khub shighroi reply dibe In Sha Allah.",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem("rgb_help_chat",JSON.stringify(m2));rgbHelpRender()},700)}
+document.getElementById("rgbHelpSend").onclick=rgbHelpSend;
+document.getElementById("rgbHelpIn").addEventListener("keydown",e=>{if(e.key==="Enter")rgbHelpSend()});
+
+const RGB_STEPS=["Confirmed","Packing","Rider Picked Up","On Delivery","Delivered"];
+function rgbStep(o){if(o.status==="cancelled")return 0;if(o.status==="delivered"||o.delivery_proof_url)return 5;
+  const m={new:1,confirmed:1,packing:2,picked:3,rider:3,on_delivery:4,shipping:4};let n=m[o.status]||1;
+  if(o.product_proof_url)n=Math.max(n,2);return n}
+function rgbEnhance(){
+  const app=document.getElementById("app");if(!app||typeof S==="undefined")return;
+  if(S.tab==="my"&&Array.isArray(S.my)){
+    const rows=app.querySelectorAll(".row");
+    S.my.forEach((o,i)=>{const row=rows[i];if(!row||row.querySelector(".rgb-track"))return;
+      const n=rgbStep(o),div=document.createElement("div");div.className="rgb-track";
+      div.innerHTML=(o.status==="cancelled"?`<b style="color:#c62828">❌ Order cancelled</b>`:
+        `<b>🚚 Delivery Tracking</b><div class="rgb-steps">${RGB_STEPS.map((l,j)=>`<div class="rgb-step ${j<n?"done":""}"><i>${j<n?"✓":j+1}</i>${l}</div>`).join("")}</div><div class="rgb-bar"><b style="width:${n*20}%"></b></div>`)+
+        `<div class="rgb-btns"><button data-rgbpay style="background:#14205a;color:#fff">Pay Now</button><a href="https://wa.me/966593481426?text=${encodeURIComponent("Assalamu Alaikum, amar order RGB-"+o.id+" niye jante chai")}" target="_blank" rel="noopener" style="background:#25d366;color:#fff">WhatsApp</a><button data-rgbhelp style="background:#e75480;color:#fff">Help Chat</button></div>`;
+      row.appendChild(div)});
+    if(!app.querySelector("[data-rgbhelp-top]")){const b=document.createElement("button");b.className="btn";b.setAttribute("data-rgbhelp","");b.setAttribute("data-rgbhelp-top","");b.textContent="💬 Help Chat";b.style.marginTop="12px";const pad=app.querySelector(".pad");if(pad)pad.appendChild(b)}
+  }
+  if(S.tab==="acct"&&!app.querySelector("[data-rgbhelp-top]")){const b=document.createElement("button");b.className="btn";b.setAttribute("data-rgbhelp","");b.setAttribute("data-rgbhelp-top","");b.textContent="💬 Help Chat";b.style.marginTop="12px";const pad=app.querySelector(".pad");if(pad)pad.appendChild(b)}
+  if(S.tab==="offer"&&!app.querySelector(".rgb-coupon")){
+    const pad=app.querySelector(".pad");if(!pad)return;
+    const cards=[["20% OFF — Sob Gift Combo","Gift combo order-e 20% chhar","ROYAL20"],["Probashi Offer","Probashi vai-bonder jonno special chhar","PROBASHI10"],["Free Delivery — Riyadh","৳2,000+ order-e Riyadh delivery free",""],["Birthday Special 15% OFF","Birthday gift-e 15% chhar",""],["Eid Offer","Eid-er special gift offer",""]];
+    cards.forEach(c=>{if(c[2]&&app.textContent.includes(c[2]))return;const d=document.createElement("div");d.className="rgb-coupon";
+      d.style.cssText="margin-top:12px;border-radius:16px;background:linear-gradient(135deg,#e75480,#14205a);color:#fff;padding:16px";
+      d.innerHTML=`<div style="font-size:21px;font-weight:800">${c[0]}</div><div>${c[1]}</div>`+(c[2]?`<button class="chip" data-rgbcopy="${c[2]}" style="margin-top:10px">${c[2]} · Copy</button>`:"");
+      pad.appendChild(d)});
+  }
+}
+const rgbOrigRender=render;
+render=function(){rgbOrigRender();try{rgbEnhance()}catch(e){}};
+try{rgbEnhance()}catch(e){}
+</script>
+
+<style>
+.rgb-helpline{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px;padding:14px;background:#25d366;color:#fff!important;text-decoration:none;border-radius:999px;font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+#rgbDel{position:fixed;inset:0;background:#fff5f8;z-index:9998;display:none;overflow:auto}
+.rgbd-head{position:sticky;top:0;background:#fff5f8;padding:16px;display:flex;align-items:center;gap:10px;z-index:2}
+.rgbd-head h2{margin:0;color:#14205a;font-size:22px}
+.rgbd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}
+.rgbd-stat{border-radius:16px;padding:14px 4px;text-align:center;font-size:11px;font-weight:700}
+.rgbd-stat b{display:block;font-size:24px}
+.rgbd-chips{display:flex;gap:8px;overflow-x:auto;padding:14px}
+.rgbd-chip{flex:none;border:1px solid #ffd3e0;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.rgbd-chip.on{background:#e75480;color:#fff;border-color:#e75480}
+.rgbd-card{background:#fff;border:1px solid #ffd3e0;border-radius:18px;margin:0 14px 14px;padding:16px}
+.rgbd-pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.rgbd-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rgbd-btns a,.rgbd-btns button,.rgbd-upload{text-align:center;text-decoration:none;border:0;border-radius:12px;padding:12px 6px;font-size:13px;font-weight:800;cursor:pointer;display:block}
+.rgbd-upload{background:#fff0f5;color:#c2185b;border:1px solid #ffb6c9}
+.rgbd-upload input{display:none}
+.rgb-delivered{margin-top:12px;background:linear-gradient(180deg,#fff5f8,#fff);border:2px solid #ffd3e0;border-radius:22px;padding:18px 16px;text-align:left;box-shadow:0 8px 24px rgba(194,24,91,.10)}.rgb-check{width:74px;height:74px;margin:2px auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ee787,#16a34a);color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px #dcf5e3,0 10px 22px rgba(22,163,74,.35)}.rgb-proofbox{background:#fff;border:1px solid #ffe3ee;border-radius:16px;padding:12px;margin-top:12px}
+.rgb-delivered h3{margin:4px 0;color:#14205a;text-align:center;font-size:22px}
+.rgb-payopt{display:flex;align-items:center;gap:10px;border:1px solid #ffd3e0;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
+.rgb-payopt input{width:auto;margin:0}
+.rgb-sum{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+</style>
+<div id="rgbDel"><div class="rgbd-head"><button id="rgbDelX" style="border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer">←</button><div><h2>🚚 Delivery System</h2><div class="note">Delivery Management · <span class="rgbd-pill" style="background:#e75480;color:#fff">Admin</span></div></div></div><div id="rgbDelBody"></div></div>
+<script>
+// ===== Enhancement 2: WhatsApp helpline, Delivery System, delivered view =====
+let rgbDelFilter="Sob";
+const rgbWa="https://wa.me/966593481426";
+function rgbDigits(v){return String(v||"").replace(/\D/g,"")}
+function rgbRider(o){try{return o.rider||localStorage.getItem("rgb_rider_"+o.id)||""}catch(e){return o.rider||""}}
+function rgbDelMatch(o){
+  const city=((o.city||"")+" "+(o.address||"")).toLowerCase();
+  if(rgbDelFilter==="Sob")return true;
+  if(rgbDelFilter==="Riyadh")return o.zone==="riyadh"||city.includes("riyadh");
+  if(rgbDelFilter==="Jeddah")return city.includes("jeddah");
+  if(rgbDelFilter==="Dammam")return city.includes("dammam");
+  if(rgbDelFilter==="Pending")return ["new","confirmed","packing"].includes(o.status);
+  if(rgbDelFilter==="On Delivery")return ["picked","rider","on_delivery","shipping"].includes(o.status);
+  if(rgbDelFilter==="Delivered")return o.status==="delivered";
+  return true;
+}
+function rgbDelRender(){
+  const body=document.getElementById("rgbDelBody");if(!body)return;
+  const orders=(typeof S!=="undefined"&&Array.isArray(S.orders))?S.orders:[];
+  const today=(typeof TODAY==="function")?TODAY():new Date().toISOString().slice(0,10);
+  const ok=orders.filter(o=>o.status!=="cancelled");
+  const stats=[
+    [ok.filter(o=>(o.ddate||String(o.created_at||"").slice(0,10))===today).length,"🚚 Ajker Delivery","#ffe3ee"],
+    [ok.filter(o=>o.status!=="delivered").length,"⏳ Baki Ache","#fff3d6"],
+    [ok.filter(o=>o.status==="delivered").length,"✅ Delivered","#dcf5e3"],
+    [ok.filter(o=>o.zone==="riyadh"||String(o.city||"").toLowerCase().includes("riyadh")).length,"📍 Riyadh","#e3e9ff"]
+  ];
+  const filters=["Sob","Riyadh","Jeddah","Dammam","Pending","On Delivery","Delivered"];
+  const list=orders.filter(rgbDelMatch);
+  const custPhones=new Set(ok.map(o=>rgbDigits(o.phone)).filter(Boolean));
+  const reg=window.rgbCustomers||null;
+  const custHtml=`<div class="rgbd-card"><b style="font-size:17px;color:#14205a">👥 Customer Hisab</b>
+    <div class="rgbd-stats" style="margin:10px 0 0">
+      <div class="rgbd-stat" style="background:#ffe3ee"><b>${reg?reg.length:"…"}</b>Account Customer</div>
+      <div class="rgbd-stat" style="background:#dcf5e3"><b>${custPhones.size}</b>Order Kora Customer</div>
+      <div class="rgbd-stat" style="background:#e3e9ff"><b>${ok.length}</b>Mot Order</div>
+      <div class="rgbd-stat" style="background:#fff3d6"><b>${ok.filter(o=>(o.ddate||String(o.created_at||"").slice(0,10))===today).length}</b>Ajker Order</div>
+    </div>
+    ${reg&&reg.length?`<div style="margin-top:10px">${reg.slice(0,50).map(c=>`<div class="note" style="padding:6px 0;border-bottom:1px solid #ffe3ee">👤 <b>${esc(c.name||"Customer")}</b> · ${esc(c.email||"")}<br>📅 Account: ${esc(String(c.created_at||"").slice(0,10))}${c.last_sign_in_at?" · Shesh login: "+esc(String(c.last_sign_in_at).slice(0,10)):""}</div>`).join("")}</div>`:reg?`<div class="note" style="margin-top:8px">Ekhono keu account khole nai.</div>`:`<div class="note" style="margin-top:8px">Customer list load hocche…</div>`}
+  </div>`;
+  body.innerHTML=custHtml+
+    `<div class="rgbd-stats">${stats.map(z=>`<div class="rgbd-stat" style="background:${z[2]}"><b>${z[0]}</b>${z[1]}</div>`).join("")}</div>`+
+    `<div class="rgbd-chips">${filters.map(f=>`<button class="rgbd-chip ${rgbDelFilter===f?"on":""}" data-rgbdf="${f}">${f}</button>`).join("")}</div>`+
+    (list.length?list.map(o=>{
+      const n=rgbStep(o),phone=rgbDigits(o.phone),rphone=rgbDigits(o.rphone);
+      const paid=o.trx2||Number(o.due||0)<=0;
+      const statusTxt=(t().st&&t().st[o.status])||o.status;
+      const upd=encodeURIComponent("Assalamu Alaikum, apnar order RGB-"+o.id+" update: "+statusTxt+". ROYAL GIFT BOX SA");
+      const mapQ=encodeURIComponent(((o.address||"")+" "+(o.city||"")).trim()||"Saudi Arabia");
+      const rider=rgbRider(o);
+      return `<div class="rgbd-card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="note">Order ID</div><b style="font-size:18px;color:#14205a">RGB-${o.id}</b></div><span class="rgbd-pill" style="background:#ffe3ee;color:#c2185b">${esc(statusTxt)}</span></div>
+        <div style="margin-top:8px;font-weight:800">👤 ${esc(o.rname||o.name||"")}</div>
+        <div class="note">📍 ${esc(o.city||"")}${o.address?" · "+esc(o.address):""}</div>
+        <div class="note">📅 ${esc(o.ddate||String(o.created_at||"").slice(0,10))}</div>
+        <div class="note">🎁 ${(o.items||[]).map(i=>esc(i.name)+" ×"+Number(i.qty||1)).join(", ")}</div>
+        <div style="margin-top:6px"><span class="rgbd-pill" style="background:${paid?"#dcf5e3":"#fff3d6"};color:${paid?"#137333":"#8a5a00"}">${paid?"Paid ✓":"Advance"}</span> <b>${tk(o.total||0)}</b>${rider?` <span class="rgbd-pill" style="background:#e3e9ff;color:#14205a">🛵 ${esc(rider)}</span>`:""}</div>
+        <div class="rgb-steps">${RGB_STEPS.map((l,j)=>`<div class="rgb-step ${j<n?"done":""}"><i>${j<n?"✓":j+1}</i>${l}</div>`).join("")}</div>
+        ${o.delivery_proof_url?`<a href="${esc(o.delivery_proof_url)}" target="_blank" rel="noopener"><img src="${esc(o.delivery_proof_url)}" alt="Delivery proof" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px"></a>`:""}
+        <div class="rgbd-btns">
+          <label class="rgbd-upload">📸 Delivery Photo Upload<input type="file" accept="image/*" data-proof="delivery_proof_url" data-oid="${o.id}"></label>
+          <a href="https://wa.me/${phone||"966593481426"}?text=${upd}" target="_blank" rel="noopener" style="background:#25d366;color:#fff">Customer-ke Update Pathan</a>
+          <a href="tel:+${rphone||phone}" style="background:#e3e9ff;color:#14205a">📞 Call</a>
+          <a href="https://wa.me/${phone||"966593481426"}" target="_blank" rel="noopener" style="background:#dcf5e3;color:#137333">💬 WhatsApp</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener" style="background:#ffe3ee;color:#c2185b">📍 Map</a>
+          <button data-rgbrider="${o.id}" style="background:#fff3d6;color:#8a5a00">🛵 Rider Assign</button>
+        </div></div>`;
+    }).join(""):`<p class="note" style="padding:0 16px">Kono order nai ei filter-e.</p>`);
+}
+async function rgbDelOpen(){
+  if(typeof S==="undefined"||!S.role){alert("Delivery System shudhu Admin/Moderator/Staff login-e khulbe.");return}
+  document.getElementById("rgbDel").style.display="block";rgbDelRender();
+  try{await loadOrders();rgbDelRender()}catch(e){}
+  try{const r=await sb.rpc("list_customers");window.rgbCustomers=r.error?[]:(r.data||[]);rgbDelRender()}catch(e){window.rgbCustomers=[];rgbDelRender()}
+}
+document.getElementById("rgbDelX").onclick=()=>{document.getElementById("rgbDel").style.display="none"};
+document.addEventListener("click",async e=>{
+  const f=e.target.closest&&e.target.closest("[data-rgbdf]");
+  if(f){rgbDelFilter=f.dataset.rgbdf;rgbDelRender();return}
+  if(e.target.closest&&e.target.closest("[data-rgbdel]")){rgbDelOpen();return}
+  const r=e.target.closest&&e.target.closest("[data-rgbrider]");
+  if(r){
+    const o=(S.orders||[]).find(z=>z.id==r.dataset.rgbrider);if(!o)return;
+    const name=prompt("Rider-er nam likhun",rgbRider(o));if(name===null)return;
+    const v=name.trim();
+    try{localStorage.setItem("rgb_rider_"+o.id,v)}catch(_){}
+    o.rider=v;rgbDelRender();
+    try{const res=await sb.from("orders").update({rider:v}).eq("id",o.id);if(res.error)console.warn(res.error.message)}catch(_){}
+    return;
+  }
+  const cf=e.target.closest&&e.target.closest("[data-rgbconfirm]");
+  if(cf){
+    const btn=document.querySelector('[data-p2="'+cf.dataset.rgbconfirm+'"]');
+    if(btn){btn.scrollIntoView({behavior:"smooth",block:"center"});btn.click()}
+    else alert("Baki payment agei joma hoyeche / Full Paid. Problem hole WhatsApp-e janano.");
+    return;
+  }
+  const fc=e.target.closest&&e.target.closest("[data-rgbfocus]");
+  if(fc){const inp=document.getElementById("t2"+fc.dataset.rgbfocus);if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus(),350)}return}
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset&&e.target.dataset.proof==="delivery_proof_url"&&document.getElementById("rgbDel").style.display==="block"){
+    setTimeout(()=>{if(document.getElementById("rgbDel").style.display==="block")rgbDelRender()},4500);
+  }
+});
+function rgbDeliveredCard(o){
+  const paid=!!o.trx2||Number(o.due||0)<=0;
+  const when=o.delivered_at?new Date(o.delivered_at).toLocaleString():(o.ddate||"");
+  const opt=(v,title,sub,extra)=>`<label class="rgb-payopt"><input type="radio" name="rgbpay-${o.id}" value="${v}"><span style="flex:1"><b>${title}</b><br><small>${sub}</small></span>${extra||""}</label>`;
+  return `<div class="rgb-check">✓</div><h3>Delivery Hoyeche</h3>
+    <div style="text-align:center"><span class="rgbd-pill" style="background:#ffe3ee;color:#c2185b">Order ID · RGB-${o.id}</span></div>
+    ${o.delivery_proof_url?`<div class="rgb-proofbox"><b>📸 Delivery Photo Proof</b> <span class="rgbd-pill" style="background:#dcf5e3;color:#137333">✓ Delivered</span><a href="${esc(o.delivery_proof_url)}" target="_blank" rel="noopener"><img src="${esc(o.delivery_proof_url)}" alt="Delivery Photo Proof" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:8px"></a></div>`:`<div class="rgb-proofbox note">📸 Delivery Photo Proof ekhono deya hoyni.</div>`}${o.product_proof_url?`<div class="rgb-proofbox"><b>📦 Product Proof</b><a href="${esc(o.product_proof_url)}" target="_blank" rel="noopener"><img src="${esc(o.product_proof_url)}" alt="Product Proof" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:8px"></a></div>`:""}
+    <div class="note" style="margin-top:8px">👤 Receiver: ${esc(o.rname||o.name||"")}<br>📍 ${esc(o.city||"")}${o.address?" · "+esc(o.address):""}<br>🕒 ${esc(when)}</div>
+    <div style="margin-top:12px"><b>🧾 Payment Summary</b>
+      <div class="rgb-sum"><span>Total</span><b>${tk(o.total||0)}</b></div>
+      <div class="rgb-sum"><span>Advance Paid</span><b style="color:#137333">${tk(o.advance||0)} ✓</b></div>
+      <div class="rgb-sum" style="background:#fff0f5;border-radius:10px;padding:8px"><span><b>Baki Ache</b></span><b style="color:#c2185b">${tk(paid?0:(o.due||0))}</b></div>
+    </div>
+    ${paid?`<div class="note" style="margin-top:10px">✅ Full Paid${o.trx2?" · TrxID "+esc(o.trx2):""}</div>`:`
+    <div style="margin-top:12px"><b>Baki taka ekhon payment korun</b>
+      ${opt("bank","🏦 Islami Bank Transfer","Bank Account",`<a href="${rgbWa}?text=${encodeURIComponent("Assalamu Alaikum, order RGB-"+o.id+" baki payment-er jonno Islami Bank account number din")}" target="_blank" rel="noopener" style="color:#c2185b;font-weight:800;text-decoration:none">WhatsApp-e number nin</a>`)}
+      ${opt("bkash","bKash Send Money",esc(typeof BKASH_NUMBER!=="undefined"?BKASH_NUMBER:""),typeof BKASH_NUMBER!=="undefined"?`<button type="button" class="chip" data-rgbcopy="${esc(BKASH_NUMBER)}">Copy</button>`:"")}
+      ${opt("nagad","Nagad Send Money","",`<a href="${rgbWa}?text=${encodeURIComponent("Assalamu Alaikum, order RGB-"+o.id+" baki payment-er jonno Nagad number din")}" target="_blank" rel="noopener" style="color:#c2185b;font-weight:800;text-decoration:none">WhatsApp-e number nin</a>`)}
+    </div>
+    <button type="button" class="btn s" data-rgbfocus="${o.id}" style="margin-top:12px">📸 Payment Screenshot / TrxID Din</button>
+    <div class="note">Screenshot ar TrxID nicher 2nd payment box-e diye confirm korun.</div>
+    <button type="button" class="btn" data-rgbconfirm="${o.id}">Baki Payment Confirm Korun →</button>`}`;
+}
+function rgbEnhance2(){
+  const app=document.getElementById("app");if(!app||typeof S==="undefined")return;
+  const wa=document.getElementById("wa");
+  if(wa){wa.href=rgbWa;wa.textContent="💬 WhatsApp"}
+  if([].includes(S.tab)&&!app.querySelector(".rgb-helpline-top")){
+    const a=document.createElement("a");a.className="rgb-helpline rgb-helpline-top";a.href=rgbWa;a.target="_blank";a.rel="noopener";
+    a.textContent="💬 WhatsApp";
+    app.insertBefore(a,app.firstChild);
+  }
+  if(S.tab==="admin"&&S.role&&!app.querySelector("[data-rgbdel]")){
+    const b=document.createElement("button");b.className="btn";b.setAttribute("data-rgbdel","");
+    b.textContent="🚚 Delivery System";b.style.margin="12px";
+    app.insertBefore(b,app.firstChild);
+  }
+  if(S.tab==="my"&&Array.isArray(S.my)){
+    const rows=app.querySelectorAll(".row");
+    S.my.forEach((o,i)=>{
+      const row=rows[i];if(!row||(o.status!=="delivered"&&!o.delivery_proof_url)||row.querySelector(".rgb-delivered"))return;
+      const div=document.createElement("div");div.className="rgb-delivered";div.innerHTML=rgbDeliveredCard(o);
+      row.appendChild(div);
+    });
+  }
+}
+const rgb2OrigRender=render;
+render=function(){rgb2OrigRender();try{rgbEnhance2()}catch(e){}};
+try{rgbEnhance2()}catch(e){}
+</script>
 </body>
 </html>
