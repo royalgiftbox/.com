@@ -683,8 +683,8 @@ function rgbEnhance2(){
   const app=document.getElementById("app");if(!app||typeof S==="undefined")return;
   const wa=document.getElementById("wa");
   const waMsg=rgbWa+"?text="+encodeURIComponent("Assalamu Alaikum, ROYAL GIFT BOX SA theke help chai.");
-  if(wa){wa.href=waMsg;wa.textContent="💬 WhatsApp Helpline"}
-  if(["home","my","acct","login"].includes(S.tab)&&!app.querySelector(".rgb-helpline-top")){
+  if(wa){wa.href=waMsg;wa.textContent="💬 WhatsApp"}
+  if(["my"].includes(S.tab)&&!app.querySelector(".rgb-helpline-top")){
     const a=document.createElement("a");a.className="rgb-helpline rgb-helpline-top";a.href=waMsg;a.target="_blank";a.rel="noopener";
     a.innerHTML="📞 WhatsApp Helpline<br><small style='font-weight:600'>+966 59 348 1426 · Message korte tap korun</small>";
     a.style.flexDirection="column";a.style.gap="2px";a.style.textAlign="center";
@@ -707,6 +707,53 @@ function rgbEnhance2(){
 const rgb2OrigRender=render;
 render=function(){rgb2OrigRender();try{rgbEnhance2()}catch(e){}};
 try{rgbEnhance2()}catch(e){}
+</script>
+<style>
+#rgbMuseBtn{position:fixed;right:14px;bottom:150px;z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#14205a,#e75480);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(20,32,90,.35);cursor:pointer}
+#rgbMuse{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none}
+#rgbMuse .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;background:#fff5f8;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column}
+#rgbMuseMsgs{overflow:auto;flex:1;min-height:200px;padding:6px 2px}
+.rgb-muse-msg{max-width:85%;padding:10px 13px;border-radius:16px;margin:6px 0;font-size:15px;line-height:1.45;white-space:pre-line}
+.rgb-muse-bot{background:#fff;border:1px solid #ffd3e0}
+.rgb-muse-me{background:#14205a;color:#fff;margin-left:auto}
+.rgb-muse-quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.rgb-muse-quick button{border:1px solid #ffd3e0;background:#fff;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
+</style>
+<button id="rgbMuseBtn">✨ Muse</button>
+<div id="rgbMuse"><div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">✨ Muse — Shop Assistant</b><button id="rgbMuseX" style="border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div>
+<div id="rgbMuseMsgs"></div>
+<div class="rgb-muse-quick">
+<button data-q="Delivery charge koto?">🚚 Delivery charge</button>
+<button data-q="Kivabe order korbo?">🛒 Order kivabe</button>
+<button data-q="Payment kivabe korbo?">💳 Payment</button>
+<button data-q="Offer ache?">🎁 Offer</button>
+</div>
+<a href="https://wa.me/966593481426?text=Assalamu%20Alaikum%2C%20ROYAL%20GIFT%20BOX%20SA%20theke%20help%20chai." target="_blank" rel="noopener" style="display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:12px;font-weight:700;margin:8px 0">📞 WhatsApp Helpline-e Message Korun</a>
+<div style="display:flex;gap:8px"><input id="rgbMuseIn" placeholder="Muse-ke question likhun..." style="flex:1;border:1px solid #ffd3e0;border-radius:999px;padding:12px 15px;font-size:15px"><button id="rgbMuseSend" style="border:0;background:#e75480;color:#fff;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer">Pathan</button></div>
+</div></div>
+<script>
+(function(){
+const box=document.getElementById("rgbMuseMsgs");
+function add(who,text){const d=document.createElement("div");d.className="rgb-muse-msg "+(who==="me"?"rgb-muse-me":"rgb-muse-bot");d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight}
+let greeted=false;
+document.getElementById("rgbMuseBtn").onclick=()=>{document.getElementById("rgbMuse").style.display="block";if(!greeted){greeted=true;add("bot","Assalamu Alaikum! Ami Muse, ROYAL GIFT BOX SA-er assistant. 🌸\nDelivery charge, order, payment ba offer niye question korun. Manusher sathe kotha bolte WhatsApp Helpline button ache.")}};
+document.getElementById("rgbMuseX").onclick=()=>document.getElementById("rgbMuse").style.display="none";
+document.getElementById("rgbMuse").addEventListener("click",e=>{if(e.target.id==="rgbMuse")e.target.style.display="none"});
+function answer(q){q=q.toLowerCase();
+ if(/delivery|charge|riyadh|jeddah|dammam/.test(q))return "Delivery charge:\n🚚 Riyadh: ৳450\n🚚 Onno city: ৳650";
+ if(/order|kinbo|kivabe/.test(q))return "Order korte: product select korun → Order button-e tap korun → nam, mobile, city, address din → advance payment kore screenshot/TrxID din. Order hoye gele My Orders-e tracking dekhte parben.";
+ if(/payment|bkash|nagad|bank|advance|taka/.test(q))return "Payment: advance bKash-e pathiye screenshot/TrxID dite hobe. Delivery hoye gele baki taka Islami Bank, bKash ba Nagad-e dite parben — My Orders-er Delivery Hoyeche card thekei confirm kora jabe.";
+ if(/offer|coupon|discount/.test(q))return "Offer coupon: ROYAL20 ar PROBASHI10 — Offer page theke copy korte parben.";
+ if(/whatsapp|helpline|number|call|phone/.test(q))return "WhatsApp Helpline: +966 59 348 1426\nNicher sobuj button-e tap korlei message korte parben.";
+ if(/proof|photo|chobi|delivery hoyeche/.test(q))return "Product proof ar delivery proof chobi My Orders-e dekhte parben. Delivery hole Delivery Hoyeche card-e photo proof, payment summary sob asbe.";
+ if(/login|account|gmail|code/.test(q))return "Login: Profile theke Gmail diye account khulte parben, ba Gmail-e code diye login korte parben.";
+ return "Dhonnobad! Ei question-er sothik uttorer jonno WhatsApp Helpline-e message korun: +966 59 348 1426. Ami delivery, order, payment ar offer niye help korte pari."}
+function send(v){v=(v||"").trim();if(!v)return;add("me",v);setTimeout(()=>add("bot",answer(v)),350)}
+document.getElementById("rgbMuseSend").onclick=()=>{const i=document.getElementById("rgbMuseIn");send(i.value);i.value=""};
+document.getElementById("rgbMuseIn").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("rgbMuseSend").click()});
+document.querySelectorAll("#rgbMuse .rgb-muse-quick button").forEach(b=>b.onclick=()=>send(b.dataset.q));
+})();
 </script>
 </body>
 </html>
