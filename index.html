@@ -289,9 +289,9 @@ try{const l=localStorage.getItem("dyg_lang");if(l==="bn"||l==="en")S.lang=l}catc
 function head(){const x=t();$("#lb").textContent=S.lang==="bn"?"বাং":"EN";
  $("#cb").textContent="🛒 "+Object.values(S.cart).reduce((a,b)=>a+b,0);$("#sb").textContent="⚙️ "+(S.lang==="bn"?"সেটিং":"Settings");$("#ab").textContent=S.role?"⚙️ "+x.orders:S.user?"👤 "+x.myorders:"👤";navUp()}
 function navUp(){const bn=S.lang==="bn",cnt=Object.values(S.cart).reduce((a,b)=>a+b,0),
-L={bnh:["🏠",bn?"হোম":"Home"],bnc:["🗂️",bn?"ক্যাটালগ":"Catalog"],bno:["🎁",bn?"অফার":"Offer"],bnw:["💬",bn?"হোয়াটসঅ্যাপ":"WhatsApp"],bna:["👤",bn?"প্রোফাইল":"Profile"]},
-on={bnh:S.tab==="home",bnc:false,bno:S.tab==="offer",bnw:false,bna:["acct","login","reset"].includes(S.tab)};
-for(const k in L){const b=$("#"+k);if(!b)continue;b.style.display=(k==="bno"&&!S.role)?"none":"";b.innerHTML=`<span class="ic">${L[k][0]}</span>${L[k][1]}`;b.className=on[k]?"on":""}
+L={bnh:[`<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>`,bn?"হোম":"Home"],bnc:[`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>`,bn?"ক্যাটালগ":"Catalog"],bno:[`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg>`,bn?"অর্ডার":"Order"],bnw:["",bn?"হোয়াটসঅ্যাপ":"WhatsApp"],bna:[`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>`,bn?"প্রোফাইল":"Profile"]},
+on={bnh:S.tab==="home",bnc:false,bno:["my","admin"].includes(S.tab),bnw:false,bna:["acct","login","reset"].includes(S.tab)};
+for(const k in L){const b=$("#"+k);if(!b)continue;b.style.display="";b.innerHTML=`<span class="ic">${L[k][0]}</span><span class="bl">${L[k][1]}</span>`;b.className=on[k]?"on":""}
 const bg=$("#bgn");if(bg){bg.textContent=cnt>99?"99+":cnt;bg.hidden=!cnt}
 const act=o=>o.status==="new"||o.status==="confirmed",dot=S.role?(S.orders||[]).some(o=>o.status==="new"):!!(S.user&&(S.my||[]).some(act)),nd=$("#nd");if(nd)nd.hidden=!dot;
 const C=(typeof COUNTRIES!=="undefined"&&COUNTRIES.find(c=>c.k===S.country))||null,city=(S.country==="SA"&&(S.f.c==="Riyadh"||!S.f.c))?(bn?"রিয়াদ":"Riyadh"):(S.f.c||""),cn=C?C.n:"Saudi Arabia",lt=$("#loct");
@@ -400,7 +400,7 @@ if(S.tab==="home"){
  H("4️⃣ পেমেন্ট")+`<div class="box"><div>প্রোডাক্ট: <b>${tk(sub)}</b></div><div>${x.dl}: <b>${tk(ship)}</b></div><h2 style="margin:6px 0">${x.total}: ${tk(tot)}</h2><div style="margin-top:10px">💰 আপনি কত টাকা পেমেন্ট করছেন?</div><div class="chips" style="padding:6px 0;flex-wrap:wrap">${[500,700,1000,1500,2000,3000,4000,5000].map(v=>`<button class="chip ${+S.f.pa===v?"on":""}" data-pa="${v}">${v}</button>`).join("")}</div><input id="fpa" inputmode="numeric" placeholder="অন্য পরিমাণ লিখুন (৳)" value="${esc(S.f.pa)}"><div style="margin-top:8px">✅ ${x.adv}: <b>${tk(adv)}</b></div><div>⏳ ${x.due}: <b>${tk(tot-adv)}</b></div><p class="note" style="margin:8px 0">💳 Payment method select korun, oi account number-e advance taka pathan. Tarpor niche apnar number o TrxID likhun.</p>${payCardsHTML("rgbpaymethod")}</div><input id="fb" placeholder="Je number theke taka pathiyechen" inputmode="tel" maxlength="11" value="${esc(S.f.b)}"><input id="ft" placeholder="${x.trx}" maxlength="12" autocapitalize="characters" value="${esc(S.f.t)}"><div class="note" style="margin-top:10px">📸 পেমেন্টের স্ক্রিনশট (প্রুফ)</div><input id="pfile" type="file" accept="image/*">${S.f.pu?`<div class="note">✅ স্ক্রিনশট আপলোড হয়েছে</div><img src="${esc(S.f.pu)}" alt="" style="width:100%;max-width:220px;border-radius:12px;margin-top:6px">`:""}<button class="btn" id="po">${x.order}</button>`:`<p class="note">${x.empty}</p>`)+`</div>`;
 }else if(S.tab==="acct"){
  const bn=S.lang==="bn",u=S.user;
- a.innerHTML=`<div class="pad"><h2>👤 ${bn?"অ্যাকাউন্ট":"Account"}</h2>`+(u?`<div class="box"><div style="font-size:18px;font-weight:700">${esc((u.user_metadata||{}).name||"")}</div><div class="note">${esc(u.email||"")}</div></div>${S.role?`<button class="btn" data-rgbmod style="margin-top:12px;background:linear-gradient(135deg,#14205a,#e75480)">👑 Moderator</button><button class="btn s" id="acm" style="margin-top:10px">⚙️ ${x.orders}</button>`:`<button class="btn" id="acm" style="margin-top:12px">📋 ${bn?"আমার অর্ডার / Order List":"My Orders / Order List"}</button>`}`:`<button class="btn blk" id="acl">${bn?"লগইন / সাইন আপ":"Login / Sign up"}</button>`)+`<div class="box" style="margin-top:14px"><div class="note">🌐 ${bn?"ভাষা":"Language"}</div><select id="lgsel">${LANGS.map(([c,n])=>`<option value="${c}" ${c===(S.glang||S.lang)?"selected":""}>${n}</option>`).join("")}</select><div class="note" style="margin-top:6px">🌍 ${bn?"দেশ":"Country"}</div><select id="cnsel">${DC.map(c=>`<option value="${c.k}" ${c.k===(S.pc||S.country)?"selected":""}>${c.f} ${esc(c.n)}${COUNTRIES.some(z=>z.k===c.k)?" ✅":""}</option>`).join("")}</select><div class="note" style="margin-top:8px">${S.pc?(bn?"🚫 এই দেশে এখনো ডেলিভারি চালু নেই। অর্ডার করতে চাইলে WhatsApp-এ জানান।":"🚫 Delivery is not available in this country yet. Please contact us on WhatsApp."):(bn?"✅ এই দেশে ডেলিভারি চালু আছে (✅ চিহ্নিত দেশ)":"✅ Delivery is available in this country")}</div></div></div>`+(u?`<button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button>`:"")+`</div>`;
+ a.innerHTML=`<div class="pad"><h2>👤 ${bn?"অ্যাকাউন্ট":"Account"}</h2>`+(u?`<div class="box"><div style="font-size:18px;font-weight:700">${esc((u.user_metadata||{}).name||"")}</div><div class="note">${esc(u.email||"")}</div></div>${S.role?`<button class="btn" data-rgbmod style="margin-top:12px;background:linear-gradient(135deg,#14205a,#e75480)">👑 Moderator</button><button class="btn s" id="acm" style="margin-top:10px">⚙️ ${x.orders}</button><button class="btn s" id="acoffer" style="margin-top:10px">🎁 ${bn?"অফার":"Offer"}</button>`:`<button class="btn" id="acm" style="margin-top:12px">📋 ${bn?"আমার অর্ডার / Order List":"My Orders / Order List"}</button>`}`:`<button class="btn blk" id="acl">${bn?"লগইন / সাইন আপ":"Login / Sign up"}</button>`)+`<div class="box" style="margin-top:14px"><div class="note">🌐 ${bn?"ভাষা":"Language"}</div><select id="lgsel">${LANGS.map(([c,n])=>`<option value="${c}" ${c===(S.glang||S.lang)?"selected":""}>${n}</option>`).join("")}</select><div class="note" style="margin-top:6px">🌍 ${bn?"দেশ":"Country"}</div><select id="cnsel">${DC.map(c=>`<option value="${c.k}" ${c.k===(S.pc||S.country)?"selected":""}>${c.f} ${esc(c.n)}${COUNTRIES.some(z=>z.k===c.k)?" ✅":""}</option>`).join("")}</select><div class="note" style="margin-top:8px">${S.pc?(bn?"🚫 এই দেশে এখনো ডেলিভারি চালু নেই। অর্ডার করতে চাইলে WhatsApp-এ জানান।":"🚫 Delivery is not available in this country yet. Please contact us on WhatsApp."):(bn?"✅ এই দেশে ডেলিভারি চালু আছে (✅ চিহ্নিত দেশ)":"✅ Delivery is available in this country")}</div></div></div>`+(u?`<button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button>`:"")+`</div>`;
 }else if(S.tab==="login"){
  const m=S.lm,LH=k=>`<div class="iglogin"><span class="iglogo-ic"><img src="${document.querySelector('header .hl img').src}" alt="ROYAL GIFT SHOP"></span></div>`,E=`<input class="igin" id="le" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email (Gmail)" autocomplete="email">`,P=w=>`<input class="igin" id="lp" type="password" placeholder="Password" autocomplete="${w}">`;
  a.innerHTML=(S.user&&m!=="vf")?`<div class="pad"><button class="btn s" data-go="home">← ${x.home}</button><h2>⚙️ ${S.lang==="bn"?"সেটিং":"Settings"}</h2><div class="box"><div style="font-size:18px;font-weight:700">${esc((S.user.user_metadata||{}).name||"")}</div><div class="note">${esc(S.user.email||"")}</div></div><button class="btn s" id="lo" style="margin-top:14px">${x.logout}</button></div>`:m==="vf"?`<div class="pad"><button class="btn s" data-lm="up">← ফিরে যান</button><h2>📩 ভেরিফিকেশন কোড</h2><p class="note">${esc(S.vem||"")} ইমেইলে একটি কোড পাঠানো হয়েছে। কোডটি এখানে লিখুন।</p><input id="vc" inputmode="numeric" maxlength="8" placeholder="ভেরিফিকেশন কোড" autocomplete="one-time-code"><button class="btn" id="vf">✅ ভেরিফাই করুন</button><button class="chip" id="rs" style="margin-top:14px">🔁 কোড আবার পাঠান</button></div>`:m==="up"?`<div class="igwrap">${LH("up")}<input class="igin" id="ln" placeholder="Full Name" autocomplete="name">${E}${P("new-password")}<button class="igbtn" id="su">Create new account</button><div style="color:#888;font-size:12px;text-align:center;margin-top:9px">Create chaple Gmail-e 6-digit code jabe, code diye verify hobe</div><button class="igbtn" id="gl2" style="background:#fff;color:#333;margin-top:12px;border:1px solid #e0e0e0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><svg width="20" height="20" viewBox="0 0 48 48" style="vertical-align:-4px;margin-right:8px"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Google diye Login</button><button class="iglink" data-lm="in">Log in</button></div>`:`<div class="igwrap">${LH("in")}${E}${P("current-password")}<button class="igbtn" id="li">Log in</button><div style="color:#888;font-size:12px;text-align:center;margin-top:9px">Password dile password diye login hobe, khali rakhle Gmail-e 6-digit code jabe</div><button class="igbtn" id="gl" style="background:#fff;color:#333;margin-top:12px;border:1px solid #e0e0e0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><svg width="20" height="20" viewBox="0 0 48 48" style="vertical-align:-4px;margin-right:8px"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Google diye Login</button><button class="iglink" id="fg">Forgot password?</button><button class="igcreate" data-lm="up">Create new account</button></div>`;
@@ -433,6 +433,7 @@ else if(d.rf!==undefined){S.rf=d.rf;render()}
 else if(d.lg){S.lang=d.lg;render()}
 else if(id==="acl"){S.tab="login";S.lm="in";render()}
 else if(id==="acm"){if(S.role){await loadOrders();S.tab="admin"}else{await loadMy();S.tab="my"}render()}
+else if(id==="acoffer"&&S.role){S.tab="offer";render();window.scrollTo(0,0);await loadOffers();if(S.tab==="offer")render()}
 else if(d.pa!==undefined){S.f.pa=d.pa;render()}
 else if(d.today){S.od=TODAY();render()}
 else if(d.clrd){S.od="";render()}
@@ -511,7 +512,7 @@ $("#sb").onclick=()=>{S.tab="acct";render()};
 $("#bnh").onclick=()=>{S.tab="home";S.cat="all";render();window.scrollTo(0,0)};
 $("#bnc").onclick=()=>{S.tab="home";render();setTimeout(()=>{const c=document.querySelector(".cats");if(c)c.scrollIntoView({behavior:"smooth",block:"center"})},60)};
 $("#bna").onclick=()=>{S.tab="acct";render();window.scrollTo(0,0)};
-$("#bno").onclick=async()=>{if(!S.role){S.tab=S.user?"my":"home";render();return}S.tab="offer";render();window.scrollTo(0,0);await loadOffers();if(S.tab==="offer")render()};
+$("#bno").onclick=async()=>{if(S.role){await loadOrders();S.tab="admin"}else if(S.user){await loadMy();S.tab="my"}else{S.tab="login";S.lm="in"}render();window.scrollTo(0,0)};
 $("#bnw").onclick=()=>{const a=document.getElementById("wa");window.open(a.href,"_blank","noopener")};
 $("#bg").onclick=()=>{S.tab="cart";render();window.scrollTo(0,0)};
 $("#nb").onclick=()=>{$("#ab").onclick();window.scrollTo(0,0)};
@@ -579,7 +580,7 @@ function rgbHelpSend(){const inp=document.getElementById("rgbHelpIn"),v=inp.valu
 document.getElementById("rgbHelpSend").onclick=rgbHelpSend;
 document.getElementById("rgbHelpIn").addEventListener("keydown",e=>{if(e.key==="Enter")rgbHelpSend()});
 
-const RGB_STEPS=["Confirmed","Packing","Rider Picked Up","On Delivery","Delivered"];
+const RGB_STEPS=["Confirmed","Packing","Rider Niyeche","On Delivery","Delivered"];
 function rgbStep(o){if(o.status==="cancelled")return 0;if(o.status==="delivered"||o.delivery_proof_url)return 5;
   const m={new:1,confirmed:1,packing:2,picked:3,rider:3,on_delivery:4,shipping:4};let n=m[o.status]||1;
   if(o.product_proof_url)n=Math.max(n,2);return n}
@@ -633,7 +634,7 @@ try{rgbEnhance()}catch(e){}
 .rgb-payopt input{width:auto;margin:0}
 .rgb-sum{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
 </style>
-<div id="rgbDel"><div class="rgbd-head"><button id="rgbDelX" style="border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer">←</button><div><h2>🚚 Delivery System</h2><div class="note">Delivery Management · <span class="rgbd-pill" style="background:#e75480;color:#fff">Admin</span></div></div></div><div id="rgbDelBody"></div></div>
+<div id="rgbDel"><div class="rgbd-head"><button id="rgbDelX" style="border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer">←</button><div style="flex:1"><h2>Delivery System</h2><div class="note">Delivery Management · <span class="rgbd-pill" style="background:#e75480;color:#fff">👑 Admin</span></div></div><span class="rgbd-pill" style="background:#fff;border:1px solid #ffd3e0;color:#14205a;padding:9px 13px">📅 Ajke ▾</span></div><div id="rgbDelBody"></div></div>
 <script>
 // ===== Enhancement 2: WhatsApp helpline, Delivery System, delivered view =====
 let rgbDelFilter="Sob";
@@ -657,12 +658,12 @@ function rgbDelRender(){
   const today=(typeof TODAY==="function")?TODAY():new Date().toISOString().slice(0,10);
   const ok=orders.filter(o=>o.status!=="cancelled");
   const stats=[
-    [ok.filter(o=>(o.ddate||String(o.created_at||"").slice(0,10))===today).length,"🚚 Ajker Delivery","#ffe3ee"],
-    [ok.filter(o=>o.status!=="delivered").length,"⏳ Baki Ache","#fff3d6"],
-    [ok.filter(o=>o.status==="delivered").length,"✅ Delivered","#dcf5e3"],
-    [ok.filter(o=>o.zone==="riyadh"||String(o.city||"").toLowerCase().includes("riyadh")).length,"📍 Riyadh","#e3e9ff"]
+    [ok.filter(o=>(o.ddate||String(o.created_at||"").slice(0,10))===today).length,"Ajker Delivery","#ffe3ee","🚚"],
+    [ok.filter(o=>o.status!=="delivered").length,"Baki Ache","#fff3d6","🕐"],
+    [ok.filter(o=>o.status==="delivered").length,"Delivered","#dcf5e3","✅"],
+    [ok.filter(o=>o.zone==="riyadh"||String(o.city||"").toLowerCase().includes("riyadh")).length,"Riyadh","#e3e9ff","📍"]
   ];
-  const filters=["Sob","Riyadh","Jeddah","Dammam","Pending","On Delivery","Delivered"];
+  const filters=["Sob","Riyadh","Jeddah","Dammam","Pending","On Delivery","Delivered"];const fdot={Sob:"● ",Pending:"🟠 ",["On Delivery"]:"🔵 ",Delivered:"🟢 "};
   const list=orders.filter(rgbDelMatch);
   const custPhones=new Set(ok.map(o=>rgbDigits(o.phone)).filter(Boolean));
   const reg=window.rgbCustomers||null;
@@ -676,8 +677,8 @@ function rgbDelRender(){
     ${reg&&reg.length?`<div style="margin-top:10px">${reg.slice(0,50).map(c=>`<div class="note" style="padding:6px 0;border-bottom:1px solid #ffe3ee">👤 <b>${esc(c.name||"Customer")}</b> · ${esc(c.email||"")}<br>📅 Account: ${esc(String(c.created_at||"").slice(0,10))}${c.last_sign_in_at?" · Shesh login: "+esc(String(c.last_sign_in_at).slice(0,10)):""}</div>`).join("")}</div>`:reg?`<div class="note" style="margin-top:8px">Ekhono keu account khole nai.</div>`:`<div class="note" style="margin-top:8px">Customer list load hocche…</div>`}
   </div>`;
   body.innerHTML=custHtml+
-    `<div class="rgbd-stats">${stats.map(z=>`<div class="rgbd-stat" style="background:${z[2]}"><b>${z[0]}</b>${z[1]}</div>`).join("")}</div>`+
-    `<div class="rgbd-chips">${filters.map(f=>`<button class="rgbd-chip ${rgbDelFilter===f?"on":""}" data-rgbdf="${f}">${f}</button>`).join("")}</div>`+
+    `<div class="rgbd-stats">${stats.map(z=>`<div class="rgbd-stat" style="background:${z[2]}"><span style="display:inline-flex;width:38px;height:38px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:19px">${z[3]}</span><b>${z[0]}</b>${z[1]}</div>`).join("")}</div>`+
+    `<div class="rgbd-chips">${filters.map(f=>`<button class="rgbd-chip ${rgbDelFilter===f?"on":""}" data-rgbdf="${f}">${fdot[f]||""}${f}</button>`).join("")}</div>`+
     (list.length?list.map(o=>{
       const n=rgbStep(o),phone=rgbDigits(o.phone),rphone=rgbDigits(o.rphone);
       const paid=o.trx2||Number(o.due||0)<=0;
@@ -687,16 +688,16 @@ function rgbDelRender(){
       const rider=rgbRider(o);
       return `<div class="rgbd-card">
         <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="note">Order ID</div><b style="font-size:18px;color:#14205a">RGB-${o.id}</b></div><span class="rgbd-pill" style="background:#ffe3ee;color:#c2185b">${esc(statusTxt)}</span></div>
-        <div style="margin-top:8px;font-weight:800">👤 ${esc(o.rname||o.name||"")}</div>
+        <div style="display:flex;gap:12px;margin-top:10px">${(o.items&&o.items[0]&&o.items[0].img)?`<img src="${esc(o.items[0].img)}" alt="" style="width:74px;height:74px;object-fit:cover;border-radius:14px;flex:none">`:`<div style="width:74px;height:74px;border-radius:14px;background:#fff0f5;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none">🎁</div>`}<div style="min-width:0"><div style="font-weight:800;color:#14205a">👤 ${esc(o.rname||o.name||"")}</div>
         <div class="note">📍 ${esc(o.city||"")}${o.address?" · "+esc(o.address):""}</div>
-        <div class="note">📅 ${esc(o.ddate||String(o.created_at||"").slice(0,10))}</div>
-        <div class="note">🎁 ${(o.items||[]).map(i=>esc(i.name)+" ×"+Number(i.qty||1)).join(", ")}</div>
+        <div class="note">🕐 ${esc(o.ddate||String(o.created_at||"").slice(0,10))}</div>
+        <div class="note">🎁 ${(o.items||[]).map(i=>esc(i.name)+" ×"+Number(i.qty||1)).join(", ")}</div></div></div>
         <div style="margin-top:6px"><span class="rgbd-pill" style="background:${paid?"#dcf5e3":"#fff3d6"};color:${paid?"#137333":"#8a5a00"}">${paid?"Paid ✓":"Advance"}</span> <b>${tk(o.total||0)}</b>${rider?` <span class="rgbd-pill" style="background:#e3e9ff;color:#14205a">🛵 ${esc(rider)}</span>`:""}</div>
         <div class="rgb-steps">${RGB_STEPS.map((l,j)=>`<div class="rgb-step ${j<n?"done":""}"><i>${j<n?"✓":j+1}</i>${l}</div>`).join("")}</div>
         ${o.delivery_proof_url?`<a href="${esc(o.delivery_proof_url)}" target="_blank" rel="noopener"><img src="${esc(o.delivery_proof_url)}" alt="Delivery proof" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px"></a>`:""}
         <div class="rgbd-btns">
-          <label class="rgbd-upload">📸 Delivery Photo Upload<input type="file" accept="image/*" data-proof="delivery_proof_url" data-oid="${o.id}"></label>
-          <a href="https://wa.me/${phone||"966593481426"}?text=${upd}" target="_blank" rel="noopener" style="background:#25d366;color:#fff">Customer-ke Update Pathan</a>
+          <label class="rgbd-upload">📷 Delivery Photo Upload<br><small>Proof shoho upload korun</small><input type="file" accept="image/*" data-proof="delivery_proof_url" data-oid="${o.id}"></label>
+          <a href="https://wa.me/${phone||"966593481426"}?text=${upd}" target="_blank" rel="noopener" style="background:#25d366;color:#fff">💬 Customer-ke Update Pathan<br><small>WhatsApp-e pathan</small></a>
           <a href="tel:+${rphone||phone}" style="background:#e3e9ff;color:#14205a">📞 Call</a>
           <a href="https://wa.me/${phone||"966593481426"}" target="_blank" rel="noopener" style="background:#dcf5e3;color:#137333">💬 WhatsApp</a>
           <a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener" style="background:#ffe3ee;color:#c2185b">📍 Map</a>
@@ -756,11 +757,12 @@ function rgbDeliveredCard(o){
     ${paid?`<div class="note" style="margin-top:10px">✅ Full Paid${o.trx2?" · TrxID "+esc(o.trx2):""}</div>`:`
     <div style="margin-top:12px"><b>Baki taka ekhon payment korun</b>
       ${payCardsHTML("rgbpay-"+o.id)}
-      ${payCardsHTML("rgbpay-"+o.id)}
     </div>
-    <button type="button" class="btn s" data-rgbfocus="${o.id}" style="margin-top:12px">📸 Payment Screenshot / TrxID Din</button>
+    <button type="button" class="btn s" data-rgbfocus="${o.id}" style="margin-top:12px;background:#fff;border:2px dashed #f4a6c0;color:#14205a;padding:18px">☁️ Payment Screenshot / TrxID Din<br><small style="color:#888">JPG, PNG up to 5MB</small></button>
     <div class="note">Screenshot ar TrxID nicher 2nd payment box-e diye confirm korun.</div>
-    <button type="button" class="btn" data-rgbconfirm="${o.id}">Baki Payment Confirm Korun →</button>`}`;
+    <button type="button" class="btn" data-rgbconfirm="${o.id}">Baki Payment Confirm Korun →</button>
+    <div class="note" style="text-align:center;margin-top:8px">🛡️ Payment verify hole <b>Full Paid</b> receipt paben</div>`}
+    <a href="https://wa.me/966593481426?text=${encodeURIComponent("Assalamu Alaikum, amar order RGB-"+o.id+" niye help chai")}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;padding:13px;border:1px solid #ffd3e0;border-radius:14px;color:#137333;text-decoration:none;font-weight:800;background:#fff">💬 WhatsApp e Help Chan ›</a>`;
 }
 function rgbEnhance2(){
   const app=document.getElementById("app");if(!app||typeof S==="undefined")return;
@@ -1197,5 +1199,44 @@ loadPay().then(()=>{try{if(typeof S!=="undefined"&&["cart","my","admin"].include
 })();
 </script>
 
+<style>
+#bn{background:#fff!important;left:0!important;right:0!important;bottom:0!important;max-width:560px!important;margin:0 auto!important;border:0!important;border-top:1px solid #f0e2e8!important;border-radius:22px 22px 0 0!important;box-shadow:0 -4px 18px rgba(0,0,0,.08)!important;display:flex!important;justify-content:space-between!important;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))!important;z-index:50!important}
+#bn button{flex:1 1 0!important;min-width:0!important;background:none!important;border:0!important;color:#4a4a52!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;font-size:12px!important;font-weight:600!important;padding:6px 2px 10px!important;border-radius:14px!important;position:relative!important;cursor:pointer}
+#bn .ic{width:34px!important;height:30px!important;border-radius:999px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:none!important;font-size:0!important}
+#bn .ic svg{display:block}
+#bn button.on{background:none!important;color:#e91e63!important}
+#bn button.on::before{content:"";position:absolute;top:-9px;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:#e91e63;box-shadow:none}
+#bn button.on::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#e91e63}
+#bn button.on .ic{background:none!important;color:#e91e63!important}
+#bnw{color:#128c4a!important}
+#bnw .ic{background-color:#e7f8ee!important;width:38px!important;height:32px!important;min-width:38px!important;min-height:32px!important;background-size:20px 20px!important;background-repeat:no-repeat!important;background-position:center!important}
+#bnw .ic{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%2325d366%27%20d%3D%27M17.472%2014.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94%201.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198%200-.52.074-.792.372-.272.297-1.04%201.016-1.04%202.479%200%201.462%201.065%202.875%201.213%203.074.149.198%202.096%203.2%205.077%204.487.709.306%201.262.489%201.694.625.712.227%201.36.195%201.871.118.571-.085%201.758-.719%202.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421%207.403h-.004a9.87%209.87%200%2001-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86%209.86%200%2001-1.51-5.26c.001-5.45%204.436-9.884%209.888-9.884%202.64%200%205.122%201.03%206.988%202.898a9.825%209.825%200%20012.893%206.994c-.003%205.45-4.437%209.884-9.885%209.884m8.413-18.297A11.815%2011.815%200%200012.05%200C5.495%200%20.16%205.335.157%2011.892c0%202.096.547%204.142%201.588%205.945L.057%2024l6.305-1.654a11.882%2011.882%200%20005.683%201.448h.005c6.554%200%2011.89-5.335%2011.893-11.893a11.821%2011.821%200%2000-3.48-8.413Z%27/%3E%3C/svg%3E")!important}
+body{padding-bottom:110px!important}
+</style>
+<script>
+// ===== Live order refresh: customer 15s, admin 30s, Supabase realtime if available =====
+(function(){
+ let busy=false,lastMy="",lastAdm="";
+ const editing=()=>{const a=document.activeElement;return a&&["INPUT","SELECT","TEXTAREA"].includes(a.tagName)};
+ async function refreshCustomer(force){
+   if(busy||typeof S==="undefined"||!S.user||S.role||S.tab!=="my"||editing())return;
+   busy=true;try{await loadMy();const h=JSON.stringify(S.my||[]);if(force||h!==lastMy){lastMy=h;render()}}catch(e){}busy=false;
+ }
+ async function refreshAdmin(force){
+   const delOpen=document.getElementById("rgbDel")&&document.getElementById("rgbDel").style.display==="block";
+   if(busy||typeof S==="undefined"||!S.role||(!delOpen&&!(S.tab==="admin"&&S.atab==="orders"))||editing())return;
+   busy=true;try{await loadOrders();const h=JSON.stringify(S.orders||[]);if(force||h!==lastAdm){lastAdm=h;if(delOpen&&typeof rgbDelRender==="function")rgbDelRender();else render()}}catch(e){}busy=false;
+ }
+ setInterval(()=>refreshCustomer(false),15000);
+ setInterval(()=>refreshAdmin(false),30000);
+ try{
+   if(typeof sb!=="undefined"&&sb.channel){
+     sb.channel("rgb-orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{
+       refreshCustomer(true);refreshAdmin(true);
+     }).subscribe();
+   }
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
